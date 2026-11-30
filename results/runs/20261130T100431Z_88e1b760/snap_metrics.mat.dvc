@@ -1,0 +1,5 @@
+outs:
+- md5: db0917bf125fc3336199ced1817c1334
+  size: 9128
+  hash: md5
+  path: snap_metrics.mat

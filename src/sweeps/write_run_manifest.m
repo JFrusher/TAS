@@ -14,20 +14,25 @@ function manifest = write_run_manifest(results_dir, repo_dir, params, run)
 %
 % INPUTS:       results_dir — parent folder; the run gets results_dir/<run_id>/
 %               repo_dir — Git worktree to record; params — resolved parameter struct
+%               run.hypothesis non-empty text (what the run tests),
 %               run.outputs {1 x K} artifact file names (relative to the run folder),
 %               run.runtime_sec [s], run.metrics struct of scalar summary metrics
 % OUTPUTS:      manifest struct (also written to <run folder>/run_manifest.json) with
-%               run_id, timestamp_utc, git, environment, reproducibility, outputs,
+%               run_id, timestamp_utc, hypothesis, git, environment, reproducibility, outputs,
 %               runtime_sec, metrics, out_dir, manifest_path
 % ASSUMPTIONS:  run_id = <UTC yyyymmddTHHMMSSZ>_<first 8 hex of param hash>. The runner saves
 %               its artifacts into manifest.out_dir after this call, under the listed names.
 % ========================================================================
+if ~isfield(run, 'hypothesis') || ~ischar(run.hypothesis) || isempty(strtrim(run.hypothesis))
+    error('write_run_manifest:hypothesis', 'run.hypothesis must be non-empty text.');
+end
 stamp = char(javaMethod('now', 'java.time.Instant').toString());   % ISO-8601 UTC
 stamp = [regexprep(stamp, '\.\d+Z$', ''), 'Z'];
 phash = hash_params(params);
 
 manifest.run_id = [regexprep(stamp, '[-:]', ''), '_', phash(1:8)];
 manifest.timestamp_utc = stamp;
+manifest.hypothesis = run.hypothesis;
 manifest.git = get_git_provenance(repo_dir);
 manifest.environment = struct('matlab_version', version, 'arch', computer('arch'));
 manifest.reproducibility = struct('rng_seed', double(params.seed), 'rng_generator', 'twister', ...

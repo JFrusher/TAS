@@ -17,6 +17,7 @@ addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root,
 p = small_test_params();
 run.outputs = {'a.mat', 'fig.png'};
 run.runtime_sec = 12.5;
+run.hypothesis = 'manifest test';
 run.metrics = struct('plateau_diameter_mm', 1.4, 'N_nec', 3);
 tmp = tempname(); mkdir(tmp);
 
@@ -29,7 +30,7 @@ assert(strcmp(m.git.commit, 'unknown') && m.git.dirty);
 assert(strcmp(m.environment.matlab_version, version) && strcmp(m.environment.arch, computer('arch')));
 assert(m.reproducibility.rng_seed == double(p.seed) && strcmp(m.reproducibility.rng_generator, 'twister'));
 assert(isequal(m.outputs, {fullfile(m.out_dir, 'a.mat'), fullfile(m.out_dir, 'fig.png')}));
-assert(m.runtime_sec == 12.5 && isequal(m.metrics, run.metrics));
+assert(m.runtime_sec == 12.5 && isequal(m.metrics, run.metrics) && strcmp(m.hypothesis, 'manifest test'));
 assert(exist(m.manifest_path, 'file') == 2 && strcmp(m.out_dir, fullfile(tmp, m.run_id)));
 
 %% Written JSON round-trips, including the full params struct
@@ -45,3 +46,14 @@ m = write_run_manifest(tmp, repo, p, run);
 assert(numel(m.git.commit) == 40 && ~m.git.dirty);
 rmdir(repo, 's');
 rmdir(tmp, 's');
+
+%% Error: no hypothesis (missing or blank)
+tmp = tempname(); mkdir(tmp);
+bad = rmfield(run, 'hypothesis');
+try, write_run_manifest(tmp, tmp, p, bad); error('x:noThrow', 'no throw');
+catch e, assert(strcmp(e.identifier, 'write_run_manifest:hypothesis')); end
+bad.hypothesis = '  ';
+try, write_run_manifest(tmp, tmp, p, bad); error('x:noThrow', 'no throw');
+catch e, assert(strcmp(e.identifier, 'write_run_manifest:hypothesis')); end
+rmdir(tmp, 's');
+

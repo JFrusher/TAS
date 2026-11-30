@@ -10,20 +10,25 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Hypothesis:** <what you expect and why, with the mechanism>
 - **Change vs. previous run:** <params changed (old → new) and/or code changed (file, reason)>
 - **Evidence:** <the numbers that test the hypothesis: metrics, profiles, figure paths>
+- **Author:** Claude (draft), YYYY-MM-DD   ← researcher edits to record approval, e.g. "approved by <name> <date>"
 - **Takeaway:** <supported / refuted / unclear, and the next step>
 ```
 
 ## Entries
 
-### 2026-11-30 — Darcy tissue flow replaces centroid drift (run H)
-- **run_id / git_commit:** pending
-- **Hypothesis:** if the lobing in run G is an artefact of pulling every cell toward one centroid, a shape-agnostic pressure-driven flow ([Greenspan1976]: lap P = q, P = 0 on the free boundary, u = −grad P) keeps the tumor near-round and the plateau holds. If the lobes persist, they are diffusion-limited fingering, i.e. real model physics.
+### 2026-11-30 — Darcy tissue flow replaces centroid drift (run H, crashed)
+- **run_id / git_commit:** `20261130T110829Z_88e1b760` / 480f630 (clean). Crashed run, registered retroactively.
+- **Hypothesis:** if the lobing in run G is an artefact of pulling every cell toward one centroid, a shape-agnostic pressure-driven flow ([Greenspan1976]: lap P = q, P = 0 on the free boundary, u = −grad P) keeps the tumor near-round and the plateau holds. If the lobes persist, they are fingering, i.e. real model physics.
 - **Change vs. previous run:** `apply_lysis_drift.m` replaced by `src/pde/solve_tissue_pressure.m` + `src/abm/apply_tissue_flow.m` (same sinks: lysis losses + enclosed voids).
-- **Evidence:** pending.
-- **Takeaway:** pending.
+- **Evidence (fig 11 in the run folder):**
+  - The tumor grew *faster* than G: D = 1.257 mm at 432 h vs 1.087 mm.
+  - Deep empty clefts cut in from outside between lobes from about 384 h. At 452 h one reached the necrotic core, so the core became exterior to the flood-fill mask.
+  - Crash at 452.0 h: 2 of 1201 lysis sinks fell outside the mask, at r ≈ 0.09 mm (near the core, not at the outer edge).
+- **Takeaway:** refuted. The lobes are not a centroid-drift artefact: shape-agnostic Darcy flow makes them worse. Working theory, not yet tested: Darcy flow with P = 0 and no surface tension is the classic unstable (Saffman–Taylor-type) setup, so a cell-adhesion surface-tension boundary condition is the candidate fix. Model decision pending with the researcher.
+- **Author:** Claude (draft), 2026-11-30
 
 ### 2026-11-30 — Void-closing drift, fixed (run G)
-- **run_id / git_commit:** `20261130T104228Z_88e1b760` / 271f1c2 (clean). First run logged by `experiments/run_snapshot_series.m` itself.
+- **run_id / git_commit:** `20261130T104228Z_88e1b760` / 271f1c2 (clean). First run logged by the runner itself.
 - **Hypothesis:** with voids refilled and no degenerate collapse, the cavity stays closed and growth arrests at D in 1–2 mm.
 - **Change vs. previous run:** cells pushed inside the central r_cell disk keep their angle and radial order.
 - **Evidence (analysis/ in the run folder, fig 10 vs run E):**
@@ -32,15 +37,19 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - Edge roughness then grows to 0.33 (E: 0.16) and the tumor splits into three lobes (816 h), then two (1200 h).
   - D peaks at 1.256 mm (912 h), then shrinks to 1.188 mm. Late dR/dt is −0.164 µm/h.
 - **Takeaway:** the cavity mechanism is confirmed and fixed. On its numbers, Gate 1 now passes (D in band, |dR/dt| < 0.2). But the late shape is lobed, far from the near-circular geometry the centroid-radial drift assumes (valid only while roughness ≲ 0.1, i.e. before ~600 h). Open: is the lobing real diffusion-limited fingering or an artefact of the centroid drift?
+- **Author:** Claude (draft), 2026-11-30
+
 
 ### 2026-11-30 — Void-closing drift (run F, crashed)
-- **run_id / git_commit:** see the `run_F` row in `results/run_log.csv` / d3d3122 (clean)
+- **run_id / git_commit:** `20261130T101959Z_88e1b760` / d3d3122 (clean). Crashed run, registered retroactively.
 - **Hypothesis:** if the inward flow also refills enclosed voids (incompressible tissue, [Greenspan1972]), the central cavity cannot persist, the shell stops expanding, and growth arrests (dR/dt < 0.2 µm/h) at D within 1–2 mm.
 - **Change vs. previous run:** `apply_lysis_drift.m` adds enclosed-but-empty grid cells (`compute_tumor_masks.m`) to the lost area it refills.
 - **Evidence:**
   - From 336 to 432 h, dR/dt was 0.06 µm/h, vs 0.17 µm/h in run E. The cavity closed to 14 px.
   - Crashed at t = 449.5 h with coincident cell centres. The 3 innermost necrotic cells sat inside that small void, A_in exceeded πr², and all three mapped to the centroid.
 - **Takeaway:** the mechanism works; the drift had a degenerate edge case. Fix: cells pushed inside the central r_cell disk keep their angle and radial order. Rerun as run G.
+- **Author:** Claude (draft), 2026-11-30
+
 
 ### 2026-11-30 — Cavity diagnosis (run E + split)
 - **run_id / git_commit:** `20261130T100431Z_88e1b760` / cd9364b (clean)
@@ -51,6 +60,8 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - The cavity grows 0.32 µm/h from ~240 h, about the same rate as the outer edge.
   - 48 h split of the cavity-edge change: lysis removal +27.1 µm, drift −3.7 µm, centroid −9.0 µm.
 - **Takeaway:** both theories refuted. The drift conserves an existing void, so dissolving necrotic layers grow it. Fix → run F.
+- **Author:** Claude (draft), 2026-11-30
+
 
 ### 2026-11-30 — Area budget and rim geometry (from run D end state)
 - **run_id / git_commit:** `20261130T100434Z_88e1b760` / cd9364b (clean)
@@ -62,6 +73,8 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - Lysis = 90 % of births.
   - Perimeter is 1.18× a circle's and steady.
 - **Takeaway:** thick-rim theory refuted. The earlier Greenspan estimate (D ≈ 1.44 mm) used the wrong edge O2; with the measured value it gives D ≈ 0.85 mm.
+- **Author:** Claude (draft), 2026-11-30
+
 
 ### 2026-11-30 — Anoxia-timer diagnostic
 - **run_id / git_commit:** control `20261130T100432Z_88e1b760` / cd9364b (clean); variant `20261130T100433Z_88e1b760` / cd9364b (dirty: accumulating timer)
@@ -69,6 +82,8 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Change vs. previous run:** variant never resets `hyp_time`; both runs restart from the run D end state for 200 h.
 - **Evidence:** late dR/dt is 0.316 vs 0.315 µm/h, D is identical, and necrotic count is only +3 %.
 - **Takeaway:** refuted; the timer rule is unchanged.
+- **Author:** Claude (draft), 2026-11-30
+
 
 ### 2026-11-30 — Gate 1 plateau debugging, runs A–D (avascular baseline, p_sprout = 0)
 - **run_id / git_commit:**
@@ -90,3 +105,4 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - D: D = 1.65 mm, but late dR/dt = 0.42 µm/h.
 - **Takeaway:** each run exposed a missing mechanism, not a tuning problem. D is in the band but still growing.
 - **Not registered:** the initial 200 h probe (P_host = 50) saved no files.
+- **Author:** Claude (draft), 2026-11-30

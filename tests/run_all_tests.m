@@ -13,7 +13,7 @@
 %
 % INPUTS:       none
 % OUTPUTS:      results (matlab.unittest.TestResult), coverage.xml (Cobertura) in tests/
-% ASSUMPTIONS:  MATLAB R2017b+ (CodeCoveragePlugin + CoberturaFormat).
+% ASSUMPTIONS:  MATLAB R2017b+ (CodeCoveragePlugin + CoberturaFormat); git and dvc on PATH (docs/RUN_RECORDS.md).
 % ========================================================================
 import matlab.unittest.TestSuite
 import matlab.unittest.TestRunner
@@ -22,7 +22,7 @@ import matlab.unittest.plugins.codecoverage.CoberturaFormat
 
 testsDir = fileparts(mfilename('fullpath'));
 root = fileparts(testsDir);
-addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(testsDir, 'helpers'));
+addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'analysis'), fullfile(testsDir, 'helpers'));
 
 suite = [TestSuite.fromFolder(fullfile(testsDir, 'unit')), TestSuite.fromFolder(fullfile(testsDir, 'science'))];
 runner = TestRunner.withTextOutput;
