@@ -15,6 +15,17 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-11-30 — Void-closing drift, fixed (run G)
+- **run_id / git_commit:** `20261130T104228Z_88e1b760` / 271f1c2 (clean). First run logged by `experiments/run_snapshot_series.m` itself.
+- **Hypothesis:** with voids refilled and no degenerate collapse, the cavity stays closed and growth arrests at D in 1–2 mm.
+- **Change vs. previous run:** cells pushed inside the central r_cell disk keep their angle and radial order.
+- **Evidence (analysis/ in the run folder, fig 10 vs run E):**
+  - The cavity stays at 23–55 µm (E: 342 µm).
+  - Near-plateau at D ≈ 1.08–1.09 mm from 384 to 528 h (dR/dt 0.01–0.04 µm/h).
+  - Edge roughness then grows to 0.33 (E: 0.16) and the tumor splits into three lobes (816 h), then two (1200 h).
+  - D peaks at 1.256 mm (912 h), then shrinks to 1.188 mm. Late dR/dt is −0.164 µm/h.
+- **Takeaway:** the cavity mechanism is confirmed and fixed. On its numbers, Gate 1 now passes (D in band, |dR/dt| < 0.2). But the late shape is lobed, far from the near-circular geometry the centroid-radial drift assumes (valid only while roughness ≲ 0.1, i.e. before ~600 h). Open: is the lobing real diffusion-limited fingering or an artefact of the centroid drift?
+
 ### 2026-11-30 — Void-closing drift (run F, crashed)
 - **run_id / git_commit:** see the `run_F` row in `results/run_log.csv` / d3d3122 (clean)
 - **Hypothesis:** if the inward flow also refills enclosed voids (incompressible tissue, [Greenspan1972]), the central cavity cannot persist, the shell stops expanding, and growth arrests (dR/dt < 0.2 µm/h) at D within 1–2 mm.
