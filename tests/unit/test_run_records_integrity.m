@@ -82,3 +82,9 @@ for k = 1:numel(ids)
     assert(~isempty(strfind(table, ids{k})) && ~isempty(strfind(chain, ids{k})), ...
            sprintf('docs/report misses %s (run analysis/rebuild_run_records.m).', ids{k}));
 end
+
+%% Records browser is current: data.js lists every run
+browser = fileread(fullfile(root, 'docs', 'browser', 'data.js'));
+for k = 1:numel(ids)
+    assert(~isempty(strfind(browser, ['"run_id":"' ids{k} '"'])), sprintf('docs/browser misses %s (run analysis/rebuild_run_records.m).', ids{k}));
+end

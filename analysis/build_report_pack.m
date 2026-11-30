@@ -10,7 +10,7 @@ function out_dir = build_report_pack(root, out_dir)
 %   - Upstream Inputs:   results/run_log.csv, results/runs/*, docs/EXPERIMENT_LOG.md,
 %                        src/sweeps/{read_run_log, parse_experiment_log}.m, analysis/load_run_series.m
 %   - Downstream Callers:developer (after each run, or analysis/rebuild_run_records.m)
-%   - Coupled Modules:   analysis/plot_run_comparison.m
+%   - Coupled Modules:   analysis/plot_run_comparison.m, analysis/run_label.m
 %   - Verification Test: tests/unit/test_report_pack.m
 %
 % INPUTS:       root — repository root; out_dir (optional) — default root/docs/report
@@ -85,15 +85,6 @@ for e = flipud(entries)'
     end
 end
 write_lines(fullfile(out_dir, 'EVIDENCE_CHAIN.md'), L);
-end
-
-function s = run_label(man, id, entries)
-s = id;
-if isfield(man.metrics, 'label'), s = strrep(man.metrics.label, 'run_', ''); return; end
-for e = entries'
-    tok = regexp(e.title, '\(run ([A-Z])\>', 'tokens', 'once');
-    if any(strcmp(e.run_ids, id)) && ~isempty(tok), s = tok{1}; return; end
-end
 end
 
 function t = takeaway_of(id, entries)

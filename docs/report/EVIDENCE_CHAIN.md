@@ -163,3 +163,12 @@
 
 **Run `20261130T123220Z_92068ce4`** — [report](../../results/runs/20261130T123220Z_92068ce4/REPORT.md)
 
+## 2026-11-30 — Grid refinement: is the edge fingering a grid artefact? (runs K = dx 20 µm, L = dx 10 µm)
+
+- **run_id / git_commit:** pending
+- **Hypothesis:** H_grid: with no surface tension, lap P = q with P = 0 on the boundary is ill-posed (own 2D analysis, `docs/LITERATURE_NOTES.md`: every mode l ≥ 2 grows at (l−1)q/2), so the finger size is set by the grid. Halving dx would then roughly double the dominant mode number at matched radius, and fingering would start earlier. H_phys: the fingers are a diffusional (nutrient-limited) instability, and their wavelength is set by physical lengths (L ≈ 95 µm, rim depth, R). The dominant mode and roughness growth would then match within noise. Prior: run J had ~6 lobes at R ≈ 0.5 mm (wavelength ≈ 0.5 mm ≈ 25 grid cells), which leans towards H_phys.
+- **Change vs. previous run:** same physics as run J, except host-bed regression now uses the closed tissue footprint (`update_host_bed.m`). That removes a resolution-dependent O2 leak: host bed surviving inside the tumor at 24 h was 7.6 % at dx 10 µm vs 2.9 % at 20 µm before, and 0.8 % vs 1.2 % after. K: default grid (dx 20 µm, 300²). L: dx 10 µm (600²), everything else identical.
+- **Evidence:** pending.
+- **Takeaway:** pending.
+- **Author:** Claude (draft), 2026-11-30
+
