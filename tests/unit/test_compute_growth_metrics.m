@@ -28,6 +28,16 @@ assert(m.t == 7 && m.N_prolif == 1 && m.N_hyp == 2 && m.N_nec == 1);
 assert(abs(m.R_eff - sqrt(3 * d.dx * d.dy / pi)) < 1e-12);
 assert(abs(m.hypoxic_fraction - 2 / 3) < 1e-12);
 
+%% Hollow ring reports its enclosed (outer) size, not the occupied area
+[X, Y] = meshgrid(((1:d.Nx) - 0.5) * d.dx);
+rr = hypot(X - 0.5, Y - 0.5);
+ring = rr > 0.2 & rr < 0.3;
+s2.t = 0; s2.cells.pos = [X(ring), Y(ring)];
+s2.cells.state = ones(nnz(ring), 1, 'uint8'); s2.cells.radius = 0.01 * ones(nnz(ring), 1);
+s2.cells.sigma = zeros(nnz(ring), 1);
+m = compute_growth_metrics(s2, p);
+assert(abs(m.R_eff - sqrt(nnz(rr < 0.3) * d.dx^2 / pi)) < 2 * d.dx);
+
 %% Edge case: no viable cells gives hypoxic_fraction 0, not NaN
 s.cells.state(:) = 3;
 m = compute_growth_metrics(s, p);

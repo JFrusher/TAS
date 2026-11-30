@@ -1,0 +1,45 @@
+function pos = apply_lysis_drift(pos, lost)
+%% ========================================================================
+% FILE:         src/abm/apply_lysis_drift.m
+% ROLE:         Move cells radially inward so the tissue closes the area freed by necrotic lysis.
+%
+% SCIENTIFIC CITATIONS (Literature & Equations):
+%   - [Greenspan1972] Greenspan (1972). Stud Appl Math 51(4):317-340.
+%                DOI: 10.1002/sapm1972514317 | Used for: necrotic volume loss drives inward
+%                tissue flow (mass balance), which sets the growth plateau
+%
+% CODEBASE LINKS (Upstream / Downstream Traceability):
+%   - Upstream Inputs:   src/abm/lyse_necrotic_cells.m (lost.pos, lost.area)
+%   - Downstream Callers:src/engine/step_simulation.m
+%   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
+%   - Verification Test: tests/unit/test_apply_lysis_drift.m, tests/science/test_krogh_diffusion_limit.m
+%
+% INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm; lost.area [M x 1] mm^2
+% OUTPUTS:      pos [N x 2] mm after the inward drift
+% ASSUMPTIONS:  Radially symmetric incompressible flow about the cell centroid: a disk of
+%               radius r that lost area A_in(r) inside it shrinks to r'^2 = r^2 - A_in/pi.
+%               Valid for the near-circular avascular phase. A cell already inside the
+%               lost area maps to the centre (the max(.,0) is geometric, not a field clip).
+% ========================================================================
+if isempty(lost.area)
+    return;
+end
+centre = mean(pos, 1);
+d = pos - centre;
+r = sqrt(sum(d.^2, 2));
+rl = sqrt(sum((lost.pos - centre).^2, 2));
+
+% A_in(r_i) = sum of lost area at radii < r_i, via one merged sort
+M = numel(rl);
+[~, o] = sort([rl; r]);
+w = [lost.area; zeros(numel(r), 1)];
+cw = cumsum(w(o));
+A = zeros(M + numel(r), 1);
+A(o) = cw - w(o);                                    % strictly-inside sum for every entry
+A_in = A(M + 1:end);
+
+r_new = sqrt(max(r.^2 - A_in / pi, 0));              % Ref: [Greenspan1972] — area-conserving radial map
+scale = ones(size(r));
+scale(r > 0) = r_new(r > 0) ./ r(r > 0);
+pos = centre + d .* scale;
+end
