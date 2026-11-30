@@ -79,3 +79,39 @@ Each step moves cells once by u = −grad P, so mode l of the boundary changes b
 - **Worst mode:** l·(l²−1)·a_l ≈ l³ e^{−(lσ/R)²/2} peaks at l* = √3 R/σ.
 - **Result:** γ ≤ γ_max = σ³ e^{3/2} / (3^{3/2} Δt), **independent of R**. For σ = 0.06 mm and Δt = 0.5 h, γ_max ≈ 3.7e-4 mm³/h. The guard throws `apply_tissue_flow:tensionUnstable` above it. A unit-test setup with σ = 0.03 mm and γ = 1e-4 was refused, correctly, since its bound is 4.7e-5.
 
+
+## 2026-11-30 — Literature range for γ (`params.pde.gamma_tension`), a Phase 2 sweep axis
+
+**Decision (researcher, 2026-11-30):** γ becomes a phase-sweep axis in Phase 2, with its range set from measured tissue properties. Default stays 3e-5 mm³/h, the smallest γ tested that passes Gate 1 (runs P–R). Runs P–V show γ sets the dormancy length (≈ 290 / 504 / 912 h at 3e-5 / 1e-4 / 3e-4); γ = 0 has no plateau (run V).
+
+### What was read
+
+**[Mombach2005]**, arXiv:cond-mat/0411647v2 full text (HTML rendering). Journal details confirmed on Crossref: Physica A 352(2–4):525–534, DOI 10.1016/j.physa.2005.02.008.
+- 2D rounding, Eq. (1): "T_c = (η/σ) R", R = final radius. T_c is the exponential relaxation time of the deformation d = M/m − 1 of the fitted ellipse.
+- 3D, Eq. (2): T_c = β(η/σ)R, with β ≈ 0.95.
+- Hydra aggregates (2D): "η/σ = 0.5 ± 0.2 min/μm". σ was not measured; η = 3e4 Pa·s assumes σ = 1 mN/m.
+- Chick embryonic neural retina (3D): "η/σ is 16.8 ± 4.5 min/μm". σ was measured by compression plate, "1.6 ± 0.6 mN/m" (days 6–7) and "4.0 ± 1.0 mN/m" (days 8–9), giving "η ≃ (4 ± 2)×10^6 Pa.s".
+
+Search-level only, not cited: compression-plate tissue surface tensions span ≈ 0.33–20 dyn/cm (= mN/m), and an aggregate of a cancer-related cell line reads ≈ 22.8 dyn/cm (JoVE protocol 2739).
+
+### Mapping to our γ (own derivation, needs researcher review)
+
+- In our model, the l = 2 (ellipse) mode relaxes at λ₂ = γ·l(l² − 1)/R³ = 6γ/R³ (one-phase Hele-Shaw, see above).
+- Matching it to the measured rate 1/T_c = (σ/η)/R at the radius of interest gives **γ = (σ/η)·R²/6**.
+- At the dormant radius R ≈ 0.55 mm (D ≈ 1.10 mm):
+
+| source | σ/η | γ at R = 0.55 mm |
+|---|---|---|
+| neural retina (σ measured) | 1/16.8 µm/min = 3.6e-3 mm/h | **1.8e-4 mm³/h** |
+| hydra (σ not measured) | 2 µm/min = 0.12 mm/h | **6.1e-3 mm³/h** |
+
+### Caveats
+
+1. The scaling differs. Our Darcy flow relaxes ∝ 1/R³; a viscous liquid drop relaxes ∝ 1/R. So the match holds only at the chosen R, and a factor of 2 in R changes γ by 4.
+2. The measurements are free aggregates in medium. A tumor embedded in host tissue also has to displace the host, which slows rounding. So these values are upper bounds for an embedded tumor.
+3. Neural retina and hydra are not tumor tissue. No tumor-specific η/σ has been read yet.
+
+### Consequence for the sweep
+
+- **Sweep range:** γ ∈ [3e-5, 3.7e-4] mm³/h, i.e. from the Gate 1 minimum up to the explicit-step bound. This includes the neural-retina value, 1.8e-4.
+- The hydra-derived value, 6e-3, is 16× above the explicit bound. Reaching it would need an implicit (or sub-stepped) surface-tension update. That is a numerical change, to be decided before Phase 2 if the sweep should go that high.

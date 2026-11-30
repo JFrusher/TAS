@@ -30,7 +30,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
 | k_sec,v | `params.pde.k_sec_v` | 1.0 | 1/h | max hypoxic VEGF secretion | [Assumed] |
 | k_uptake,v | `params.pde.k_uptake_v` | 1.0 | 1/h | endothelial VEGF uptake (perfused vessel cells) | [Anderson1998] form, [Assumed] value |
-| γ | `params.pde.gamma_tension` | 3e-5 | mm³/h | surface tension × tissue mobility in the Laplace–Young boundary condition P = γκ (0 = free boundary). Stabilising scale: mode l relaxes at γ·l(l²−1)/R³. Default 3e-5 = largest γ tested (run O, no crash). Explicit-step bound γ ≤ σ_κ³e^{3/2}/(3^{3/2}Δt) ≈ 3.7e-4 (guarded) | [Greenspan1976] form; value [Assumed — Phase Sweep Range] |
+| γ | `params.pde.gamma_tension` | 3e-5 | mm³/h | surface tension × tissue mobility in the Laplace–Young boundary condition P = γκ (0 = free boundary). Stabilising scale: mode l relaxes at γ·l(l²−1)/R³. Default 3e-5 = smallest γ tested that passes Gate 1 (runs P–R). It sets the dormancy length (≈ 290 / 504 / 912 h at 3e-5 / 1e-4 / 3e-4, runs P, S, T). **Phase 2 sweep axis, range [3e-5, 3.7e-4]**: the upper end is the guarded explicit-step bound σ_κ³e^{3/2}/(3^{3/2}Δt). The measured aggregate η/σ maps to γ ≈ 1.8e-4 (neural retina) to 6e-3 (hydra) at R = 0.55 mm (docs/LITERATURE_NOTES.md) | [Greenspan1976] form; range [Mombach2005]; value [Assumed — Phase Sweep Range] |
 | σ_κ | `params.pde.curv_smooth` | 0.06 | mm | Gaussian smoothing length for the boundary curvature estimate. At dx = 20 µm, R = 0.4 mm: σ = 1 dx gives ±236 % curvature noise, 2 dx ±46 %, **3 dx ±9 %** (l = 5 amplitude kept 68 %), 4 dx ±3 % (54 %) | [Assumed], chosen from that measurement |
 | λ_v | `params.pde.lambda_v` | ln 2 ≈ 0.693 | 1/h | VEGF decay (1 h half-life) | [Assumed] |
 
@@ -82,4 +82,4 @@ Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r
 | seed | `params.seed` | uint32(1) | – | `rng(seed, 'twister')` | CLAUDE.md §4 |
 
 ## Citation keys
-All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007.
+All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007.
