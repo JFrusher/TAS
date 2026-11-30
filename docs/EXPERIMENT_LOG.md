@@ -15,12 +15,58 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
-### 2026-11-30 — Gate 1 plateau debugging (avascular baseline, p_sprout = 0)
-- **run_id / git_commit:** pre-logbook probe runs / 2fda540 → c0be156
-- **Hypothesis:** an O2-limited spheroid with necrotic lysis plateaus at D ≈ 1–2 mm (Greenspan balance predicts D ≈ 1.44 mm with k_lys = 0.03 /h).
-- **Change vs. previous run:** (A) area-fraction host occlusion → (B) binary per-step occlusion → (C) persistent `host_bed` [Holash1999] → (D) Greenspan inward drift after lysis.
+### 2026-11-30 — Void-closing drift (run F)
+- **run_id / git_commit:** pending (run F executing) / d3d3122 (clean)
+- **Hypothesis:** if the inward flow also refills enclosed voids (incompressible tissue, [Greenspan1972]), the central cavity cannot persist, the shell stops expanding, and growth arrests (dR/dt < 0.2 µm/h) at D within 1–2 mm.
+- **Change vs. previous run:** `apply_lysis_drift.m` adds enclosed-but-empty grid cells (`compute_tumor_masks.m`) to the lost area it refills.
+- **Evidence:** pending.
+- **Takeaway:** pending.
+
+### 2026-11-30 — Cavity diagnosis (run E + split)
+- **run_id / git_commit:** `20261130T100431Z_88e1b760` / cd9364b (clean)
+- **Hypothesis:** the re-acceleration after ~550 h in run D comes from either a thickening hypoxic band or edge roughening.
+- **Change vs. previous run:** none; run D rerun with 48 h snapshots (bit-for-bit identical to D).
 - **Evidence:**
-  - A: D = 5.39 mm at 1200 h; core c = 0.08 > c_nec; 18 % of host O2 supply entered the core.
-  - B: D = 4.07 mm; 20 % of core grid cells empty; O2 rose toward the centre (0.23 vs 0.065 at the rim).
-  - C: hollow ring, cells only at r = 1.38–2.25 mm; empty core at c = 0.053.
-- **Takeaway:** each run exposed a missing mechanism, not a tuning problem. Run D is pending.
+  - Viable band, rim depth and rim O2 are constant after 200 h.
+  - The cavity grows 0.32 µm/h from ~240 h, about the same rate as the outer edge.
+  - 48 h split of the cavity-edge change: lysis removal +27.1 µm, drift −3.7 µm, centroid −9.0 µm.
+- **Takeaway:** both theories refuted. The drift conserves an existing void, so dissolving necrotic layers grow it. Fix → run F.
+
+### 2026-11-30 — Area budget and rim geometry (from run D end state)
+- **run_id / git_commit:** `20261130T100434Z_88e1b760` / cd9364b (clean)
+- **Hypothesis:** the proliferating rim is thicker than slab theory, so births outrun lysis.
+- **Change vs. previous run:** none (48 h continuation and analysis; figures 1–7 attached).
+- **Evidence:**
+  - Rim depths match slab theory (40 vs 35 µm proliferating, 268 vs 253 µm viable).
+  - Edge O2 is 0.36, not the assumed 0.8.
+  - Lysis = 90 % of births.
+  - Perimeter is 1.18× a circle's and steady.
+- **Takeaway:** thick-rim theory refuted. The earlier Greenspan estimate (D ≈ 1.44 mm) used the wrong edge O2; with the measured value it gives D ≈ 0.85 mm.
+
+### 2026-11-30 — Anoxia-timer diagnostic
+- **run_id / git_commit:** control `20261130T100432Z_88e1b760` / cd9364b (clean); variant `20261130T100433Z_88e1b760` / cd9364b (dirty: accumulating timer)
+- **Hypothesis:** resetting the anoxia timer on re-oxygenation stalls necrosis near c ≈ c_nec.
+- **Change vs. previous run:** variant never resets `hyp_time`; both runs restart from the run D end state for 200 h.
+- **Evidence:** late dR/dt is 0.316 vs 0.315 µm/h, D is identical, and necrotic count is only +3 %.
+- **Takeaway:** refuted; the timer rule is unchanged.
+
+### 2026-11-30 — Gate 1 plateau debugging, runs A–D (avascular baseline, p_sprout = 0)
+- **run_id / git_commit:**
+  - A `20261130T100426Z_88e1b760` / 2fda540
+  - B `20261130T100427Z_88e1b760` / 6615781
+  - C `20261130T100428Z_88e1b760` / f3b1acf
+  - D `20261130T100430Z_88e1b760` / c0be156
+  - All clean. Registered after the fact from worktrees at those commits.
+- **Hypothesis:** an O2-limited spheroid with necrotic lysis plateaus at D ≈ 1–2 mm.
+- **Change vs. previous run:**
+  - A: area-fraction host occlusion.
+  - B: binary per-step occlusion.
+  - C: persistent `host_bed` [Holash1999].
+  - D: Greenspan inward drift after lysis, and `R_eff` from enclosed area.
+- **Evidence:**
+  - A: D = 5.39 mm at 1152 h; core c = 0.08 > c_nec; 18 % of host O2 supply entered the core.
+  - B: D = 4.07 mm; 20 % of core grid cells were empty; O2 rose toward the centre (0.23 vs 0.065 at the rim).
+  - C: hollow ring (cells only at r = 1.38–2.25 mm).
+  - D: D = 1.65 mm, but late dR/dt = 0.42 µm/h.
+- **Takeaway:** each run exposed a missing mechanism, not a tuning problem. D is in the band but still growing.
+- **Not registered:** the initial 200 h probe (P_host = 50) saved no files.
