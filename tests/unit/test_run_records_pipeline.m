@@ -25,7 +25,7 @@ for k = 1:3
 end
 run = struct('outputs', {{'snapshots.mat'}}, 'runtime_sec', 1, 'hypothesis', 'pipeline smoke test', ...
              'metrics', struct('D_end_mm', 2 * hist(end).R_eff));
-man = write_run_manifest(fullfile(tmp, 'results', 'runs'), tmp, p, run);
+man = write_run_manifest(fullfile(tmp, 'results', 'runs'), get_git_provenance(tmp), p, run);
 results = struct('history', hist, 'snapshots', snaps, 'final_state', st);
 save(man.outputs{1}, 'results', '-v7');
 append_run_log(fullfile(tmp, 'results', 'run_log.csv'), man);

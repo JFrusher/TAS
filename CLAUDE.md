@@ -79,7 +79,7 @@ Every `.m` file created or modified **must** begin with the standardized header 
    * `params` (complete parameter struct)
    * `meta` (`timestamp`, `matlab_version`, `git_commit_hash`, `rng_seed`, `script_path`) — produced by `src/sweeps/write_run_manifest.m`, which also writes `results/runs/<run_id>/run_manifest.json`; every runner then calls `src/sweeps/append_run_log.m` to add a row to `results/run_log.csv`.
 3. **Run records (enforced, see `docs/RUN_RECORDS.md`):**
-   * Runs go through `experiments/` runners only. A runner needs a stated hypothesis and a clean, committed tree, and refuses to record if HEAD moves mid-run.
+   * Runs go through `experiments/` runners only. A runner needs a stated hypothesis and committed simulation code (`src/`, `config/`, `experiments/`), and refuses to record if that code changes mid-run. Docs, records, analysis and tests may change meanwhile.
    * A crashing run records itself (`crash_state.mat`, `metrics.status = "crashed"`, error id and message) through the same `experiments/record_run.m` path, then rethrows. Never register a run by hand.
    * Each run writes `results/runs/<run_id>/{run_manifest.json, figures/, REPORT.md}` and one `results/run_log.csv` row, puts its `.mat` data under DVC (OneDrive remote), and rebuilds `docs/NOTEBOOK.md`.
    * Every `run_id` needs a `docs/EXPERIMENT_LOG.md` entry (hypothesis, change, evidence, `Author`, non-pending `Takeaway`). Claude drafts it and the researcher approves.

@@ -19,7 +19,8 @@ function run_id = run_snapshot_series(hypothesis, params, root)
 %               Crashed: <run>/crash_state.mat(.dvc) with the last good state, snapshots and
 %               history so far, metrics.status = 'crashed' + crashed_at_h, error id/message,
 %               then the original error is rethrown. Both: manifest, log row, REPORT.md, NOTEBOOK.md.
-% ASSUMPTIONS:  Refuses to start on a dirty tree; record_run refuses if HEAD moved meanwhile.
+% ASSUMPTIONS:  Refuses to start with uncommitted simulation code (src, config, experiments);
+%               record_run refuses if that code changed meanwhile. Records/docs may change mid-run.
 % ========================================================================
 here = fileparts(mfilename('fullpath'));
 repo = fileparts(here);
@@ -30,8 +31,10 @@ if ~ischar(hypothesis) || isempty(strtrim(hypothesis))
     error('run_snapshot_series:hypothesis', 'State a hypothesis before running.');
 end
 g0 = get_git_provenance(root);
-if g0.dirty
-    error('run_snapshot_series:dirty', 'Commit all changes before a recorded run (git tree is dirty or not a repo).');
+g0.dirty = code_changed_since(root, 'HEAD', {'src', 'config', 'experiments'});
+g0.dirty_scope = 'src config experiments';
+if g0.dirty || strcmp(g0.commit, 'unknown')
+    error('run_snapshot_series:dirty', 'Commit the simulation code (src, config, experiments) before a recorded run.');
 end
 
 dt = params.time.dt_bio;

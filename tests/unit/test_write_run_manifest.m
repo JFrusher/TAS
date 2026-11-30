@@ -22,7 +22,7 @@ run.metrics = struct('plateau_diameter_mm', 1.4, 'N_nec', 3);
 tmp = tempname(); mkdir(tmp);
 
 %% Manifest fields, run folder and JSON file (non-repo folder: unknown git, dirty)
-m = write_run_manifest(tmp, tmp, p, run);
+m = write_run_manifest(tmp, get_git_provenance(tmp), p, run);
 assert(~isempty(regexp(m.timestamp_utc, '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$', 'once')));
 assert(~isempty(regexp(m.run_id, '^\d{8}T\d{6}Z_[0-9a-f]{8}$', 'once')));
 assert(strcmp(m.run_id(end-7:end), m.reproducibility.param_hash_sha256(1:8)));
@@ -42,7 +42,7 @@ assert(strcmp(j.reproducibility.param_hash_sha256, hash_params(p)));
 %% Inside a clean worktree: real commit recorded, not dirty
 repo = tempname(); mkdir(repo);
 system(sprintf('git -C "%s" init -q && git -C "%s" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init', repo, repo));
-m = write_run_manifest(tmp, repo, p, run);
+m = write_run_manifest(tmp, get_git_provenance(repo), p, run);
 assert(numel(m.git.commit) == 40 && ~m.git.dirty);
 rmdir(repo, 's');
 rmdir(tmp, 's');
@@ -50,10 +50,10 @@ rmdir(tmp, 's');
 %% Error: no hypothesis (missing or blank)
 tmp = tempname(); mkdir(tmp);
 bad = rmfield(run, 'hypothesis');
-try, write_run_manifest(tmp, tmp, p, bad); error('x:noThrow', 'no throw');
+try, write_run_manifest(tmp, get_git_provenance(tmp), p, bad); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'write_run_manifest:hypothesis')); end
 bad.hypothesis = '  ';
-try, write_run_manifest(tmp, tmp, p, bad); error('x:noThrow', 'no throw');
+try, write_run_manifest(tmp, get_git_provenance(tmp), p, bad); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'write_run_manifest:hypothesis')); end
 rmdir(tmp, 's');
 

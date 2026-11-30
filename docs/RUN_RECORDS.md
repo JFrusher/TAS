@@ -20,9 +20,9 @@ Goal: every simulation run can be found, understood and reproduced later. That m
 
 ## Rules (enforced)
 
-1. **Commit first.** `experiments/run_snapshot_series.m` and `experiments/run_baseline_demo.m` refuse to start on a dirty Git tree.
+1. **Commit the simulation code first.** The runners refuse to start if `src/`, `config/` or `experiments/` has uncommitted or untracked changes (`src/sweeps/code_changed_since.m`). Those three folders are what determine a trajectory. Records, docs, analysis and tests are excluded, so they can be committed while runs are in progress.
 2. **State a hypothesis.** The runners and `write_run_manifest.m` refuse an empty hypothesis.
-3. **Don't move HEAD mid-run.** `experiments/record_run.m` refuses to record if the commit changed or the tree became dirty while the run ran. The same check applies to completed and crashed runs, so no record names the wrong commit.
+3. **Don't change simulation code mid-run.** `experiments/record_run.m` refuses to record if `src/`, `config/` or `experiments/` differs from the commit captured at start. That commit is what the manifest records, with `git.dirty_scope = "src config experiments"`. The check is the same for completed and crashed runs, so no record names the wrong code. Parallel runs and mid-run commits of docs or records are fine.
 4. **Crashes record themselves.** If the time loop throws, the runner still writes the full record and then rethrows the original error, so the crash stays loud:
    - `crash_state.mat` holds the last *fully processed* state, the snapshots and the history so far, and gets a DVC pointer
    - the manifest gets `metrics.status = "crashed"`, `crashed_at_h` (time of the last good state), `error_identifier`, `error_message`, and the last D / dR/dt

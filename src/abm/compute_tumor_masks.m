@@ -8,7 +8,7 @@ function [closed, enclosed] = compute_tumor_masks(phi_total)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m (phi_total)
-%   - Downstream Callers:src/abm/apply_tissue_flow.m, src/metrics/compute_growth_metrics.m
+%   - Downstream Callers:src/abm/apply_tissue_flow.m, src/metrics/compute_growth_metrics.m, src/vasculature/update_host_bed.m
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_compute_tumor_masks.m
 %

@@ -1,4 +1,4 @@
-function manifest = write_run_manifest(results_dir, repo_dir, params, run)
+function manifest = write_run_manifest(results_dir, git, params, run)
 %% ========================================================================
 % FILE:         src/sweeps/write_run_manifest.m
 % ROLE:         Assemble the provenance manifest of one completed run and write it as run_manifest.json.
@@ -7,13 +7,14 @@ function manifest = write_run_manifest(results_dir, repo_dir, params, run)
 %   - None — provenance utility (CLAUDE.md section 5, result provenance)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   src/sweeps/get_git_provenance.m, src/sweeps/hash_params.m, config/default_params.m
+%   - Upstream Inputs:   git struct (src/sweeps/get_git_provenance.m, taken at run start), src/sweeps/hash_params.m, config/default_params.m
 %   - Downstream Callers:experiments/run_baseline_demo.m (top-level runners only, never the time loop)
 %   - Coupled Modules:   src/sweeps/append_run_log.m (consumes the returned manifest)
 %   - Verification Test: tests/unit/test_write_run_manifest.m
 %
 % INPUTS:       results_dir — parent folder; the run gets results_dir/<run_id>/
-%               repo_dir — Git worktree to record; params — resolved parameter struct
+%               git — provenance struct (commit, short_commit, branch, dirty[, dirty_scope]) taken
+%               when the run started; params — resolved parameter struct
 %               run.hypothesis non-empty text (what the run tests),
 %               run.outputs {1 x K} artifact file names (relative to the run folder),
 %               run.runtime_sec [s], run.metrics struct of scalar summary metrics
@@ -33,7 +34,7 @@ phash = hash_params(params);
 manifest.run_id = [regexprep(stamp, '[-:]', ''), '_', phash(1:8)];
 manifest.timestamp_utc = stamp;
 manifest.hypothesis = run.hypothesis;
-manifest.git = get_git_provenance(repo_dir);
+manifest.git = git;                                % provenance captured by the caller when the run started
 manifest.environment = struct('matlab_version', version, 'arch', computer('arch'));
 manifest.reproducibility = struct('rng_seed', double(params.seed), 'rng_generator', 'twister', ...
     'param_hash_sha256', phash, 'params', params);

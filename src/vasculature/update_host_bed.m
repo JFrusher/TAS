@@ -8,16 +8,19 @@ function host_bed = update_host_bed(host_bed, grid)
 %                DOI: 10.1126/science.284.5422.1994 | Used for: host vessels inside a growing tumor regress
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   src/abm/project_cells_to_grid.m (grid.phi_total)
+%   - Upstream Inputs:   src/abm/project_cells_to_grid.m (grid.phi_total), src/abm/compute_tumor_masks.m
 %   - Downstream Callers:src/engine/init_simulation_state.m, src/engine/step_simulation.m
 %   - Coupled Modules:   src/pde/step_oxygen_pde.m (reads host_bed)
 %   - Verification Test: tests/unit/test_update_host_bed.m, tests/science/test_krogh_diffusion_limit.m
 %
 % INPUTS:       host_bed [Ny x Nx] in {0,1}; grid.phi_total [Ny x Nx] cell area fraction [-]
 % OUTPUTS:      host_bed [Ny x Nx] in {0,1}, monotonically non-increasing in time
-% ASSUMPTIONS:  Regression is immediate and irreversible. A per-step "cell centre present"
-%               mask leaked: lysis voids and sub-grid packing gaps left ~20% of core grid
-%               cells empty, re-enabling host O2 supply inside the tumor.
+% ASSUMPTIONS:  Regression is immediate and irreversible, over the closed tissue footprint
+%               (occupancy with packing gaps bridged), not just pixels holding a cell centre:
+%               at dx = 10 um only 44 % of tumor pixels hold a centre and 7.6 % of host bed
+%               survived inside the tumor at 24 h (2.9 % at dx = 20 um), a resolution-dependent
+%               O2 leak that confounds grid refinement.
 % ========================================================================
-host_bed(grid.phi_total > 0) = 0;   % Ref: [Holash1999] — co-opted host vessels regress
+closed = compute_tumor_masks(grid.phi_total);
+host_bed(closed) = 0;               % Ref: [Holash1999] — co-opted host vessels regress under the tissue footprint
 end

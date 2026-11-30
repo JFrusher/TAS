@@ -22,19 +22,21 @@ commit_all = @() gitc('git add -A && git -c user.name=t -c user.email=t@t commit
 read_man = @(id) jsondecode(fileread(fullfile(repo, 'results', 'runs', id, 'run_manifest.json')));
 p = small_test_params();
 
-%% Guards: hypothesis required, dirty tree refused (nothing recorded)
+%% Guards: hypothesis required; uncommitted simulation code refused (nothing recorded)
 try, run_snapshot_series('  ', p, repo); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'run_snapshot_series:hypothesis')); end
-fid = fopen(fullfile(repo, 'scratch.txt'), 'w'); fclose(fid);
+mkdir(fullfile(repo, 'src')); fid = fopen(fullfile(repo, 'src', 'x.m'), 'w'); fclose(fid);
 try, run_snapshot_series('h', p, repo); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'run_snapshot_series:dirty')); end
-delete(fullfile(repo, 'scratch.txt'));
+rmdir(fullfile(repo, 'src'), 's');
 assert(numel(dir(fullfile(repo, 'results', 'runs'))) == 2);          % only . and ..
 
-%% Completed run: status 'completed' and the full record
+%% Completed run with an uncommitted doc change: allowed (records/docs never change a trajectory)
+fid = fopen(fullfile(repo, 'docs', 'EXPERIMENT_LOG.md'), 'a'); fprintf(fid, '\n'); fclose(fid);
 id = run_snapshot_series('completes', p, repo);
 m = read_man(id); d = fullfile(repo, 'results', 'runs', id);
 assert(strcmp(m.metrics.status, 'completed') && strcmp(m.hypothesis, 'completes'));
+assert(~m.git.dirty && strcmp(m.git.dirty_scope, 'src config experiments'));
 assert(exist(fullfile(d, 'snapshots.mat.dvc'), 'file') == 2 && exist(fullfile(d, 'REPORT.md'), 'file') == 2);
 assert(exist(fullfile(d, 'figures', 'spatial_snapshots.png'), 'file') == 2);
 rows = read_run_log(fullfile(repo, 'results', 'run_log.csv'));
@@ -75,7 +77,7 @@ assert(strcmp(m.metrics.status, 'crashed') && ~isfield(m.metrics, 'dRdt_late_um_
 assert(exist(fullfile(repo, 'results', 'runs', rows(3).run_id, 'figures', 'growth_curves.png'), 'file') == 2);
 commit_all();
 
-%% Same git rule at record time: HEAD moved -> refused, nothing written
+%% Same rule at record time: simulation code differs from the start commit -> refused, nothing written
 g = get_git_provenance(repo); g.commit = repmat('0', 1, 40); g.short_commit = '0000000';
 n = numel(read_run_log(fullfile(repo, 'results', 'run_log.csv')));
 try, record_run(repo, g, p, struct('hypothesis', 'h', 'runtime_sec', 0, 'metrics', struct('status', 'crashed')), struct(), 'x.mat');
