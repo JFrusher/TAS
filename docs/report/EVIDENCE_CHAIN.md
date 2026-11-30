@@ -193,15 +193,37 @@
 
 ## 2026-11-30 — Surface tension sweep (runs M: γ = 3e-6, N: γ = 1e-5, O: γ = 3e-5 mm³/h)
 
-- **run_id / git_commit:** pending
-- **Hypothesis:** the physical edge instability (mode l ≈ 5 at R ≈ 0.4 mm, e-folding ≈ 80 h, runs K/L) is opposed by a Laplace–Young boundary pressure P = γκ ([Greenspan1976]), which damps mode l at γ·l(l² − 1)/R³ (×0.68 for l = 5 after curvature smoothing). Balance for l = 5 at R = 0.4 mm: γ_c ≈ (1/80 h)·R³/(120·0.68) ≈ 1e-5 mm³/h. Prediction:
-  - M (γ_c/3): still fingers, perhaps later.
-  - N (≈ γ_c): marginal.
-  - O (3γ_c): stays near-round (roughness ≲ 0.05), does not hit the cleft crash, and plateaus with D in 1–2 mm and |dR/dt| < 0.2 µm/h.
-
-  Refuted if O fingers or crashes like K/L, or if any run grows grid-aligned modes (A4, A8 well above the other modes).
-- **Change vs. previous run:** new `src/pde/compute_boundary_curvature.m` (σ = 0.06 mm). `solve_tissue_pressure.m` now takes an outside pressure P_out = γ·dt·κ. `apply_tissue_flow.m` runs the flow whenever γ > 0. Physics otherwise as run K (dx 20 µm).
-- **Evidence:** pending.
-- **Takeaway:** pending.
+- **run_id / git_commit:** M `20261130T153456Z_585129d4` (crashed), N `20261130T153657Z_ed3563df` (crashed), O `20261130T155413Z_a7bffdad` (completed) / d0203b0 (simulation code clean). All self-recorded.
+- **Hypothesis:** the physical edge instability (mode l ≈ 5 at R ≈ 0.4 mm, e-folding ≈ 80 h, runs K/L) is opposed by a Laplace–Young boundary pressure P = γκ ([Greenspan1976]), which damps mode l at γ·l(l² − 1)/R³ (×0.68 for l = 5 after curvature smoothing). Estimated γ_c ≈ 1e-5 mm³/h. Prediction: M still fingers, N marginal, O stays near-round, avoids the cleft crash and plateaus in 1–2 mm. Refuted if O fingers or crashes, or if grid-aligned modes grow.
+- **Change vs. previous run:** new `compute_boundary_curvature.m` (σ = 0.06 mm); `solve_tissue_pressure.m` takes P_out = γ·dt·κ; `apply_tissue_flow.m` runs whenever γ > 0. Physics otherwise as run K (dx 20 µm; adhesion still 0.5/0.5 from run I).
+- **Evidence (`compute_edge_modes`, `docs/report/figures/comparison_edge_modes.png`):**
+  - Crash time rises with γ: K 433.5 h, M 527 h, N 584.5 h. O completed 1200 h.
+  - Dominant mode falls with γ: K and M l = 5; N l = 4 and 3 (both reach ≈ 0.31 by 528 h); O l = 3 (A3 0.016 → 0.24, 336 → 912 h), then l = 2.
+  - O is near-flat at D ≈ 0.79–0.80 mm from 336 to 768 h. It then grows to D = 1.048 mm at 1200 h (late dR/dt ≈ 0.5 µm/h) as roughness climbs to 0.74 (elongating, starting to split).
+  - A8 ≤ 0.05 in every run, so no grid-locked growth. N's mode 4 may carry some lattice bias (unresolved).
+  - O's packing is 0.65× contact distance (adhesion 0.5/0.5), which is why the early plateau sits at ~0.79 mm, below the band.
+- **Takeaway:** partially supported, mostly refuted. Surface tension works as theory says: it damps short wavelengths (∝ l(l² − 1)), so the instability moves to longer wavelengths (l = 5 → 4 → 3 → 2) and starts later (crashes 433 → 527 → 585 h → none). But the long-wavelength modes are barely damped (l = 2: 6 vs l = 5: 120), so no tested γ gives a stable round dormant tumor. γ_c was estimated for l = 5 only, which was wrong. Two crashes (M, N) have the same cleft-to-core diagnosis as H/J/K/L. Next:
+  - (b) make the flow robust to clefts reaching the core;
+  - restore adhesion (0.1/0.2), whose packing shrinks the plateau below the band;
+  - check explicit-step stability before trying larger γ (surface-tension relaxation is stiff ∝ l³/R³);
+  - Gate 1 itself may need redefining, since this model may have no stable round plateau — researcher decision.
 - **Author:** Claude (draft), 2026-11-30
+
+**Run `20261130T153456Z_585129d4`** — [report](../../results/runs/20261130T153456Z_585129d4/REPORT.md)
+![growth_curves.png](../../results/runs/20261130T153456Z_585129d4/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261130T153456Z_585129d4/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261130T153456Z_585129d4/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261130T153456Z_585129d4/figures/spatial_snapshots.png)
+
+**Run `20261130T153657Z_ed3563df`** — [report](../../results/runs/20261130T153657Z_ed3563df/REPORT.md)
+![growth_curves.png](../../results/runs/20261130T153657Z_ed3563df/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261130T153657Z_ed3563df/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261130T153657Z_ed3563df/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261130T153657Z_ed3563df/figures/spatial_snapshots.png)
+
+**Run `20261130T155413Z_a7bffdad`** — [report](../../results/runs/20261130T155413Z_a7bffdad/REPORT.md)
+![growth_curves.png](../../results/runs/20261130T155413Z_a7bffdad/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261130T155413Z_a7bffdad/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261130T155413Z_a7bffdad/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261130T155413Z_a7bffdad/figures/spatial_snapshots.png)
 
