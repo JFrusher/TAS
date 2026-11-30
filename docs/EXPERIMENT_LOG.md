@@ -16,6 +16,22 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-11-30 — New defaults (adhesion 0.1/0.2, γ = 3e-5) with seed replicates; larger γ (runs P, Q, R = seeds 1–3; S: γ = 1e-4; T: γ = 3e-4)
+- **run_id / git_commit:** pending
+- **Hypothesis:**
+  - (i) With the run-I adhesion reverted (0.1/0.2, normal packing), γ = 3e-5 and the cleft-robust flow, the tumor first plateaus in band (≈ 1.1 mm, as in run G before its instability) and shows a Gate 1 dormant window (D 1–2 mm, |dR/dt| < 0.2 µm/h for ≥ 200 h) on all three seeds. The later instability onset time and mode are similar across seeds.
+  - (ii) Larger γ damps the surviving long-wavelength modes (l = 2–3, damping ∝ γ·l(l² − 1)/R³), so S and T stay dormant longer, and T may stay near-round to 1200 h. Both are below the explicit-step bound (3.7e-4).
+  - Refuted if a seed has no dormant window, if dormancy does not lengthen with γ, or if S/T show step artefacts (high-mode oscillation).
+- **Change vs. previous run:**
+  - adhesion back to `eps_adh` 0.1, `beta_adh` 0.2;
+  - default γ = 3e-5;
+  - free-boundary lysis no longer drives flow (cleft fix);
+  - explicit-step guard;
+  - Gate 1 is now a dormant window (`compute_dormant_window`, `params.gate`; SPEC §6 amended).
+- **Evidence:** pending.
+- **Takeaway:** pending.
+- **Author:** Claude (draft), 2026-11-30
+
 ### 2026-11-30 — Surface tension sweep (runs M: γ = 3e-6, N: γ = 1e-5, O: γ = 3e-5 mm³/h)
 - **run_id / git_commit:** M `20261130T153456Z_585129d4` (crashed), N `20261130T153657Z_ed3563df` (crashed), O `20261130T155413Z_a7bffdad` (completed) / d0203b0 (simulation code clean). All self-recorded.
 - **Hypothesis:** the physical edge instability (mode l ≈ 5 at R ≈ 0.4 mm, e-folding ≈ 80 h, runs K/L) is opposed by a Laplace–Young boundary pressure P = γκ ([Greenspan1976]), which damps mode l at γ·l(l² − 1)/R³ (×0.68 for l = 5 after curvature smoothing). Estimated γ_c ≈ 1e-5 mm³/h. Prediction: M still fingers, N marginal, O stays near-round, avoids the cleft crash and plateaus in 1–2 mm. Refuted if O fingers or crashes, or if grid-aligned modes grow.

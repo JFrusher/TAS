@@ -15,6 +15,7 @@ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'tests', 'helpers'));
 
 p = small_test_params();
+p.pde.gamma_tension = 0;                                  % free-boundary cases; gamma > 0 cases set their own
 dx = p.domain.dx;
 [X, Y] = meshgrid(((1:p.domain.Nx) - 0.5) * dx);
 r = hypot(X - 0.51, Y - 0.51);
@@ -53,7 +54,7 @@ assert(abs(q(2, 2) - 0.62) < 0.1 * abs(q(1, 2) - 0.62)); % far lobe: barely move
 
 %% Surface tension (gamma > 0), no sinks: bumps (mode 3) retreat, a round tumor barely flows
 q = p; q.domain.dx = 0.01; q.domain.dy = 0.01; q.domain.Nx = 100; q.domain.Ny = 100;
-q.pde.gamma_tension = 1e-4; q.pde.curv_smooth = 0.03;     % R = 30 cells, sigma = 3 cells (finer than the lattice
+q.pde.gamma_tension = 3e-5; q.pde.curv_smooth = 0.03;     % R = 30 cells, sigma = 3 cells (finer than the lattice
 [Xf, Yf] = meshgrid(((1:100) - 0.5) * 0.01);              % so a pixelated disk adds little mode-4 curvature)
 rf = hypot(Xf - 0.51, Yf - 0.51); thf = atan2(Yf - 0.51, Xf - 0.51);
 bumpy = double(rf < 0.3 + 0.03 * cos(3 * thf));
@@ -70,4 +71,9 @@ cleft = disk; cleft(abs(Y - 0.51) < 0.03 & X > 0.51) = 0;   % slot from the edge
 lost.pos = [0.6 0.51]; lost.area = 2e-4;                    % inside the slot = exterior
 pos = [0.4 0.4; 0.45 0.6];
 assert(isequal(apply_tissue_flow(pos, lost, cleft, p), pos));
+
+%% Error: surface tension above the explicit-step (no-overshoot) bound
+q = p; q.pde.curv_smooth = 0.06; q.pde.gamma_tension = 1.01 * 0.06^3 * exp(1.5) / (3^1.5 * q.time.dt_bio);
+try, apply_tissue_flow([0.5 0.5], none, disk, q); error('x:noThrow', 'no throw');
+catch e, assert(strcmp(e.identifier, 'apply_tissue_flow:tensionUnstable')); end
 

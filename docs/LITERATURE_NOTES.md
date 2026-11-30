@@ -70,3 +70,12 @@ This is the standard one-phase Hele-Shaw surface-tension decay, and the γ-part 
 
 **Lattice side-effect.** A pixelated disk has a small mode-4 curvature (≈ 1 % of 1/R at R = 30 cells), which drives a transient mode-4 flow. It stops once the shape bends by δ₄ ≈ κ₄R²/15, about 0.2 µm here, far below a cell size. The sweep runs track A4 and A8 to confirm no grid-aligned growth.
 
+### Explicit-step stability bound for surface tension (guard in `src/abm/apply_tissue_flow.m`)
+
+Each step moves cells once by u = −grad P, so mode l of the boundary changes by a factor 1 − r_l, with r_l = γ·Δt·l(l² − 1)·a_l / R³. Here a_l is the curvature-smoothing damping.
+
+- **Guard:** r_l ≤ 1 for every l, i.e. no mode relaxes past zero in one step. This is stricter than the classic |1 − r_l| ≤ 1.
+- **Damping model:** with Gaussian smoothing, a_l ≈ exp(−(lσ/R)²/2). Measured damping is at or below this model for l = 3–14 at R = 0.2 and 0.4 mm (e.g. l = 8, R = 0.4: 0.31 measured vs 0.49 model), so the bound is conservative.
+- **Worst mode:** l·(l²−1)·a_l ≈ l³ e^{−(lσ/R)²/2} peaks at l* = √3 R/σ.
+- **Result:** γ ≤ γ_max = σ³ e^{3/2} / (3^{3/2} Δt), **independent of R**. For σ = 0.06 mm and Δt = 0.5 h, γ_max ≈ 3.7e-4 mm³/h. The guard throws `apply_tissue_flow:tensionUnstable` above it. A unit-test setup with σ = 0.03 mm and γ = 1e-4 was refused, correctly, since its bound is 4.7e-5.
+

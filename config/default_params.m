@@ -56,7 +56,7 @@ params.pde.D_v           = 1.0e-11 * 1e6 * 3600; % VEGF diffusivity [mm^2/h] = 0
 params.pde.k_sec_v       = 1.0;         % max hypoxic VEGF secretion [1/h] (normalized v) [Assumed]
 params.pde.k_uptake_v    = 1.0;         % endothelial VEGF uptake [1/h] [Assumed]
 params.pde.lambda_v      = log(2) / 1.0;% VEGF decay, 1 h half-life [1/h] [Assumed]
-params.pde.gamma_tension = 0;           % tissue surface tension x mobility in P = gamma*kappa [mm^3/h] [Assumed — Phase Sweep Range]
+params.pde.gamma_tension = 3e-5;        % tissue surface tension x mobility in P = gamma*kappa [mm^3/h] [Assumed — Phase Sweep Range]; stable below 3.7e-4
 params.pde.curv_smooth   = 0.06;        % Gaussian smoothing length for boundary curvature [mm] (3 dx: noise +-9 %, l=5 kept 68 %) [Assumed]
 
 % --- tumor cells ---------------------------------------------------------------
@@ -69,8 +69,8 @@ params.abm.T_nec        = 6;            % anoxia duration before necrosis [h] [A
 params.abm.k_lys        = 0.03;         % necrotic area dissolution rate [1/h] [Assumed — calibrated]
 params.abm.r_min_frac   = 0.3;          % necrotic cell removed below this radius fraction [-] [Assumed]
 params.abm.k_repulsion  = 0.25;         % overlap relaxed per mechanics iteration (mu*k*dt) [-] [Drasdo2005 form, Assumed value]
-params.abm.beta_adh     = 0.5;          % adhesion / repulsion stiffness ratio [-] [Drasdo2005 form, Assumed value]
-params.abm.eps_adh      = 0.5;          % adhesion range as fraction of contact distance [-] [Assumed]
+params.abm.beta_adh     = 0.2;          % adhesion / repulsion stiffness ratio [-] [Drasdo2005 form, Assumed value]
+params.abm.eps_adh      = 0.1;          % adhesion range as fraction of contact distance [-] [Assumed]
 params.abm.n_mech_iter  = 10;           % mechanics relaxation iterations per dt_bio [-] [Assumed]
 params.abm.E_cell       = 1.0e3;        % cell elastic modulus for stress readout [Pa] [Assumed]
 params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation arrest [Pa] [Helmlinger1997]
@@ -79,6 +79,12 @@ params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation a
 params.vasc.x_parent  = [0.8, 5.2];     % parent host vessel x-positions [mm] (SPEC 2.3)
 params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
 params.vasc.p_sprout  = 0;              % sprouting probability [1/h]; 0 = angiogenesis off (Gate 1)
+
+% --- Gate 1 (avascular dormancy) criteria — SPEC section 6, redefined 2026-11-30 ----
+params.gate.D_band_mm         = [1 2];  % dormant diameter band [mm] [Folkman1971]
+params.gate.dRdt_max_um_per_h = 0.2;    % dormancy growth-rate limit [um/h] (SPEC 5.2)
+params.gate.min_dormant_h     = 200;    % minimum dormant window [h] (researcher decision)
+params.gate.slope_halfwidth_h = 24;     % half-width of the local dR/dt fit [h]
 
 % --- reproducibility -------------------------------------------------------------
 params.seed = uint32(1);                % RNG seed for rng(seed, 'twister')

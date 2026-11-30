@@ -30,7 +30,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
 | k_sec,v | `params.pde.k_sec_v` | 1.0 | 1/h | max hypoxic VEGF secretion | [Assumed] |
 | k_uptake,v | `params.pde.k_uptake_v` | 1.0 | 1/h | endothelial VEGF uptake (perfused vessel cells) | [Anderson1998] form, [Assumed] value |
-| γ | `params.pde.gamma_tension` | 0 | mm³/h | surface tension × tissue mobility in the Laplace–Young boundary condition P = γκ (0 = free boundary). Stabilising scale: mode l relaxes at γ·l(l²−1)/R³ | [Greenspan1976] form; value [Assumed — Phase Sweep Range] |
+| γ | `params.pde.gamma_tension` | 3e-5 | mm³/h | surface tension × tissue mobility in the Laplace–Young boundary condition P = γκ (0 = free boundary). Stabilising scale: mode l relaxes at γ·l(l²−1)/R³. Default 3e-5 = largest γ tested (run O, no crash). Explicit-step bound γ ≤ σ_κ³e^{3/2}/(3^{3/2}Δt) ≈ 3.7e-4 (guarded) | [Greenspan1976] form; value [Assumed — Phase Sweep Range] |
 | σ_κ | `params.pde.curv_smooth` | 0.06 | mm | Gaussian smoothing length for the boundary curvature estimate. At dx = 20 µm, R = 0.4 mm: σ = 1 dx gives ±236 % curvature noise, 2 dx ±46 %, **3 dx ±9 %** (l = 5 amplitude kept 68 %), 4 dx ±3 % (54 %) | [Assumed], chosen from that measurement |
 | λ_v | `params.pde.lambda_v` | ln 2 ≈ 0.693 | 1/h | VEGF decay (1 h half-life) | [Assumed] |
 
@@ -50,8 +50,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | k_lys | `params.abm.k_lys` | 0.03 | 1/h | necrotic area dissolution rate | [Greenspan1972] mechanism, [Assumed — calibrated] value |
 | – | `params.abm.r_min_frac` | 0.3 | – | necrotic cell removed below this radius fraction | [Assumed] |
 | k_repulsion | `params.abm.k_repulsion` | 0.25 | – | fraction of pair gap error relaxed per mechanics iteration (μ k Δt_mech) | [Drasdo2005] form, [Assumed] value |
-| β_adh | `params.abm.beta_adh` | 0.5 | – | adhesion / repulsion stiffness ratio (was 0.2 before run I: tissue cohesion against edge fingering) | [Drasdo2005] form, [Assumed] value |
-| ε_adh | `params.abm.eps_adh` | 0.5 | – | adhesion range as fraction of contact distance (was 0.1 before run I) | [Assumed] |
+| β_adh | `params.abm.beta_adh` | 0.2 | – | adhesion / repulsion stiffness ratio. Was 0.5 for runs I–O; restored 2026-11-30: 0.5 packs cells to 0.65× contact and shrinks the plateau below the band | [Drasdo2005] form, [Assumed] value |
+| ε_adh | `params.abm.eps_adh` | 0.1 | – | adhesion range as fraction of contact distance (0.5 for runs I–O; restored 2026-11-30) | [Assumed] |
 | – | `params.abm.n_mech_iter` | 10 | – | mechanics iterations per Δt_bio | [Assumed] |
 | E_cell | `params.abm.E_cell` | 1.0e3 | Pa | cell elastic modulus for stress readout | [Assumed] |
 | σ_arrest | `params.abm.sigma_arrest` | 6.0e3 | Pa | proliferation-arrest stress (45 mmHg ≈ 6 kPa lower end) | [Helmlinger1997] |
@@ -65,6 +65,15 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | p_sprout | `params.vasc.p_sprout` | 0 | 1/h | sprouting off for Gate 1 | SPEC.md §6 |
 
 Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r_anast`, `sigma_collapse`, `T_prune`) are added with the vascular modules that use them.
+
+## Gate 1 criteria (SPEC §6, redefined 2026-11-30 by the researcher)
+
+| Symbol | MATLAB field | Value | Unit | Meaning | Source |
+|---|---|---|---|---|---|
+| – | `params.gate.D_band_mm` | [1 2] | mm | dormant diameter band | [Folkman1971], SPEC |
+| – | `params.gate.dRdt_max_um_per_h` | 0.2 | µm/h | dormancy growth-rate limit | SPEC §5.2 |
+| – | `params.gate.min_dormant_h` | 200 | h | minimum dormant window | researcher decision |
+| – | `params.gate.slope_halfwidth_h` | 24 | h | half-width of the local dR/dt fit | [Assumed] |
 
 ## Reproducibility
 

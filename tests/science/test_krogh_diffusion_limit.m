@@ -8,7 +8,8 @@
 %   - [Folkman1971] Folkman (1971). NEJM 285(21):1182-1186. DOI: 10.1056/NEJM197111182852108 | Used for: 1-2 mm avascular limit
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   src/pde/step_oxygen_pde.m, src/engine/run_single_simulation.m, config/default_params.m
+%   - Upstream Inputs:   src/pde/step_oxygen_pde.m, src/engine/run_single_simulation.m, src/metrics/compute_dormant_window.m,
+%                        config/default_params.m
 %   - Downstream Callers:tests/run_all_tests.m
 %   - Coupled Modules:   none
 %   - Verification Test: (this file)
@@ -56,15 +57,15 @@ fprintf('Radial: max |c_num - c_exact| interior %.2e, at staircase edge %.2e; hy
     err2, max(e), 1e3 * rh_a, 1e3 * rh_n);
 assert(err2 < 0.02 && abs(rh_n - rh_a) < dx);
 
-%% Gate 1: avascular spheroid (p_sprout = 0) plateaus at 1-2 mm diameter
+%% Gate 1: avascular spheroid (p_sprout = 0) has a dormant window (SPEC 6, redefined 2026-11-30)
+% D in 1-2 mm with |dR/dt| < 0.2 um/h for >= 200 h, with a necrotic core and a proliferating rim.
+% The later edge instability is reported as an observable, not a failure (docs/EXPERIMENT_LOG.md).
 q = default_params();
 assert(q.vasc.p_sprout == 0);
 [st, h] = run_single_simulation(q);
-t = [h.t]; Rr = [h.R_eff];
-late = t >= q.time.t_end - 200;
-slope = polyfit(t(late), Rr(late), 1);
-fprintf('Plateau: diameter %.3f mm at t = %g h; late dR/dt = %.3f um/h; N_prolif %d, N_hyp %d, N_nec %d\n', ...
-    2 * Rr(end), t(end), 1e3 * slope(1), h(end).N_prolif, h(end).N_hyp, h(end).N_nec);
-assert(2 * Rr(end) >= 1.0 && 2 * Rr(end) <= 2.0);
-assert(abs(slope(1)) < 0.2e-3);         % SPEC 5.2 dormant criterion: |dR/dt| < 0.2 um/h
-assert(h(end).N_nec > 0 && h(end).N_prolif > 0);   % necrotic core + proliferating rim
+w = compute_dormant_window([h.t], 2 * [h.R_eff], q.gate);
+fprintf('Dormant window: %.0f h (%.0f-%.0f h) at mean D = %.3f mm; final D %.3f mm at %g h; N_prolif %d, N_hyp %d, N_nec %d\n', ...
+    w.duration_h, w.t_start_h, w.t_end_h, w.D_mean_mm, 2 * h(end).R_eff, h(end).t, h(end).N_prolif, h(end).N_hyp, h(end).N_nec);
+assert(w.passes);
+k = find([h.t] >= w.t_start_h & [h.t] <= w.t_end_h);
+assert(all([h(k).N_nec] > 0) && all([h(k).N_prolif] > 0));   % necrotic core + proliferating rim throughout

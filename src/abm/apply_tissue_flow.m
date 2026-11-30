@@ -23,7 +23,8 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 % ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid, inside the
 %               tumor only: lysis on a pixel open to the exterior (a cleft reaching the necrotic
 %               core: runs H, J, K, L, M, N crashed on it) frees area at the free boundary, which
-%               recedes by itself, so it drives no interior flow. Boundary
+%               recedes by itself, so it drives no interior flow. Explicit step: refuses gamma above
+%               curv_smooth^3 e^1.5 / (3^1.5 dt_bio), where no mode relaxes past zero in one step. Boundary
 %               pressure gamma_tension*dt_bio*kappa (Laplace-Young; 0 when gamma_tension = 0). One
 %               explicit step u = -grad(P) per dt_bio; div(u) = -q, so the free boundary
 %               retreats by exactly the lost area, for any tumor shape. Replaces the
@@ -44,7 +45,13 @@ if ~any(q(:)) && gamma == 0
 end
 P_out = zeros(size(q));
 if gamma > 0
-    P_out = gamma * params.time.dt_bio * compute_boundary_curvature(enclosed, params);   % Ref: Laplace-Young P = gamma*kappa
+    s = params.pde.curv_smooth; dt = params.time.dt_bio;
+    gamma_max = s^3 * exp(1.5) / (3^1.5 * dt);       % no-overshoot bound for every mode (docs/LITERATURE_NOTES.md)
+    if gamma > gamma_max
+        error('apply_tissue_flow:tensionUnstable', ...
+              'gamma_tension %.3g mm^3/h exceeds the explicit-step bound %.3g (curv_smooth %.3g mm, dt_bio %.3g h).', gamma, gamma_max, s, dt);
+    end
+    P_out = gamma * dt * compute_boundary_curvature(enclosed, params);   % Ref: Laplace-Young P = gamma*kappa
 end
 P = solve_tissue_pressure(q, enclosed, P_out, params);
 [Px, Py] = gradient(P, dom.dx, dom.dy);               % central differences [mm]
