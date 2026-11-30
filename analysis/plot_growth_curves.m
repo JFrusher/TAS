@@ -13,7 +13,7 @@ function plot_growth_curves(history, out_png)
 %   - Verification Test: tests/unit/test_run_records_pipeline.m
 %
 % INPUTS:       history struct array (t [h], R_eff [mm], N_prolif, N_hyp, N_nec); out_png path
-% OUTPUTS:      PNG at out_png (150 dpi)
+% OUTPUTS:      PNG at out_png (300 dpi) + vector PDF (analysis/export_figure.m)
 % ASSUMPTIONS:  Okabe-Ito colours (colourblind-safe); Gate 1 band 1-2 mm and 0.2 um/h threshold drawn for reference.
 % ========================================================================
 oi = [0 114 178; 230 159 0; 0 158 115; 90 90 90; 213 94 0] / 255;
@@ -35,5 +35,5 @@ plot(t, [history.N_prolif], 'color', oi(3, :), 'linewidth', 2);
 plot(t, [history.N_hyp], 'color', oi(2, :), 'linewidth', 2);
 plot(t, [history.N_nec], 'color', oi(4, :), 'linewidth', 2);
 xlabel('t [h]'); ylabel('cells'); legend('proliferative', 'hypoxic', 'necrotic', 'location', 'northwest'); title('cells by state'); grid on; box on;
-print(f, out_png, '-dpng', '-r150'); close(f);
+export_figure(f, out_png);
 end

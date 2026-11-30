@@ -13,7 +13,7 @@ function plot_radial_profiles(cells, c, params, out_png)
 %   - Verification Test: tests/unit/test_run_records_pipeline.m
 %
 % INPUTS:       cells (pos [mm], state); c [Ny x Nx] O2 [-]; params (domain, abm.c_hyp, abm.c_nec); out_png
-% OUTPUTS:      PNG at out_png (150 dpi)
+% OUTPUTS:      PNG at out_png (300 dpi) + vector PDF (analysis/export_figure.m)
 % ASSUMPTIONS:  Azimuthal means around the cell centroid in 40 um shells.
 % ========================================================================
 oi = [0 114 178; 230 159 0; 90 90 90] / 255;
@@ -40,5 +40,5 @@ subplot(1, 2, 2);
 b = bar(mid, cnt, 'stacked');
 for st = 1:3, set(b(st), 'facecolor', stc(st, :), 'edgecolor', 'none'); end
 xlabel('r from centroid [mm]'); ylabel('cells per 40 \mum shell'); legend('proliferative', 'hypoxic', 'necrotic', 'location', 'northwest'); box on; title('final cell states by radius');
-print(f, out_png, '-dpng', '-r150'); close(f);
+export_figure(f, out_png);
 end

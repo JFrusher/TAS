@@ -12,6 +12,8 @@ Goal: every simulation run can be found, understood and reproduced later. That m
 | Standard figures | `results/runs/<run_id>/figures/*.png` | `analysis/plot_*.m` | Git |
 | Report (metrics table, figures, file status) | `results/runs/<run_id>/REPORT.md` | `analysis/write_run_report.m` | Git |
 | Chronological index | `docs/NOTEBOOK.md` | `analysis/build_notebook_index.m` | Git |
+| Report pack (cross-run figures PNG 300 dpi + PDF, `runs_table.csv/.md`, `EVIDENCE_CHAIN.md`) | `docs/report/` | `analysis/build_report_pack.m` (every recorded run) | Git |
+| Literature verification (what was read, what is unverified, own derivations) | `docs/LITERATURE_NOTES.md` | Claude drafts, researcher reviews | Git |
 | Reasoning: hypothesis, change, evidence, takeaway | `docs/EXPERIMENT_LOG.md` | Claude drafts, researcher approves | Git |
 
 `run_id` = `<UTC yyyymmddTHHMMSSZ>_<first 8 hex of the param hash>`. It is the key that links all of the above.
@@ -75,7 +77,8 @@ Data created in a cloud/CI container exists only in that container's `.dvc/cache
 
 ## Back-filling and repair
 
-- Regenerate all reports and the index: `analysis/rebuild_run_records(pwd)`. It is idempotent and reads only `results/`.
+- Regenerate all reports, the index and the report pack: `analysis/rebuild_run_records(pwd)`. It is idempotent and reads only `results/`.
+- For a thesis or paper: `docs/report/EVIDENCE_CHAIN.md` is the reasoning trail (hypothesis → change → evidence → takeaway, with each run's figures). `docs/report/figures/*.pdf` are vector figures, and `runs_table.csv` imports into a spreadsheet or LaTeX.
 - Runs recorded after the fact (A–F, H, J) have manifests built from a Git worktree at the commit they actually ran. `metrics.executed_utc` gives the execution time and `metrics.note` says they were registered retroactively.
 
 ## Tools needed

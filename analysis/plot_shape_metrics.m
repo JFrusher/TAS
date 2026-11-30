@@ -13,7 +13,7 @@ function plot_shape_metrics(snapshots, params, out_png)
 %   - Verification Test: tests/unit/test_run_records_pipeline.m
 %
 % INPUTS:       snapshots struct array (t, cells, c); params; out_png
-% OUTPUTS:      PNG at out_png (150 dpi)
+% OUTPUTS:      PNG at out_png (300 dpi) + vector PDF (analysis/export_figure.m)
 % ASSUMPTIONS:  One compute_shape_metrics call per snapshot.
 % ========================================================================
 oi = [0 114 178; 230 159 0; 0 158 115; 204 121 167; 90 90 90] / 255;
@@ -34,5 +34,5 @@ subplot(1, 3, 3); hold on;
 plot(t, [M.c_prolif], '-o', 'color', oi(1, :), 'markersize', 3, 'linewidth', 2);
 plot(t([1 n]), params.abm.c_hyp * [1 1], '--', 'color', oi(2, :));
 xlabel('t [h]'); ylabel('c [-]'); legend('O_2 at proliferating cells', 'c_{hyp}', 'location', 'southeast'); title('rim oxygenation'); grid on; box on;
-print(f, out_png, '-dpng', '-r150'); close(f);
+export_figure(f, out_png);
 end

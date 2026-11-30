@@ -13,7 +13,7 @@ function rebuild_run_records(root)
 %   - Verification Test: tests/unit/test_run_records_integrity.m
 %
 % INPUTS:       root — repository root
-% OUTPUTS:      results/runs/*/REPORT.md (+ figures/ where standard data exist), docs/NOTEBOOK.md
+% OUTPUTS:      results/runs/*/REPORT.md (+ figures/ where standard data exist), docs/NOTEBOOK.md, docs/report/*
 % ASSUMPTIONS:  Plot parameters come from each run's own manifest (params as recorded).
 % ========================================================================
 addpath(genpath(fullfile(root, 'src')), fullfile(root, 'analysis'));
@@ -25,4 +25,5 @@ for k = 1:numel(rows)
     fprintf('report %s\n', rows(k).run_id);
 end
 build_notebook_index(root);
+build_report_pack(root);
 end

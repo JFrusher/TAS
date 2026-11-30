@@ -1,0 +1,58 @@
+# LITERATURE_NOTES.md — verification record for mechanisms before they enter the code
+
+Rule (CLAUDE.md §6): a key goes into `CITATION.bib` and a code header only after the claim it supports has been **read**, not recalled. Each item below says what was verified, against which text, and what is still unverified.
+
+---
+
+## 2026-11-30 — Surface tension (Laplace–Young) boundary condition for Darcy tissue flow
+
+**Why:** runs G, H and J show edge fingering that our Darcy model (lap P = q, P = 0 on the boundary, u = −grad P) cannot suppress (see `docs/EXPERIMENT_LOG.md`). Candidate regularisation: surface tension from cell–cell adhesion.
+
+### DOIs checked on Crossref (metadata only)
+
+| Proposed key | Reference | DOI | Content verified? |
+|---|---|---|---|
+| Greenspan1976 | Greenspan (1976) J Theor Biol 56(1):229–242, "On the growth and stability of cell cultures and solid tumors" | 10.1016/S0022-5193(76)80054-9 | abstract-level (below) |
+| ByrneChaplain1996 | Byrne & Chaplain (1996) Math Comput Model 24(12):1–17, "Modelling the role of cell-cell adhesion in the growth and development of carcinomas" | 10.1016/S0895-7177(96)00174-4 | secondary only (below) |
+| ByrneChaplain1997 | Byrne & Chaplain (1997) Eur J Appl Math 8(6):639–658, "Free boundary value problems associated with the growth and development of multicellular spheroids" | 10.1017/S0956792597003264 | no |
+| FriedmanReitich1999 | Friedman & Reitich (1999) J Math Biol 38(3):262–284, "Analysis of a mathematical model for the growth of tumors" | 10.1007/s002850050149 | no |
+| Cristini2003 | Cristini, Lowengrub & Nie (2003) J Math Biol 46(3):191–224, "Nonlinear simulation of tumor growth" | 10.1007/s00285-002-0174-6 | no (paywalled) |
+| MacklinLowengrub2007 | Macklin & Lowengrub (2007) J Theor Biol 245(4):677–704, "Nonlinear simulation of the effect of microenvironment on tumor growth" | 10.1016/j.jtbi.2006.12.004 | no |
+
+### What was actually read
+
+1. **Boundary condition, read verbatim.** arXiv:1912.04944, "Nonlinear simulation of an elastic tumor-host interface". Full text extracted with `pdftotext`; quote from §1:
+   > "the original model using Darcy's law (flow through a porous media) [Greenspan1976, Roose et al.2007] … is closed by introducing the Laplace-Young condition for internal pressure (p)∂Ω = γκ (derived from the surface energy of the tumor-host interface) … velocity of the moving interface V = −µ(∇p)∂Ω · n, where γ is the surface tension coefficient and κ is the mean curvature."
+
+   That is exactly our model with P = 0 replaced by P = γκ. Bibliographic details of this arXiv paper (authors, venue) are still to be confirmed before it is cited.
+2. **Greenspan 1976, abstract-level** (indexing services, web search). It models pressure inside growing cultures, treats cell adhesion as the source of surface tension, and finds that surface tension keeps the colony compact while growth or necrotic-core changes can destabilise it. The paper's equations have not been read.
+3. **Byrne & Chaplain 1996, secondary sources.** Cell–cell adhesion enters as a boundary surface tension through a Gibbs–Thomson relation. A later analysis quotes the boundary condition as p = κ in non-dimensional form. The primary text has not been read. One review gives the year inconsistently (1996 vs 1998), and another cites a related 1995 Math Biosci paper; check before citing.
+4. **Pham, Frieboes, Cristini & Lowengrub, J R Soc Interface 8:16–29** (PMC3024820; DOI 10.1098/rsif.2010.0194 still to be confirmed on Crossref). Readable text, but the equations are images. Confirmed from the text:
+   - Darcy law with "α⁻¹ the cell motility" (Eq. 2.7).
+   - Laplace–Young condition (Eq. 2.8), "τ is the surface tension used to model cell–cell adhesion and κ is the local total curvature".
+   - A 3D linear stability analysis with spherical harmonics and modified Bessel functions (Eq. 2.23), in which instability increases with apoptosis and decreases with adhesion.
+
+   The exact dispersion relation was not readable.
+
+### Not verified, so not to be cited for specific equations
+
+- The dispersion relations of Cristini 2003 and Pham et al. They are 3D or growth-driven forms, and our model is 2D with sinks only.
+
+### Our own derivation (needs researcher review)
+
+Our tissue-flow problem in 2D: disk of radius R, uniform sink q > 0 inside, lap P = q, P = γκ on the boundary r = R + δ cos(lθ), and boundary velocity V = −∂P/∂n.
+
+- Base state: P₀ = q(r² − R²)/4 + γ/R, so dR/dt = −qR/2 (the boundary retreats to fill the sink).
+- Curvature: κ = 1/R + δ(l² − 1)cos(lθ)/R² + O(δ²).
+- Perturbation: P₁ = A r^l cos(lθ), with A from the boundary condition at first order: A R^l = δ[γ(l² − 1)/R² − qR/2].
+- Normal velocity at first order gives
+
+> **dδ/dt = (l − 1) · δ · [ q/2 − γ·l(l + 1)/R³ ]** (2D, sink-driven Darcy flow with surface tension)
+
+- **γ = 0:** every mode l ≥ 2 grows at rate (l − 1)q/2, faster for shorter wavelengths. The problem is ill-posed, and the fastest-growing finger is set by the grid. This matches runs G, H and J.
+- **γ > 0:** mode l is stable when l(l + 1) > qR³/(2γ). There is a finite band of unstable modes, so the finger wavelength becomes physical and mesh-independent.
+- **l = 1** is a translation (rate 0), as it should be.
+
+Status: derived here, not taken from a paper. Before step 4 (science test), the derivation needs your check, and ideally a cross-check against the Cristini 2003 / Pham et al. limits once their full text is available.
+
+Sources: [Crossref](https://api.crossref.org) · [arXiv:1912.04944](https://arxiv.org/pdf/1912.04944) · [PMC3024820](https://pmc.ncbi.nlm.nih.gov/articles/PMC3024820) · [Springer, Cristini 2003](https://link.springer.com/article/10.1007/s00285-002-0174-6) · [St Andrews portal, Byrne & Chaplain 1996](https://research-portal.st-andrews.ac.uk/en/publications/modelling-the-role-of-cell-cell-adhesion-in-the-growth-and-develo/) · [Greenspan 1976 record](https://www.scilit.net/publications/135d4616f157db678aaa96167cbd7878)

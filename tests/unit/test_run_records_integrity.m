@@ -74,3 +74,11 @@ for k = 1:numel(ids)
     assert(~isempty(strfind(notebook, ids{k})), sprintf('NOTEBOOK.md misses %s (run analysis/rebuild_run_records.m).', ids{k}));
 end
 assert(isempty(strfind(notebook, 'MISSING')), 'NOTEBOOK.md lists a run without a complete log entry.');
+
+%% Report pack is current: runs table and evidence chain cover every run
+table = fileread(fullfile(root, 'docs', 'report', 'runs_table.csv'));
+chain = fileread(fullfile(root, 'docs', 'report', 'EVIDENCE_CHAIN.md'));
+for k = 1:numel(ids)
+    assert(~isempty(strfind(table, ids{k})) && ~isempty(strfind(chain, ids{k})), ...
+           sprintf('docs/report misses %s (run analysis/rebuild_run_records.m).', ids{k}));
+end

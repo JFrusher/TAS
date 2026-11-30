@@ -23,6 +23,7 @@ md = sprintf(['# Log\n\n## Template\n\n### not an entry 20990101T000000Z_0000000
 %% Entries, run_ids, completeness
 e = parse_experiment_log(md);
 assert(numel(e) == 3 && strcmp(e(1).title, 'Run X'));
+assert(strncmp(e(1).text, '- **run_id / git_commit:**', 26) && ~isempty(strfind(e(1).text, 'supported.')));
 assert(isequal(sort(e(1).run_ids), {'20260101T000000Z_0123abcd', '20260101T000001Z_0123abcd'}));
 assert(e(1).complete && strcmp(e(1).takeaway, 'supported.') && strcmp(e(1).author, 'Claude (draft), 2026-01-01'));
 assert(~e(2).complete);                                   % takeaway pending

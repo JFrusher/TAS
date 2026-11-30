@@ -13,7 +13,7 @@ function plot_spatial_snapshots(snapshots, out_png)
 %   - Verification Test: tests/unit/test_run_records_pipeline.m
 %
 % INPUTS:       snapshots struct array (t [h], cells.pos [mm], cells.state); out_png path
-% OUTPUTS:      PNG at out_png (150 dpi)
+% OUTPUTS:      PNG at out_png (300 dpi) + vector PDF (analysis/export_figure.m)
 % ASSUMPTIONS:  Shared 2 mm window centred on the final centroid; Okabe-Ito state colours.
 % ========================================================================
 stc = [0 158 115; 230 159 0; 90 90 90] / 255;
@@ -30,5 +30,5 @@ for j = 1:numel(pick)
     axis equal; axis([ctr(1) - 1, ctr(1) + 1, ctr(2) - 1, ctr(2) + 1]); box on;
     title(sprintf('t = %g h', snapshots(pick(j)).t)); xlabel('x [mm]'); if j == 1, ylabel('y [mm]'); end
 end
-print(f, out_png, '-dpng', '-r150'); close(f);
+export_figure(f, out_png);
 end
