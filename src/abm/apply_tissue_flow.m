@@ -11,15 +11,17 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/lyse_necrotic_cells.m (lost), src/abm/project_cells_to_grid.m (phi_total),
-%                        src/abm/compute_tumor_masks.m, src/pde/solve_tissue_pressure.m
+%                        src/abm/compute_tumor_masks.m, src/pde/solve_tissue_pressure.m, src/pde/compute_boundary_curvature.m
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
 %   - Verification Test: tests/unit/test_apply_tissue_flow.m, tests/science/test_krogh_diffusion_limit.m
 %
 % INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step);
-%               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain
+%               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain, params.pde.gamma_tension,
+%               params.pde.curv_smooth, params.time.dt_bio
 % OUTPUTS:      pos [N x 2] mm moved by one step of the flow
-% ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid. One
+% ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid. Boundary
+%               pressure gamma_tension*dt_bio*kappa (Laplace-Young; 0 when gamma_tension = 0). One
 %               explicit step u = -grad(P) per dt_bio; div(u) = -q, so the free boundary
 %               retreats by exactly the lost area, for any tumor shape. Replaces the
 %               centroid-radial drift, which assumed a near-circular tumor and lost validity
@@ -32,10 +34,15 @@ if ~isempty(lost.area)
     idx = sub2ind([dom.Ny, dom.Nx], floor(lost.pos(:, 2) / dom.dy) + 1, floor(lost.pos(:, 1) / dom.dx) + 1);
     q = q + reshape(accumarray(idx, lost.area, [dom.Ny * dom.Nx, 1]), dom.Ny, dom.Nx) / (dom.dx * dom.dy);
 end
-if ~any(q(:))
-    return;
+gamma = params.pde.gamma_tension;
+if ~any(q(:)) && gamma == 0
+    return;                                           % no sinks and no surface tension: no flow
 end
-P = solve_tissue_pressure(q, enclosed, params);
+P_out = zeros(size(q));
+if gamma > 0
+    P_out = gamma * params.time.dt_bio * compute_boundary_curvature(enclosed, params);   % Ref: Laplace-Young P = gamma*kappa
+end
+P = solve_tissue_pressure(q, enclosed, P_out, params);
 [Px, Py] = gradient(P, dom.dx, dom.dy);               % central differences [mm]
 x = ((1:dom.Nx) - 0.5) * dom.dx;
 y = ((1:dom.Ny) - 0.5) * dom.dy;

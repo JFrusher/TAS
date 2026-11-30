@@ -1,7 +1,7 @@
-function P = solve_tissue_pressure(q, inside, params)
+function P = solve_tissue_pressure(q, inside, P_out, params)
 %% ========================================================================
 % FILE:         src/pde/solve_tissue_pressure.m
-% ROLE:         Solve the tissue pressure Poisson problem lap(P) = q on the tumor with P = 0 outside it.
+% ROLE:         Solve the tissue pressure Poisson problem lap(P) = q on the tumor with prescribed pressure outside it.
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - [Greenspan1976] Greenspan (1976). J Theor Biol 56(1):229-242.
@@ -16,11 +16,13 @@ function P = solve_tissue_pressure(q, inside, params)
 %   - Verification Test: tests/unit/test_solve_tissue_pressure.m
 %
 % INPUTS:       q [Ny x Nx] area lost this step per unit area (sink density) [-];
-%               inside [Ny x Nx] logical tumor mask; params.domain
-% OUTPUTS:      P [Ny x Nx] displacement potential [mm^2]; 0 outside the tumor
+%               inside [Ny x Nx] logical tumor mask; P_out [Ny x Nx] pressure imposed in the
+%               cells just outside the tumor [mm^2] (0: free boundary; gamma*dt*kappa: surface
+%               tension, Laplace-Young); params.domain
+% OUTPUTS:      P [Ny x Nx] displacement potential [mm^2]; equals P_out outside the tumor
 % ASSUMPTIONS:  The tumor does not touch the domain edge, so every inside row of the
-%               Neumann Laplacian is the full 5-point stencil and dropping outside columns
-%               imposes P = 0 there (Dirichlet). Sinks outside the tumor are an error.
+%               Neumann Laplacian is the full 5-point stencil; the outside columns move to the
+%               right-hand side, imposing P = P_out there (Dirichlet). Sinks outside the tumor are an error.
 % ========================================================================
 if any(q(~inside) ~= 0)
     error('solve_tissue_pressure:sinkOutside', 'Sink density outside the tumor mask.');
@@ -30,6 +32,6 @@ if any(any(inside([1 end], :))) || any(any(inside(:, [1 end])))
 end
 [Ny, Nx] = size(q);
 L = build_neumann_laplacian(Ny, Nx, params.domain.dx);
-P = zeros(Ny, Nx);
-P(inside) = L(inside(:), inside(:)) \ q(inside);   % Ref: [Greenspan1976] — lap(P) = q, P = 0 outside
+P = P_out;
+P(inside) = L(inside(:), inside(:)) \ (q(inside) - L(inside(:), ~inside(:)) * P_out(~inside));   % Ref: [Greenspan1976] — lap(P) = q, P = P_out outside
 end

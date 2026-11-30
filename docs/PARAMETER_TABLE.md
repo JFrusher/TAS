@@ -30,6 +30,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
 | k_sec,v | `params.pde.k_sec_v` | 1.0 | 1/h | max hypoxic VEGF secretion | [Assumed] |
 | k_uptake,v | `params.pde.k_uptake_v` | 1.0 | 1/h | endothelial VEGF uptake (perfused vessel cells) | [Anderson1998] form, [Assumed] value |
+| γ | `params.pde.gamma_tension` | 0 | mm³/h | surface tension × tissue mobility in the Laplace–Young boundary condition P = γκ (0 = free boundary). Stabilising scale: mode l relaxes at γ·l(l²−1)/R³ | [Greenspan1976] form; value [Assumed — Phase Sweep Range] |
+| σ_κ | `params.pde.curv_smooth` | 0.06 | mm | Gaussian smoothing length for the boundary curvature estimate. At dx = 20 µm, R = 0.4 mm: σ = 1 dx gives ±236 % curvature noise, 2 dx ±46 %, **3 dx ±9 %** (l = 5 amplitude kept 68 %), 4 dx ±3 % (54 %) | [Assumed], chosen from that measurement |
 | λ_v | `params.pde.lambda_v` | ln 2 ≈ 0.693 | 1/h | VEGF decay (1 h half-life) | [Assumed] |
 
 `K_m_c` (SPEC.md §3.1) is **omitted**: Phase 1 uses linear uptake so the O2 problem stays linear and an M-matrix (bounded 0 ≤ c ≤ 1 without clipping).

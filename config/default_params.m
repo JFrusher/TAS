@@ -56,6 +56,8 @@ params.pde.D_v           = 1.0e-11 * 1e6 * 3600; % VEGF diffusivity [mm^2/h] = 0
 params.pde.k_sec_v       = 1.0;         % max hypoxic VEGF secretion [1/h] (normalized v) [Assumed]
 params.pde.k_uptake_v    = 1.0;         % endothelial VEGF uptake [1/h] [Assumed]
 params.pde.lambda_v      = log(2) / 1.0;% VEGF decay, 1 h half-life [1/h] [Assumed]
+params.pde.gamma_tension = 0;           % tissue surface tension x mobility in P = gamma*kappa [mm^3/h] [Assumed — Phase Sweep Range]
+params.pde.curv_smooth   = 0.06;        % Gaussian smoothing length for boundary curvature [mm] (3 dx: noise +-9 %, l=5 kept 68 %) [Assumed]
 
 % --- tumor cells ---------------------------------------------------------------
 params.abm.R0           = 0.15;         % initial spheroid radius [mm] (SPEC 2.3)
