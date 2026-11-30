@@ -17,7 +17,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 ## Entries
 
 ### 2026-11-30 — New defaults (adhesion 0.1/0.2, γ = 3e-5) with seed replicates; larger γ (runs P, Q, R = seeds 1–3; S: γ = 1e-4; T: γ = 3e-4)
-- **run_id / git_commit:** pending
+- **run_id / git_commit:** P `20261130T185717Z_8115acdb`, Q `20261130T185500Z_5df5b019` (**crashed** at 1135 h), R `20261130T185726Z_137120d3`, S `20261130T185544Z_355274eb`, T `20261130T185629Z_37f1fb8b` / 1788e5d (simulation code clean). All self-recorded.
 - **Hypothesis:**
   - (i) With the run-I adhesion reverted (0.1/0.2, normal packing), γ = 3e-5 and the cleft-robust flow, the tumor first plateaus in band (≈ 1.1 mm, as in run G before its instability) and shows a Gate 1 dormant window (D 1–2 mm, |dR/dt| < 0.2 µm/h for ≥ 200 h) on all three seeds. The later instability onset time and mode are similar across seeds.
   - (ii) Larger γ damps the surviving long-wavelength modes (l = 2–3, damping ∝ γ·l(l² − 1)/R³), so S and T stay dormant longer, and T may stay near-round to 1200 h. Both are below the explicit-step bound (3.7e-4).
@@ -28,9 +28,26 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - free-boundary lysis no longer drives flow (cleft fix);
   - explicit-step guard;
   - Gate 1 is now a dormant window (`compute_dormant_window`, `params.gate`; SPEC §6 amended).
-- **Evidence:** pending.
-- **Takeaway:** pending.
+- **Evidence** (`compute_dormant_window` with `params.gate`; onset = first snapshot with max_l A_l/R > 0.1, `compute_edge_modes`):
+
+  | run | seed, γ | dormant window | D in window | onset, mode | D at end |
+  |---|---|---|---|---|---|
+  | P | 1, 3e-5 | 312 h (300–612) | 1.10 mm | 528 h, l = 4 | 1.80 mm |
+  | Q | 2, 3e-5 | 264 h (300–564) | 1.10 mm | 480 h, l = 3 | 1.87 mm (crash 1135 h) |
+  | R | 3, 3e-5 | 288 h (300–588) | 1.11 mm | 432 h, l = 2 | 1.64 mm |
+  | S | 1, 1e-4 | 504 h (312–816) | 1.10 mm | 576 h, l = 2 | 1.37 mm |
+  | T | 1, 3e-4 | 912 h (288–1200, to the end) | 1.08 mm | none (max A/R 0.04) | 1.02 mm |
+
+  - No step artefact in T: A8/R ≤ 0.04 throughout, near-round to 1200 h. Lattice: A4/R stays 0.03 in T, where nothing else grows. The large late A4 in P and S (0.50, 0.48) comes with the general break-up and with shed cells (below), so it is not a clean lattice test. Mode phase was not checked.
+  - **Q crash, proven by replay of the last good state (t = 1135 h):**
+    1. `accumarray` failed in `find_neighbor_pairs` because one position was NaN.
+    2. The NaN came from `apply_tissue_flow`. κ and P are finite, but `interp2` returned NaN for one cell at y = 0.0075 mm, outside the cell-centre grid (≥ 0.01 mm). That is the domain edge, 2 mm from the tumor body.
+    3. That cell was one of **502 isolated single cells**, shed from the rim from t ≈ 960 h. They sit ≈ 5 cell diameters apart (median nearest neighbour 0.106 mm) and are all proliferating in high O2.
+    4. All 502 are inside the `enclosed` mask: morphological closing keeps a lone cell's pixel, so each becomes a tiny tumor island with its own Laplace–Young boundary.
+    5. Replayed step: flow moves them 5.1 µm median, 33 µm max, at γ = 3e-5, and 0.000 / 0.3 µm at γ = 0. The main body moves 0.34 µm median, but up to 21.6 µm with γ against 1.8 µm without. So the γ term carries detached cells away; with κ from the smoothed mask, islands feel their neighbours' curvature and get a net push, which a closed body should not.
+  - Isolated cells (no neighbour within 2 diameters), first time / count at end: Q 576 h / 261, R 624 h / 89, P 720 h / 42, S 912 h / 6, T never / 0. So shedding *falls* with γ. γ moves shed cells but does not detach them; what detaches them is not yet shown (no γ = 0 run exists at the current settings).
 - **Author:** Claude (draft), 2026-11-30
+- **Takeaway:** (i) supported: every seed has a Gate 1 dormant window, 264–312 h at D ≈ 1.10 mm, followed by an instability (onset 432–528 h, l = 2–4, so the mode varies with seed). (ii) supported: dormancy lengthens with γ (≈ 290 → 504 → 912 h), and T stays round and dormant to the end with no step artefact. Q **crashed** at 1135 h: a shed single cell, carried by surface-tension flow, reached the domain edge, where `interp2` gives NaN. The root cause is in the model, not the edge: lone cells count as tumor islands in the Laplace–Young flow and are pushed by their neighbours' smoothed curvature. Fix is a researcher decision. Open: what sheds cells at small γ.
 
 ### 2026-11-30 — Surface tension sweep (runs M: γ = 3e-6, N: γ = 1e-5, O: γ = 3e-5 mm³/h)
 - **run_id / git_commit:** M `20261130T153456Z_585129d4` (crashed), N `20261130T153657Z_ed3563df` (crashed), O `20261130T155413Z_a7bffdad` (completed) / d0203b0 (simulation code clean). All self-recorded.
