@@ -1,14 +1,14 @@
 function meta = record_run(root, g0, params, run, results, data_name)
 %% ========================================================================
 % FILE:         experiments/record_run.m
-% ROLE:         Write the complete record of one finished or crashed run (git check, manifest, data, DVC, log, report, index, report pack).
+% ROLE:         Write the complete record of one finished or crashed run (git check, manifest, data, DVC, log, report, index, report pack, browser).
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - None — provenance orchestration (docs/RUN_RECORDS.md)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/sweeps/{code_changed_since, write_run_manifest, track_with_dvc, append_run_log}.m,
-%                        analysis/{write_run_report, build_notebook_index, build_report_pack}.m
+%                        analysis/{write_run_report, build_notebook_index, build_report_pack, build_records_browser}.m
 %   - Downstream Callers:experiments/run_snapshot_series.m (both the completed and the crashed path)
 %   - Coupled Modules:   results/run_log.csv, docs/NOTEBOOK.md
 %   - Verification Test: tests/unit/test_run_snapshot_series.m
@@ -32,4 +32,5 @@ append_run_log(fullfile(root, 'results', 'run_log.csv'), meta);
 write_run_report(meta.out_dir, params);
 build_notebook_index(root);
 build_report_pack(root);
+build_records_browser(root);
 end

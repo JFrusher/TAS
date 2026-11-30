@@ -16,12 +16,17 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
-### 2026-11-30 — Grid refinement: is the edge fingering a grid artefact? (runs K = dx 20 µm, L = dx 10 µm)
-- **run_id / git_commit:** pending
-- **Hypothesis:** H_grid: with no surface tension, lap P = q with P = 0 on the boundary is ill-posed (own 2D analysis, `docs/LITERATURE_NOTES.md`: every mode l ≥ 2 grows at (l−1)q/2), so the finger size is set by the grid. Halving dx would then roughly double the dominant mode number at matched radius, and fingering would start earlier. H_phys: the fingers are a diffusional (nutrient-limited) instability, and their wavelength is set by physical lengths (L ≈ 95 µm, rim depth, R). The dominant mode and roughness growth would then match within noise. Prior: run J had ~6 lobes at R ≈ 0.5 mm (wavelength ≈ 0.5 mm ≈ 25 grid cells), which leans towards H_phys.
-- **Change vs. previous run:** same physics as run J, except host-bed regression now uses the closed tissue footprint (`update_host_bed.m`). That removes a resolution-dependent O2 leak: host bed surviving inside the tumor at 24 h was 7.6 % at dx 10 µm vs 2.9 % at 20 µm before, and 0.8 % vs 1.2 % after. K: default grid (dx 20 µm, 300²). L: dx 10 µm (600²), everything else identical.
-- **Evidence:** pending.
-- **Takeaway:** pending.
+### 2026-11-30 — Grid refinement: is the edge fingering a grid artefact? (runs K = dx 20 µm, L = dx 10 µm, both crashed)
+- **run_id / git_commit:** K `20261130T142416Z_66c2a280`, L `20261130T145925Z_72dcb4eb` / ecccc56 (simulation code clean). Both crashed and recorded themselves (first self-recorded crashes).
+- **Hypothesis:** H_grid: with no surface tension, lap P = q with P = 0 on the boundary is ill-posed, so the finger size is set by the grid; halving dx would roughly double the dominant mode number at matched radius. H_phys: the fingers are a diffusional (nutrient-limited) instability with a physically selected wavelength; the dominant mode would match within noise.
+- **Change vs. previous run:** physics as run J, except host-bed regression now uses the closed tissue footprint (`update_host_bed.m`). That removes a resolution-dependent O2 leak: 7.6 % vs 2.9 % host bed inside the tumor at 24 h before the fix, 0.8 % vs 1.2 % after. K: dx 20 µm; L: dx 10 µm (600² grid); all else identical.
+- **Evidence (`src/metrics/compute_edge_modes.m`, `docs/report/figures/comparison_edge_modes.png`):**
+  - Diameter matches to ≤ 1.5 % up to 336 h (e.g. 0.766 vs 0.762 mm at 192 h).
+  - Dominant edge mode is **l = 5 on both grids** at 240–336 h, at R ≈ 0.38–0.40 mm (wavelength ≈ 2πR/5 ≈ 0.48 mm ≈ 5 O2 diffusion lengths).
+  - A5 grows 0.033 → 0.109 (K) and 0.030 → 0.151 (L) between 240 and 336 h. The high modes (A8, A10) stay ≲ 0.02–0.05 on both.
+  - Both crashed on `solve_tissue_pressure:sinkOutside` once clefts reached the core: K at 433.5 h, L at 392.5 h (last good states).
+  - Across all runs with snapshots (E, G, H, K, L), mode 5 grows exponentially at similar rates from ~150–250 h, whichever drift or flow model is used.
+- **Takeaway:** H_grid refuted, H_phys supported (one seed per grid, no replicates). The edge fingering is a physical, wavelength-selecting instability of this model, not a grid artefact. My own uniform-sink dispersion relation (`docs/LITERATURE_NOTES.md`) is therefore wrong for this model: it predicted grid-scale growth. The real instability is driven by O2-limited proliferation at the rim, which that derivation left out. Both crashes have the same diagnosis as runs H and J (a cleft reaches the necrotic core, the core becomes exterior, lysis sinks fall outside the mask). The open decision is no longer "artefact or physics" but how to treat a physical instability: add surface tension (cell–cell adhesion, P = γκ) as a physical parameter that sets a stability threshold, and/or make the flow robust to clefts reaching the core.
 - **Author:** Claude (draft), 2026-11-30
 
 ### 2026-11-30 — Hard-core repulsion + strong adhesion (run J, crashed)

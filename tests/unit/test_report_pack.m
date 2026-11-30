@@ -17,7 +17,7 @@ addpath(genpath(fullfile(root, 'src')), fullfile(root, 'analysis'));
 %% Pack written to a temp folder (read-only on results/): figures as PNG + PDF, table, evidence chain
 out = tempname();
 build_report_pack(root, out);
-for f = {'comparison_growth', 'comparison_shape'}
+for f = {'comparison_growth', 'comparison_shape', 'comparison_edge_modes'}
     assert(exist(fullfile(out, 'figures', [f{1} '.png']), 'file') == 2 && exist(fullfile(out, 'figures', [f{1} '.pdf']), 'file') == 2, f{1});
 end
 rows = read_run_log(fullfile(root, 'results', 'run_log.csv'));
