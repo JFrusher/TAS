@@ -1,4 +1,4 @@
-function c = step_oxygen_pde(grid, vessel_map, params)
+function c = step_oxygen_pde(grid, vessel_map, host_bed, params)
 %% ========================================================================
 % FILE:         src/pde/step_oxygen_pde.m
 % ROLE:         Solve the quasi-steady oxygen reaction-diffusion field for the current cell layout.
@@ -8,26 +8,28 @@ function c = step_oxygen_pde(grid, vessel_map, params)
 %                DOI: 10.1007/BF00582204 | Used for: D_c
 %   - [Owen2009] Owen et al. (2009). J Math Biol 58(4-5):689-721.
 %                DOI: 10.1007/s00285-008-0213-z | Used for: quasi-steady O2 with vessel source P(c_b - c)
+%   - [Holash1999] Holash et al. (1999). Science 284(5422):1994-1998.
+%                DOI: 10.1126/science.284.5422.1994 | Used for: no host bed inside the tumor
 %   - [Krogh1919] Krogh (1919). J Physiol 52(6):409-415.
 %                DOI: 10.1113/jphysiol.1919.sp001839 | Used for: diffusion-consumption supply limit
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m (grid), src/vasculature/compute_vessel_source_map.m,
+%                        src/vasculature/update_host_bed.m (host_bed),
 %                        src/pde/build_neumann_laplacian.m, config/default_params.m
 %   - Downstream Callers:src/engine/step_simulation.m, src/engine/init_simulation_state.m
 %   - Coupled Modules:   src/pde/step_vegf_pde.m (reads c), src/abm/update_cell_states.m (reads c)
 %   - Verification Test: tests/test_krogh_diffusion_limit.m, tests/test_mass_conservation.m
 %
 % INPUTS:       grid.phi_total, grid.phi_viable [Ny x Nx] cell area fractions [-];
-%               vessel_map [Ny x Nx] perfused-vessel indicator [-]; params
+%               vessel_map [Ny x Nx] perfused-vessel indicator [-];
+%               host_bed [Ny x Nx] surviving host capillary bed in {0,1}; params
 % OUTPUTS:      c [Ny x Nx] normalized oxygen [-]
 % ASSUMPTIONS:  O2 relaxes in L^2/D_c ~ 0.14 h over 1 mm << dt_bio = 0.5 h, so dc/dt = 0
 %               (quasi-steady). Linear uptake (no Michaelis-Menten) keeps the system linear,
 %               SPD and an M-matrix, so 0 <= c <= c_blood holds without clipping.
 %               Host tissue carries a capillary bed (supply P_host, uptake lambda_c_host)
-%               that is fully occluded in any grid cell holding a tumor cell centre.
-%               (Area-fraction occlusion leaked: 2D disks cover <= 0.91 of the plane, so
-%               ~15% host bed survived inside the tumor and kept the core above c_nec.)
+%               only where host_bed = 1.
 %
 % PARAMETERS & UNITS:
 %   - D_c [mm^2/h], k_uptake_c, lambda_c_host, P_c, P_host [1/h], c_blood [-]
@@ -35,7 +37,7 @@ function c = step_oxygen_pde(grid, vessel_map, params)
 p = params.pde;
 [Ny, Nx] = size(grid.phi_total);
 n = Ny * Nx;
-host = double(grid.phi_total == 0);  % host capillary bed only where no tumor cell sits (binary occlusion)
+host = host_bed;
 
 U = p.k_uptake_c * grid.phi_viable + p.lambda_c_host * host;   % Ref: SPEC 2.2A — U_c
 P = p.P_c * vessel_map + p.P_host * host;                      % Ref: [Owen2009] — S_c = P (c_b - c)

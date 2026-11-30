@@ -28,7 +28,7 @@ fprintf('Diffusion length sqrt(D/k) = %.1f um\n', 1e3 * Ld);
 %% 1D slab: c = cosh(s/L) / cosh(H/L), H measured to the pinned host cell centres
 cols = 136:165;                          % 0.6 mm consuming band, full height
 g.phi_total = Z; g.phi_total(:, cols) = 1; g.phi_viable = g.phi_total; g.phi_hyp = Z; g.sigma = Z;
-c = step_oxygen_pde(g, Z, p);
+c = step_oxygen_pde(g, Z, double(g.phi_total == 0), p);
 H = (numel(cols) + 1) * dx / 2;
 s = x(cols) - mean(x(cols));
 ca = cosh(s / Ld) / cosh(H / Ld);
@@ -43,7 +43,7 @@ R = 0.4;
 [X, Y] = meshgrid(x, x);
 r = hypot(X - 3, Y - 3);
 g.phi_total = double(r < R); g.phi_viable = g.phi_total;
-c = step_oxygen_pde(g, Z, p);
+c = step_oxygen_pde(g, Z, double(g.phi_total == 0), p);
 Reff = sqrt(nnz(r < R) / pi) * dx + dx / 2;                   % staircase-equivalent radius to host centres
 in = r < R;
 ca = besseli(0, r(in) / Ld) / besseli(0, Reff / Ld);

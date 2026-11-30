@@ -9,13 +9,14 @@ function state = init_simulation_state(params)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   config/default_params.m, src/engine/set_sim_rng.m, src/abm/init_tumor_spheroid.m,
 %                        src/vasculature/init_host_vessels.m, src/abm/project_cells_to_grid.m,
-%                        src/vasculature/compute_vessel_source_map.m, src/pde/step_oxygen_pde.m
+%                        src/vasculature/compute_vessel_source_map.m, src/vasculature/update_host_bed.m,
+%                        src/pde/step_oxygen_pde.m
 %   - Downstream Callers:src/engine/run_single_simulation.m, tests/test_seed_determinism.m
 %   - Coupled Modules:   src/engine/step_simulation.m
 %   - Verification Test: tests/test_seed_determinism.m
 %
 % INPUTS:       params
-% OUTPUTS:      state (t [h], step, fields.c/v/sigma, cells, vessels) — SPEC section 3.2
+% OUTPUTS:      state (t [h], step, fields.c/v/sigma/host_bed, cells, vessels) — SPEC section 3.2 + host_bed
 % ASSUMPTIONS:  O2 starts at its quasi-steady solution; VEGF and stress start at zero.
 % ========================================================================
 set_sim_rng(params.seed);
@@ -24,7 +25,8 @@ state.step = 0;
 state.cells = init_tumor_spheroid(params);
 state.vessels = init_host_vessels(params);
 grid = project_cells_to_grid(state.cells, params);
-state.fields.c = step_oxygen_pde(grid, compute_vessel_source_map(state.vessels, params), params);
+state.fields.host_bed = update_host_bed(ones(params.domain.Ny, params.domain.Nx), grid);
+state.fields.c = step_oxygen_pde(grid, compute_vessel_source_map(state.vessels, params), state.fields.host_bed, params);
 state.fields.v = zeros(params.domain.Ny, params.domain.Nx);
 state.fields.sigma = grid.sigma;
 end

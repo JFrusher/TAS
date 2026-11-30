@@ -47,8 +47,8 @@ assert(abs(res) / sum(v1(:)) < 1e-12);
 
 %% Oxygen quasi-steady budget: total supply equals total uptake
 gt = g; gt.phi_total(15:35, 15:35) = 1; gt.phi_viable(15:35, 15:35) = 1;
-c = step_oxygen_pde(gt, vm, p);
-host = double(gt.phi_total == 0);
+c = step_oxygen_pde(gt, vm, double(gt.phi_total == 0), p);
+host = double(gt.phi_total == 0);           % host_bed passed to the solver
 P = p.pde.P_c * vm + p.pde.P_host * host;
 U = p.pde.k_uptake_c * gt.phi_viable + p.pde.lambda_c_host * host;
 supply = sum(P(:) .* (p.pde.c_blood - c(:)));

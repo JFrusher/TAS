@@ -22,5 +22,6 @@ sz = [p.domain.Ny, p.domain.Nx];
 assert(s.t == 0 && s.step == 0);
 assert(isequal(size(s.fields.c), sz) && isequal(size(s.fields.v), sz) && isequal(size(s.fields.sigma), sz));
 assert(all(s.fields.v(:) == 0) && all(s.fields.sigma(:) == 0));
+assert(isequal(s.fields.host_bed == 0, project_cells_to_grid(s.cells, p).phi_total > 0));
 assert(min(s.fields.c(:)) >= 0 && max(s.fields.c(:)) <= 1);
 assert(size(s.cells.pos, 1) > 0 && isfield(s.vessels, 'nodes') && isfield(s.vessels, 'edges'));

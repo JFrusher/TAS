@@ -21,6 +21,7 @@ s0 = init_simulation_state(p);
 s1 = step_simulation(s0, p);
 assert(s1.t == p.time.dt_bio && s1.step == 1);
 assert(min(s1.fields.v(:)) >= 0 && min(s1.fields.c(:)) >= 0);
+assert(all(s1.fields.host_bed(:) <= s0.fields.host_bed(:)));   % regression is irreversible
 n = size(s1.cells.pos, 1);
 fn = fieldnames(s1.cells);
 for k = 1:numel(fn), assert(size(s1.cells.(fn{k}), 1) == n); end

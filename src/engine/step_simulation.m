@@ -8,6 +8,7 @@ function state = step_simulation(state, params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m, src/vasculature/compute_vessel_source_map.m,
+%                        src/vasculature/update_host_bed.m,
 %                        src/pde/step_oxygen_pde.m, src/pde/step_vegf_pde.m, src/abm/update_cell_states.m,
 %                        src/abm/divide_cells.m, src/abm/lyse_necrotic_cells.m, src/abm/compute_solid_stress.m
 %   - Downstream Callers:src/engine/run_single_simulation.m, tests/test_seed_determinism.m
@@ -22,7 +23,8 @@ function state = step_simulation(state, params)
 grid = project_cells_to_grid(state.cells, params);
 vmap = compute_vessel_source_map(state.vessels, params);
 state.fields.sigma = grid.sigma;
-state.fields.c = step_oxygen_pde(grid, vmap, params);
+state.fields.host_bed = update_host_bed(state.fields.host_bed, grid);
+state.fields.c = step_oxygen_pde(grid, vmap, state.fields.host_bed, params);
 state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vmap, params);
 
 cells = update_cell_states(state.cells, state.fields.c, params);
