@@ -46,18 +46,18 @@ commit_all();
 
 %% Crashed run: error rethrown, crash record complete with partial data
 q = p; q.domain.Lx = 0.5; q.domain.Ly = 0.5; q.domain.Nx = 25; q.domain.Ny = 25;
-q.vasc.x_parent = [0.05 0.45]; q.abm.R0 = 0.15; q.abm.T_cycle = 1; q.time.t_end = 20;   % cells leave the domain in the step to t = 4 h
+q.vasc.x_parent = [0.05 0.45]; q.abm.R0 = 0.15; q.abm.T_cycle = 1; q.time.t_end = 20;   % mechanics pushes cells out of the domain in the step to t = 3.5 h
 pause(1.1);                                                               % distinct second-resolution run_id
 try, run_snapshot_series('crashes', q, repo); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'project_cells_to_grid:outside'), e.message); end
 rows = read_run_log(fullfile(repo, 'results', 'run_log.csv'));
 assert(numel(rows) == 2);
 id = rows(2).run_id; m = read_man(id); d = fullfile(repo, 'results', 'runs', id);
-assert(strcmp(m.metrics.status, 'crashed') && m.metrics.crashed_at_h == 3.5);   % step to t = 4 moved cells out; its metrics failed
+assert(strcmp(m.metrics.status, 'crashed') && m.metrics.crashed_at_h == 3);     % the step to t = 3.5 moved cells out and failed itself
 assert(strcmp(m.metrics.error_identifier, 'project_cells_to_grid:outside') && ~isempty(m.metrics.error_message));
 assert(isfield(m.metrics, 'D_end_mm') && isfield(m.metrics, 'dRdt_late_um_per_h'));
 S = load(fullfile(d, 'crash_state.mat'));
-assert(S.results.history(end).t == 3 && isequal([S.results.snapshots.t], [1 2 3]) && S.results.final_state.t == 3.5);
+assert(S.results.history(end).t == 3 && isequal([S.results.snapshots.t], [1 2 3]) && S.results.final_state.t == 3);
 assert(all(S.results.final_state.cells.pos(:) > 0 & S.results.final_state.cells.pos(:) < 0.5));   % truly last good state
 assert(exist(fullfile(d, 'crash_state.mat.dvc'), 'file') == 2);
 rep = fileread(fullfile(d, 'REPORT.md'));
