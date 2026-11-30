@@ -191,3 +191,17 @@
 ![shape_metrics.png](../../results/runs/20261130T145925Z_72dcb4eb/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261130T145925Z_72dcb4eb/figures/spatial_snapshots.png)
 
+## 2026-11-30 — Surface tension sweep (runs M: γ = 3e-6, N: γ = 1e-5, O: γ = 3e-5 mm³/h)
+
+- **run_id / git_commit:** pending
+- **Hypothesis:** the physical edge instability (mode l ≈ 5 at R ≈ 0.4 mm, e-folding ≈ 80 h, runs K/L) is opposed by a Laplace–Young boundary pressure P = γκ ([Greenspan1976]), which damps mode l at γ·l(l² − 1)/R³ (×0.68 for l = 5 after curvature smoothing). Balance for l = 5 at R = 0.4 mm: γ_c ≈ (1/80 h)·R³/(120·0.68) ≈ 1e-5 mm³/h. Prediction:
+  - M (γ_c/3): still fingers, perhaps later.
+  - N (≈ γ_c): marginal.
+  - O (3γ_c): stays near-round (roughness ≲ 0.05), does not hit the cleft crash, and plateaus with D in 1–2 mm and |dR/dt| < 0.2 µm/h.
+
+  Refuted if O fingers or crashes like K/L, or if any run grows grid-aligned modes (A4, A8 well above the other modes).
+- **Change vs. previous run:** new `src/pde/compute_boundary_curvature.m` (σ = 0.06 mm). `solve_tissue_pressure.m` now takes an outside pressure P_out = γ·dt·κ. `apply_tissue_flow.m` runs the flow whenever γ > 0. Physics otherwise as run K (dx 20 µm).
+- **Evidence:** pending.
+- **Takeaway:** pending.
+- **Author:** Claude (draft), 2026-11-30
+
