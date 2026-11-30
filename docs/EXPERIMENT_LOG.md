@@ -16,6 +16,14 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-11-30 — Hard-core repulsion + strong adhesion (run J)
+- **run_id / git_commit:** pending
+- **Hypothesis:** with a hard core (repulsion fraction min(k_rep·(contact/d)², 1)) the run I adhesion (eps 0.5, beta 0.5) no longer implodes the tissue (unit test: spacing 0.71× contact, σ ≈ 0.8 kPa < σ_arrest), so it can act as surface tension. The edge stays round (roughness ≲ 0.1 to 1200 h), no cleft reaches the core, and D plateaus in 1–2 mm with |dR/dt| < 0.2 µm/h. Refuted if clefts or the crash recur, or if stress arrest dominates again. Risk: ~2× denser packing doubles O2 uptake per area and may shrink the plateau below 1 mm.
+- **Change vs. previous run:** `compute_solid_stress.m` repulsion stiffens as centres approach (hard core). Adhesion stays at 0.5 / 0.5.
+- **Evidence:** pending.
+- **Takeaway:** pending.
+- **Author:** Claude (draft), 2026-11-30
+
 ### 2026-11-30 — Stronger cell adhesion against edge fingering (run I)
 - **run_id / git_commit:** `20261130T114432Z_92068ce4` / f06a157 (clean). Recorded by the enforced runner.
 - **Hypothesis:** the clefts in runs G and H come from a free boundary with no surface tension. Cell–cell cohesion ([Drasdo2005] adhesion form) acts as surface tension at the scale of the cells, so with stronger adhesion the edge stays round (roughness ≲ 0.1 to 1200 h), no cleft reaches the core, and D plateaus in 1–2 mm with |dR/dt| < 0.2 µm/h. Refuted if clefts or the sink-outside-mask crash recur.

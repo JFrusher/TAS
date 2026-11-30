@@ -19,18 +19,23 @@ function [pos, sigma] = compute_solid_stress(pos, radius, params)
 % OUTPUTS:      pos [N x 2] mm relaxed; sigma [N x 1] compressive stress [Pa]
 % ASSUMPTIONS:  Overdamped motion, discretized as n_mech_iter Jacobi sweeps that each
 %               remove k_repulsion of every pair's gap error (repulsive if overlapping,
-%               beta_adh-weighted attractive within eps_adh of contact). Stress is a
-%               linear-elastic readout E_cell * sum(overlap / contact distance).
+%               beta_adh-weighted attractive within eps_adh of contact). Repulsion stiffens
+%               as centres approach: the corrected fraction is min(k_repulsion*(contact/d)^2, 1)
+%               [Assumed form], a hard core that stops interpenetration (with linear repulsion
+%               and eps_adh = beta_adh = 0.5, run I imploded to 3 um centre spacing). Stress is
+%               a linear-elastic readout E_cell * sum(overlap / contact distance).
 % ========================================================================
 a = params.abm;
 N = size(pos, 1);
 h = 2 * max(radius) * (1 + a.eps_adh);
 for it = 1:a.n_mech_iter
-    [I, J, gap, n] = pair_geometry(pos, radius, h);
-    w = ones(size(gap));
-    w(gap > 0) = a.beta_adh;                                  % Ref: [Drasdo2005] — weaker adhesion branch
-    s = 0.5 * a.k_repulsion * w .* gap;                       % each partner moves half the correction
-    keep = gap < a.eps_adh * (radius(I) + radius(J));
+    [I, J, gap, n, dist] = pair_geometry(pos, radius, h);
+    contact = radius(I) + radius(J);
+    frac = a.k_repulsion * a.beta_adh * ones(size(gap));      % Ref: [Drasdo2005] — weaker adhesion branch
+    rep = gap < 0;
+    frac(rep) = min(a.k_repulsion * (contact(rep) ./ dist(rep)).^2, 1);   % stiffening repulsion (hard core)
+    s = 0.5 * frac .* gap;                                    % each partner moves half the correction
+    keep = gap < a.eps_adh * contact;
     s(~keep) = 0;
     pos = pos + [accumarray([I; J], [s .* n(:, 1); -s .* n(:, 1)], [N, 1]), ...
                  accumarray([I; J], [s .* n(:, 2); -s .* n(:, 2)], [N, 1])];
@@ -40,7 +45,7 @@ strain = max(-gap, 0) ./ (radius(I) + radius(J));             % overlap strain (
 sigma = a.E_cell * accumarray([I; J], [strain; strain], [N, 1]);
 end
 
-function [I, J, gap, n] = pair_geometry(pos, radius, h)
+function [I, J, gap, n, dist] = pair_geometry(pos, radius, h)
 [I, J] = find_neighbor_pairs(pos, h);
 d = pos(J, :) - pos(I, :);
 dist = sqrt(sum(d.^2, 2));
