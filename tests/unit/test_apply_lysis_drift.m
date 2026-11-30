@@ -34,9 +34,20 @@ lost.pos = [5 + 1, 5; 5 - 1, 5]; lost.area = [0.5; 0.5];
 q = apply_lysis_drift(pos, lost, Z, p);
 assert(isequal(q(1:3, :), pos(1:3, :)));
 assert(abs(norm(q(4, :) - 5) - sqrt(4 - 1 / pi)) < 1e-12);
-lost.pos = [5 5]; lost.area = 20;                % > pi*2^2
+lost.pos = [5 5]; lost.area = 20;                % > pi*2^2: would map past the centroid
 q = apply_lysis_drift(pos, lost, Z, p);
-assert(all(abs(q(4:5, 1) - 5) < 1e-12));
+rq = hypot(q(:, 1) - 5, q(:, 2) - 5);
+r0 = hypot(pos(:, 1) - 5, pos(:, 2) - 5);
+assert(rq(1) == 0 && all(rq(2:5) <= p.abm.r_cell + 1e-15));    % packed into the central disk
+assert(abs(rq(4) - p.abm.r_cell) < 1e-15);                     % outermost degenerate cell at r_cell
+assert(isequal(sort(rq(2:5)) == rq(2:5), sort(r0(2:5)) == r0(2:5)) && rq(4) > rq(2));   % radial order kept
+assert(size(unique(round(q * 1e12), 'rows'), 1) == 5);          % no coincident centres, even on one ray
+assert(all(abs(q(:, 2) - 5) < 1e-12) && q(4, 1) > 5 && q(5, 1) < 5);   % angles kept
+
+%% A cell already within one cell radius of the centroid does not move outward
+pos = [5 5; 5 + 0.5 * p.abm.r_cell, 5; 5 - 0.5 * p.abm.r_cell, 5];
+q = apply_lysis_drift(pos, struct('pos', [5 5], 'area', 1), Z, p);
+assert(isequal(q, pos));
 
 %% Enclosed void is refilled: ring of occupied grid cells with an empty core
 [X, Y] = meshgrid(((1:p.domain.Nx) - 0.5) * p.domain.dx);

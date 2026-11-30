@@ -1,0 +1,15 @@
+t=   48 D=0.507
+t=   96 D=0.691
+t=  144 D=0.850
+t=  192 D=0.959
+t=  240 D=1.025
+t=  288 D=1.062
+t=  336 D=1.077
+t=  384 D=1.083
+t=  432 D=1.089
+error: Two cell centres coincide.
+error: called from
+    compute_solid_stress>pair_geometry at line 48 column 5
+    compute_solid_stress at line 29 column 20
+    step_simulation at line 36 column 26
+    snap_run at line 6 column 9

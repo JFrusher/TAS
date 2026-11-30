@@ -15,12 +15,14 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
-### 2026-11-30 — Void-closing drift (run F)
-- **run_id / git_commit:** pending (run F executing) / d3d3122 (clean)
+### 2026-11-30 — Void-closing drift (run F, crashed)
+- **run_id / git_commit:** see the `run_F` row in `results/run_log.csv` / d3d3122 (clean)
 - **Hypothesis:** if the inward flow also refills enclosed voids (incompressible tissue, [Greenspan1972]), the central cavity cannot persist, the shell stops expanding, and growth arrests (dR/dt < 0.2 µm/h) at D within 1–2 mm.
 - **Change vs. previous run:** `apply_lysis_drift.m` adds enclosed-but-empty grid cells (`compute_tumor_masks.m`) to the lost area it refills.
-- **Evidence:** pending.
-- **Takeaway:** pending.
+- **Evidence:**
+  - From 336 to 432 h, dR/dt was 0.06 µm/h, vs 0.17 µm/h in run E. The cavity closed to 14 px.
+  - Crashed at t = 449.5 h with coincident cell centres. The 3 innermost necrotic cells sat inside that small void, A_in exceeded πr², and all three mapped to the centroid.
+- **Takeaway:** the mechanism works; the drift had a degenerate edge case. Fix: cells pushed inside the central r_cell disk keep their angle and radial order. Rerun as run G.
 
 ### 2026-11-30 — Cavity diagnosis (run E + split)
 - **run_id / git_commit:** `20261130T100431Z_88e1b760` / cd9364b (clean)
