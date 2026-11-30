@@ -291,3 +291,32 @@
 ![shape_metrics.png](../../results/runs/20261130T185726Z_137120d3/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261130T185726Z_137120d3/figures/spatial_snapshots.png)
 
+## 2026-11-30 — Main-body-only tissue flow (run U = Q re-run) and γ = 0 shedding diagnostic (run V)
+
+- **run_id / git_commit:** U `20261130T211319Z_5df5b019`, V `20261130T211903Z_b5e776c2` / 58bc3a4 (simulation code clean). Both self-recorded. A first attempt of both (commit 209644e) simulated fully but stopped recording at the DVC step (`dvc` not on PATH). Its partial folders were deleted unregistered and both runs repeated, with the same final D (1.944 / 2.074 mm), as expected for deterministic runs.
+- **Hypothesis:**
+  - U: the run Q crash came from shed cells pushed as Laplace–Young islands. With the flow on the main body only, the trajectory equals Q until the first shed cell (≈ 576 h) and the run completes 1200 h. Refuted if it crashes, or differs from Q before any cell is shed.
+  - V: shedding fell with γ, so cells detach by pinch-off of the edge fingers that surface tension damps. At γ = 0, cells shed more and earlier than Q and stay near the rim. Refuted if γ = 0 sheds none, or fewer/later than Q.
+- **Change vs. previous run:**
+  - `apply_tissue_flow` acts on the largest component of the enclosed mask only (new `src/abm/largest_component.m`); cells off it get no flow.
+  - `step_simulation` ends with a domain check (`project_cells_to_grid`), so a step that moves a cell out fails itself. Found by `test_run_snapshot_series`: the runner could commit such a state as "last good". No effect on U/V, whose cells stay inside.
+  - V: `gamma_tension` 3e-5 → 0.
+- **Evidence:**
+  - U: snapshots bitwise-equal to Q up to 528 h; first difference at 576 h, the snapshot where Q has its first isolated cell. Completed 1200 h, D = 1.94 mm, max distance from centre 1.42 mm (Q at crash: 3.3 mm). Isolated cells (no neighbour within 2 diameters): first at 624 h, 17 at the end (Q 261). Gate 1 window unchanged: 264 h (300–564 h) at D 1.10 mm, passes.
+  - Replay of Q's crash step with the fix: no NaN; shed cells move 0 µm median (max 0.6); main-body max kick 21.6 → 1.9 µm, the γ = 0 value (1.8).
+  - V: first isolated cell at 480 h (Q 576 h), 20 at the end, max distance 1.75 mm. No dormant plateau in band: longest window 12 h (588–600 h, D 1.53 mm), Gate 1 fails. D = 2.07 mm at 1200 h.
+- **Author:** Claude (draft), 2026-11-30
+- **Takeaway:** U supported: the fix removes the crash and changes nothing before the first shed cell, so runs P, R, S, T and Q's Gate 1 window stand. V supported in part: γ = 0 sheds earlier (480 vs 576 h), so cells detach by finger pinch-off, which surface tension delays; it does not shed *more* (20 at the end vs U's 17, the fair comparison now that islands no longer drift). New: without surface tension there is no dormant plateau at all (Gate 1 fails), so in this model γ is what makes the avascular dormancy. Next: researcher review of these entries; then the grid-refinement seed replicates at the new defaults.
+
+**Run `20261130T211319Z_5df5b019`** — [report](../../results/runs/20261130T211319Z_5df5b019/REPORT.md)
+![growth_curves.png](../../results/runs/20261130T211319Z_5df5b019/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261130T211319Z_5df5b019/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261130T211319Z_5df5b019/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261130T211319Z_5df5b019/figures/spatial_snapshots.png)
+
+**Run `20261130T211903Z_b5e776c2`** — [report](../../results/runs/20261130T211903Z_b5e776c2/REPORT.md)
+![growth_curves.png](../../results/runs/20261130T211903Z_b5e776c2/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261130T211903Z_b5e776c2/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261130T211903Z_b5e776c2/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261130T211903Z_b5e776c2/figures/spatial_snapshots.png)
+
