@@ -44,4 +44,6 @@ e = struct('title', {'Grid test (runs K = a, L = b)', 'Thing (run Q)'}, 'run_ids
 assert(strcmp(run_label(struct('metrics', struct('label', 'run_B')), 'x', e), 'B'));
 assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Grid refinement run L (dx = 0.01)'), 'id2', e), 'L'));
 assert(strcmp(run_label(struct('metrics', struct()), 'id1', e), 'id1'));          % multi-run title not used
+assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Run 27 (seed 3, gamma 3e-4).'), 'id4', e), '27'));          % numeric labels after Z
+assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Run W (grid)'), 'id5', e), 'W'));
 assert(strcmp(run_label(struct('metrics', struct()), 'id3', e), 'Q'));

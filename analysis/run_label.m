@@ -20,11 +20,11 @@ function s = run_label(man, id, entries)
 s = id;
 if isfield(man.metrics, 'label'), s = strrep(man.metrics.label, 'run_', ''); return; end
 if isfield(man, 'hypothesis')
-    tok = regexp(man.hypothesis, '\<run ([A-Z])\>', 'tokens', 'once');
+    tok = regexp(man.hypothesis, '\<[Rr]un ([A-Z]|[0-9]+)\>', 'tokens', 'once');
     if ~isempty(tok), s = tok{1}; return; end
 end
 for e = entries'
-    tok = regexp(e.title, '\(run ([A-Z])\>', 'tokens', 'once');
+    tok = regexp(e.title, '\([Rr]un ([A-Z]|[0-9]+)\>', 'tokens', 'once');
     if any(strcmp(e.run_ids, id)) && ~isempty(tok), s = tok{1}; return; end
 end
 end

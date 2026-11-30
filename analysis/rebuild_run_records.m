@@ -9,7 +9,8 @@ function rebuild_run_records(root)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   results/run_log.csv, results/runs/*, config/default_params.m
 %   - Downstream Callers:developer (after editing report code or the experiment log)
-%   - Coupled Modules:   analysis/write_run_report.m, analysis/build_notebook_index.m
+%   - Coupled Modules:   analysis/write_run_report.m, analysis/build_notebook_index.m, analysis/build_report_pack.m,
+%                        analysis/build_records_browser.m, analysis/build_decision_evidence.m (docs/report/decisions/)
 %   - Verification Test: tests/unit/test_run_records_integrity.m
 %
 % INPUTS:       root — repository root
@@ -28,4 +29,5 @@ end
 build_notebook_index(root);
 build_report_pack(root);
 build_records_browser(root);
+build_decision_evidence(root);
 end

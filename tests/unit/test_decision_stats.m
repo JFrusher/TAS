@@ -1,0 +1,67 @@
+%% ========================================================================
+% FILE:         tests/unit/test_decision_stats.m
+% ROLE:         Unit-test the decision-evidence statistics, the decision figures and the decision registry.
+%
+% SCIENTIFIC CITATIONS (Literature & Equations):
+%   - None — unit test (reference values computed by hand / standard tables)
+%
+% CODEBASE LINKS (Upstream / Downstream Traceability):
+%   - Upstream Inputs:   analysis/{seed_stats, anova_oneway, decision_registry, plot_seed_replicates,
+%                        plot_gamma_dose_response, plot_fix_identity, plot_gamma_literature_range}.m
+%   - Downstream Callers:tests/run_all_tests.m
+%   - Coupled Modules:   analysis/build_decision_evidence.m, analysis/summarize_run.m (run on recorded data by rebuild_run_records)
+%   - Verification Test: (this file)
+% ========================================================================
+root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'analysis'));
+
+%% seed_stats: n = 1 has no spread; n = 3 matches hand values (t_{0.975,2} = 4.303)
+s = seed_stats(5);
+assert(s.n == 1 && s.mean == 5 && isnan(s.sd) && all(isnan(s.ci)));
+s = seed_stats([264 288 312]);
+assert(s.n == 3 && s.mean == 288 && abs(s.sd - 24) < 1e-12);
+assert(max(abs(s.ci - (288 + [-1 1] * 4.303 * 24 / sqrt(3)))) < 1e-9);
+
+%% seed_stats errors: empty, NaN, beyond the t table
+for x = {[], [1 NaN], 1:32}
+    try, seed_stats(x{1}); error('x:noThrow', 'no throw');
+    catch e, assert(any(strcmp(e.identifier, {'seed_stats:input', 'seed_stats:tooMany'}))); end
+end
+
+%% anova_oneway: textbook example; F = 1 gives p from betainc; separated groups give tiny p
+r = anova_oneway({[1 2 3], [4 5 6]});                 % ssb = 13.5, ssw = 4, df (1, 4): F = 13.5
+assert(r.df1 == 1 && r.df2 == 4 && abs(r.F - 13.5) < 1e-12);
+assert(abs(r.p - 0.02131) < 1e-4);                    % F(1,4) = 13.5 -> p = 0.0213 (tables)
+r = anova_oneway({[10 11 12], [100 101 102], [500 501 502]});
+assert(r.p < 1e-6);
+
+%% anova_oneway errors: one group, or no within-group freedom
+for g = {{[1 2]}, {1, 2}}
+    try, anova_oneway(g{1}); error('x:noThrow', 'no throw');
+    catch e, assert(strcmp(e.identifier, 'anova_oneway:input')); end
+end
+
+%% decision_registry: ids unique, kinds known, every run_id is a recorded run
+d = decision_registry();
+assert(numel(unique({d.id})) == numel(d));
+assert(all(ismember({d.kind}, {'seeds', 'dose', 'identity', 'gamma_range'})));
+ids = unique([d.runs]);
+assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
+
+%% Figures render from synthetic observables (PNG + PDF), including a censored run and a run with no onset
+t = (0:12:600)'; w = struct('duration_h', 200, 't_start_h', 100, 't_end_h', 300, 'D_mean_mm', 1.1, 'passes', true);
+o = struct('run_id', 'a', 'status', 'completed', 'seed', 1, 'gamma', 3e-5, 'dx', 0.02, 't', t, 'D', 1 + t / 1000, ...
+           'window', w, 'censored', false, 'onset_h', 400, 'l_onset', 3, 'D_end_mm', 1.6);
+o(2) = o(1); o(2).seed = 2; o(2).window.duration_h = 260;
+o(3) = o(1); o(3).gamma = 3e-4; o(3).censored = true; o(3).onset_h = NaN; o(3).window.t_end_h = 600;
+out = tempname(); mkdir(out);
+gate = struct('D_band_mm', [1 2], 'min_dormant_h', 200);
+plot_seed_replicates(o(1:2), {'a', 'b'}, gate, fullfile(out, 's.png'));
+plot_gamma_dose_response(o, {'a', 'b', 'c'}, fullfile(out, 'g.png'));
+o2 = o(2); o2.D(30:end) = o2.D(30:end) + 0.01;
+plot_fix_identity(o(1), o2, {'a', 'b'}, 348, fullfile(out, 'f.png'));
+plot_gamma_literature_range([3e-5 1e-4], 3e-5, 3.7e-4, struct('name', {'x'}, 'gamma', {1.8e-4}), fullfile(out, 'l.png'));
+for f = {'s', 'g', 'f', 'l'}
+    assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
+end
+rmdir(out, 's');
