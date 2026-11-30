@@ -4,6 +4,7 @@
 
 | field | value |
 |---|---|
+| status | not recorded (registered before status was required) |
 | executed (UTC) | 2026-11-30T09:00:14Z |
 | manifest written (UTC) | 2026-11-30T10:04:28Z |
 | git commit | [`f3b1acf`](https://github.com/JFrusher/TAS/commit/f3b1acf5d70f7656c3933d7da9eb043915c0424d) on `HEAD` |

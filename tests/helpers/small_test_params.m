@@ -25,4 +25,5 @@ p.vasc.x_parent = [0.1, 0.9];
 p.abm.R0 = 0.06;
 p.time.t_end = 2;
 p.time.save_interval = 1;
+p.time.snapshot_interval = 1;
 end

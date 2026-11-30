@@ -16,12 +16,16 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
-### 2026-11-30 — Hard-core repulsion + strong adhesion (run J)
-- **run_id / git_commit:** pending
-- **Hypothesis:** with a hard core (repulsion fraction min(k_rep·(contact/d)², 1)) the run I adhesion (eps 0.5, beta 0.5) no longer implodes the tissue (unit test: spacing 0.71× contact, σ ≈ 0.8 kPa < σ_arrest), so it can act as surface tension. The edge stays round (roughness ≲ 0.1 to 1200 h), no cleft reaches the core, and D plateaus in 1–2 mm with |dR/dt| < 0.2 µm/h. Refuted if clefts or the crash recur, or if stress arrest dominates again. Risk: ~2× denser packing doubles O2 uptake per area and may shrink the plateau below 1 mm.
+### 2026-11-30 — Hard-core repulsion + strong adhesion (run J, crashed)
+- **run_id / git_commit:** `20261130T123220Z_92068ce4` / e04f64b (clean). Crashed. Registered by hand from a reproduced crash state, because it predates self-recording crashes.
+- **Hypothesis:** with a hard core (repulsion fraction min(k_rep·(contact/d)², 1)) the run I adhesion (eps 0.5, beta 0.5) no longer implodes the tissue, so it can act as surface tension. The edge stays round (roughness ≲ 0.1 to 1200 h), no cleft reaches the core, and D plateaus in 1–2 mm with |dR/dt| < 0.2 µm/h. Refuted if clefts or the crash recur, or if stress arrest dominates again.
 - **Change vs. previous run:** `compute_solid_stress.m` repulsion stiffens as centres approach (hard core). Adhesion stays at 0.5 / 0.5.
-- **Evidence:** pending.
-- **Takeaway:** pending.
+- **Evidence (fig 12 and probe_J.m in the run folder):**
+  - The implosion is fixed: no stress arrest at any snapshot, cells at 0.63–0.69× contact.
+  - Near-plateau at D ≈ 0.80 mm (240–288 h), below the band. Denser packing cut cell O2 to ≈ 0.13.
+  - From 288 h the edge fingered: roughness 0.03 → 0.27, perimeter 1.87×, six bumps, then deep slots.
+  - Crash at 410 h (last good state): `solve_tissue_pressure:sinkOutside`. A slot reached the necrotic core, the core became exterior to the mask, and lysis sinks fell outside it. Last D = 0.960 mm, dR/dt = 0.49 µm/h.
+- **Takeaway:** refuted, and the crash diagnosis is the same as run H: fingering clefts reach the core and the Darcy sink then falls outside the tumor mask. Cell adhesion, even with a hard core, does not stop the edge fingering; it only shrinks the pre-fingering plateau (0.80 mm, below the 1–2 mm band). Next: a continuum surface-tension boundary condition, or treat fingering as real physics. Decision pending with the researcher.
 - **Author:** Claude (draft), 2026-11-30
 
 ### 2026-11-30 — Stronger cell adhesion against edge fingering (run I)

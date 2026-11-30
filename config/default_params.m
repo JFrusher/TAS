@@ -43,6 +43,7 @@ params.time.t_end         = 1200;       % horizon [h] (~50 days, SPEC 5.2)
 params.time.dt_bio        = 0.5;        % ABM / vascular step [h] (SPEC 2.1)
 params.time.dt_pde        = 0.5;        % VEGF backward-Euler step [h]; = dt_bio (implicit, no CFL limit)
 params.time.save_interval = 12;         % history sampling interval [h]
+params.time.snapshot_interval = 48;     % spatial snapshot interval for recorded runs [h]
 
 % --- continuum (oxygen, VEGF) --------------------------------------------------
 params.pde.D_c           = 2.0e-9 * 1e6 * 3600;  % O2 diffusivity [mm^2/h] = 7.2 [Grote1977]

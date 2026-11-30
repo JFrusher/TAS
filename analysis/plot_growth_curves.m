@@ -25,7 +25,9 @@ plot(t, 2 * R, 'color', oi(1, :), 'linewidth', 2);
 xlabel('t [h]'); ylabel('D = 2 R_{eff} [mm]'); title('diameter (grey: Gate 1 band)'); grid on; box on;
 subplot(1, 3, 2); hold on;
 dR = 1e3 * diff(R) ./ diff(t);
-plot(t(2:end), movmean(dR, max(1, min(5, numel(dR) - 1))), 'color', oi(1, :), 'linewidth', 2);   % Octave: window < length
+w = min(5, numel(dR) - 1);                         % Octave: 2 <= window < length
+if w >= 2, dR = movmean(dR, w); end
+plot(t(2:end), dR, 'color', oi(1, :), 'linewidth', 2);
 plot(t([1 end]), [0.2 0.2], '--', 'color', oi(5, :)); plot(t([1 end]), -[0.2 0.2], '--', 'color', oi(5, :));
 xlabel('t [h]'); ylabel('dR_{eff}/dt [\mum/h] (5-pt mean)'); title('growth rate (dashed: \pm0.2 \mum/h)'); grid on; box on;
 subplot(1, 3, 3); hold on;

@@ -23,10 +23,20 @@ notebook = fileread(fullfile(root, 'docs', 'NOTEBOOK.md'));
 d = dir(fullfile(root, 'results', 'runs'));
 folders = {d([d.isdir] & ~startsWith({d.name}, '.')).name};
 assert(isequal(sort(folders), sort(ids)), 'Run folders and run_log.csv rows differ.');
+status = cell(size(ids));
 for k = 1:numel(rows)
     man = jsondecode(fileread(fullfile(root, 'results', 'runs', ids{k}, 'run_manifest.json')));
     assert(strcmp(man.run_id, ids{k}) && strcmp(man.git.commit, rows(k).git_commit) && ...
            strcmp(man.reproducibility.param_hash_sha256, rows(k).param_hash), sprintf('Manifest/log mismatch for %s.', ids{k}));
+    status{k} = '';
+    if isfield(man.metrics, 'status'), status{k} = man.metrics.status; end
+end
+
+%% Every run from run J on records its status (completed | crashed); older runs predate the field
+STATUS_FROM = '20261130T123220Z_92068ce4';   % run J, first run registered under this rule
+for k = 1:numel(ids)
+    if ~issorted({STATUS_FROM, ids{k}}), continue; end   % run_id sorts by UTC time
+    assert(any(strcmp(status{k}, {'completed', 'crashed'})), sprintf('%s has no valid metrics.status.', ids{k}));
 end
 
 %% Every run has a REPORT.md whose figure links all resolve
@@ -53,6 +63,10 @@ end
 for k = 1:numel(ids)
     hit = arrayfun(@(e) any(strcmp(e.run_ids, ids{k})) && e.complete, entries);
     assert(any(hit), sprintf('No complete EXPERIMENT_LOG entry for %s.', ids{k}));
+    if strcmp(status{k}, 'crashed')                      % a crashed run's takeaway must diagnose the crash
+        assert(any(arrayfun(@(e) any(strcmp(e.run_ids, ids{k})) && ~isempty(regexpi(e.takeaway, 'crash', 'once')), entries)), ...
+               sprintf('Crashed run %s: takeaway does not give the crash diagnosis.', ids{k}));
+    end
 end
 
 %% NOTEBOOK.md is current: lists every run and no run is marked MISSING

@@ -4,6 +4,7 @@
 
 | field | value |
 |---|---|
+| status | not recorded (registered before status was required) |
 | executed (UTC) | 2026-11-30T11:44:32Z |
 | manifest written (UTC) | 2026-11-30T11:44:32Z |
 | git commit | [`f06a157`](https://github.com/JFrusher/TAS/commit/f06a1579c171e71c6c8e99b8c18b1b7ba888bb75) on `claude/gracious-pascal-bj9hvh` |

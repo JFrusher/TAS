@@ -15,6 +15,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | Δt_bio | `params.time.dt_bio` | 0.5 | h | ABM step | SPEC.md §2.1 |
 | Δt_pde | `params.time.dt_pde` | 0.5 | h | VEGF backward-Euler step (implicit → no CFL bound) | [LeVeque2007] |
 | – | `params.time.save_interval` | 12 | h | history sampling | – |
+| – | `params.time.snapshot_interval` | 48 | h | spatial snapshot interval in recorded runs | – |
 
 ## Continuum (oxygen, VEGF)
 

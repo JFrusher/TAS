@@ -1,27 +1,31 @@
-function run_id = run_snapshot_series(hypothesis)
+function run_id = run_snapshot_series(hypothesis, params, root)
 %% ========================================================================
 % FILE:         experiments/run_snapshot_series.m
-% ROLE:         Run one seeded trajectory with 48 h snapshots and record it completely (data, DVC, manifest, log, figures, report, index).
+% ROLE:         Run one seeded trajectory with periodic snapshots and record it completely, whether it finishes or crashes.
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - None — top-level runner (see src/ module headers)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   config/default_params.m, src/engine/*, src/metrics/compute_growth_metrics.m,
-%                        src/sweeps/{get_git_provenance, write_run_manifest, track_with_dvc, append_run_log}.m,
-%                        analysis/{write_run_report, build_notebook_index}.m
-%   - Downstream Callers:developer
+%   - Upstream Inputs:   config/default_params.m, src/engine/{init_simulation_state, step_simulation}.m,
+%                        src/metrics/compute_growth_metrics.m, src/sweeps/get_git_provenance.m, experiments/record_run.m
+%   - Downstream Callers:developer; experiments/run_baseline_demo.m
 %   - Coupled Modules:   results/run_log.csv, docs/NOTEBOOK.md, docs/EXPERIMENT_LOG.md, docs/RUN_RECORDS.md
-%   - Verification Test: tests/unit/test_run_records_integrity.m
+%   - Verification Test: tests/unit/test_run_snapshot_series.m, tests/unit/test_run_records_integrity.m
 %
-% INPUTS:       hypothesis — non-empty text: what this run tests and what result would refute it
-% OUTPUTS:      run_id; results/runs/<run_id>/{snapshots.mat(.dvc), run_manifest.json, figures/, REPORT.md};
-%               one row in results/run_log.csv; docs/NOTEBOOK.md rebuilt
-% ASSUMPTIONS:  Refuses to start on a dirty Git tree and to record if HEAD moved during the
-%               run (docs/RUN_RECORDS.md). The EXPERIMENT_LOG entry is written afterwards.
+% INPUTS:       hypothesis — non-empty text; params (optional, default_params()); root (optional,
+%               this repo) — the Git+DVC repo that receives the record
+% OUTPUTS:      run_id. Completed: <run>/snapshots.mat(.dvc), metrics.status = 'completed'.
+%               Crashed: <run>/crash_state.mat(.dvc) with the last good state, snapshots and
+%               history so far, metrics.status = 'crashed' + crashed_at_h, error id/message,
+%               then the original error is rethrown. Both: manifest, log row, REPORT.md, NOTEBOOK.md.
+% ASSUMPTIONS:  Refuses to start on a dirty tree; record_run refuses if HEAD moved meanwhile.
 % ========================================================================
-root = fileparts(fileparts(mfilename('fullpath')));
-addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'analysis'));
+here = fileparts(mfilename('fullpath'));
+repo = fileparts(here);
+addpath(genpath(fullfile(repo, 'src')), fullfile(repo, 'config'), fullfile(repo, 'analysis'), here);
+if nargin < 3, root = repo; end
+if nargin < 2, params = default_params(); end
 if ~ischar(hypothesis) || isempty(strtrim(hypothesis))
     error('run_snapshot_series:hypothesis', 'State a hypothesis before running.');
 end
@@ -30,44 +34,52 @@ if g0.dirty
     error('run_snapshot_series:dirty', 'Commit all changes before a recorded run (git tree is dirty or not a repo).');
 end
 
-params = default_params();
-snap_every = round(48 / params.time.dt_bio);
-save_every = round(params.time.save_interval / params.time.dt_bio);
+dt = params.time.dt_bio;
+snap_every = round(params.time.snapshot_interval / dt);
+save_every = round(params.time.save_interval / dt);
 t0 = tic;
 state = init_simulation_state(params);
 history = compute_growth_metrics(state, params);
 snaps = struct('t', {}, 'cells', {}, 'c', {}, 'v', {}, 'host_bed', {});
-for k = 1:round(params.time.t_end / params.time.dt_bio)
-    state = step_simulation(state, params);
-    if mod(k, save_every) == 0, history(end + 1, 1) = compute_growth_metrics(state, params); end %#ok<AGROW>
-    if mod(k, snap_every) == 0
-        snaps(end + 1) = struct('t', state.t, 'cells', state.cells, 'c', state.fields.c, ...
-                                'v', state.fields.v, 'host_bed', state.fields.host_bed); %#ok<AGROW>
-        fprintf('t = %5.0f h  D = %.3f mm\n', state.t, 2 * history(end).R_eff);
+try
+    for k = 1:round(params.time.t_end / dt)
+        next = step_simulation(state, params);
+        if mod(k, save_every) == 0, history(end + 1, 1) = compute_growth_metrics(next, params); end %#ok<AGROW>
+        if mod(k, snap_every) == 0
+            snaps(end + 1) = struct('t', next.t, 'cells', next.cells, 'c', next.fields.c, ...
+                                    'v', next.fields.v, 'host_bed', next.fields.host_bed); %#ok<AGROW>
+            fprintf('t = %5.0f h  D = %.3f mm\n', next.t, 2 * history(end).R_eff);
+        end
+        state = next;                                     % committed only once the step is fully processed
     end
+catch err
+    run = summarise(history, hypothesis, toc(t0), 'crashed');
+    run.metrics.crashed_at_h = state.t;                   % time of the last good state; the failing step started there
+    run.metrics.error_identifier = err.identifier;
+    run.metrics.error_message = err.message;
+    results = struct('history', history, 'snapshots', snaps, 'final_state', state);
+    meta = record_run(root, g0, params, run, results, 'crash_state.mat');
+    fprintf('run %s CRASHED at t = %g h (%s); record written. NEXT: EXPERIMENT_LOG entry with the crash diagnosis.\n', ...
+        meta.run_id, state.t, err.identifier);
+    rethrow(err);
 end
-runtime_sec = toc(t0);
-
-g1 = get_git_provenance(root);
-if ~strcmp(g1.commit, g0.commit) || g1.dirty
-    error('run_snapshot_series:moved', 'Git HEAD changed or tree got dirty during the run; record refused.');
-end
-t = [history.t]; R = [history.R_eff];
-late = t >= t(end) - 200;
-slope = polyfit(t(late), R(late), 1);
-run.outputs = {'snapshots.mat'};
-run.runtime_sec = runtime_sec;
-run.hypothesis = hypothesis;
-run.metrics = struct('D_end_mm', 2 * R(end), 'dRdt_late_um_per_h', 1e3 * slope(1), 't_end_h', t(end), ...
-    'N_prolif', history(end).N_prolif, 'N_hyp', history(end).N_hyp, 'N_nec', history(end).N_nec);
-meta = write_run_manifest(fullfile(root, 'results', 'runs'), root, params, run);
+run = summarise(history, hypothesis, toc(t0), 'completed');
 results = struct('history', history, 'snapshots', snaps, 'final_state', state);
-save(meta.outputs{1}, 'results', 'params', 'meta', '-v7');
-track_with_dvc(meta.outputs{1});
-append_run_log(fullfile(root, 'results', 'run_log.csv'), meta);
-write_run_report(meta.out_dir, params);
-build_notebook_index(root);
+meta = record_run(root, g0, params, run, results, 'snapshots.mat');
 run_id = meta.run_id;
-fprintf('run %s: D = %.3f mm, late dR/dt = %.3f um/h, %.0f s\n', run_id, 2 * R(end), 1e3 * slope(1), runtime_sec);
-fprintf('NEXT: add the EXPERIMENT_LOG entry for %s, commit results/ + docs/, then dvc push.\n', run_id);
+fprintf('run %s: D = %.3f mm, %.0f s. NEXT: EXPERIMENT_LOG entry, commit results/ + docs/, dvc push.\n', ...
+    run_id, run.metrics.D_end_mm, run.runtime_sec);
+end
+
+function run = summarise(history, hypothesis, runtime_sec, status)
+t = [history.t]; R = [history.R_eff];
+run.hypothesis = hypothesis;
+run.runtime_sec = runtime_sec;
+run.metrics = struct('status', status, 'D_end_mm', 2 * R(end), 't_end_h', t(end), ...
+    'N_prolif', history(end).N_prolif, 'N_hyp', history(end).N_hyp, 'N_nec', history(end).N_nec);
+late = t >= t(end) - 200;
+if nnz(late) >= 2                                         % a slope needs two points
+    q = polyfit(t(late), R(late), 1);
+    run.metrics.dRdt_late_um_per_h = 1e3 * q(1);
+end
 end

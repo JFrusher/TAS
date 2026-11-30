@@ -20,21 +20,27 @@ Goal: every simulation run can be found, understood and reproduced later. That m
 
 1. **Commit first.** `experiments/run_snapshot_series.m` and `experiments/run_baseline_demo.m` refuse to start on a dirty Git tree.
 2. **State a hypothesis.** The runners and `write_run_manifest.m` refuse an empty hypothesis.
-3. **Don't move HEAD mid-run.** A runner refuses to record if the commit changed or the tree became dirty while it ran.
-4. **Data goes through DVC.** The runner calls `track_with_dvc.m` on every `.mat` it saves.
-5. **Every run gets a complete log entry.** `tests/unit/test_run_records_integrity.m` fails the suite unless every `run_log.csv` row has all of these:
+3. **Don't move HEAD mid-run.** `experiments/record_run.m` refuses to record if the commit changed or the tree became dirty while the run ran. The same check applies to completed and crashed runs, so no record names the wrong commit.
+4. **Crashes record themselves.** If the time loop throws, the runner still writes the full record and then rethrows the original error, so the crash stays loud:
+   - `crash_state.mat` holds the last *fully processed* state, the snapshots and the history so far, and gets a DVC pointer
+   - the manifest gets `metrics.status = "crashed"`, `crashed_at_h` (time of the last good state), `error_identifier`, `error_message`, and the last D / dR/dt
+   - the log row, `REPORT.md` (figures from the partial snapshots) and `NOTEBOOK.md` are written too
+
+   Completed runs get `metrics.status = "completed"`.
+5. **Data goes through DVC.** The runner calls `track_with_dvc.m` on every `.mat` it saves.
+6. **Every run gets a complete log entry.** `tests/unit/test_run_records_integrity.m` fails the suite unless every `run_log.csv` row has all of these:
    - a manifest matching the row
    - a `REPORT.md` whose figure links resolve
    - a `.dvc` pointer for every `.mat`
    - an `EXPERIMENT_LOG.md` entry with an `Author` line and a non-pending `Takeaway`
    - a row in an up-to-date `docs/NOTEBOOK.md`
 
-   It also fails on run folders that have no log row.
+   It also fails on run folders that have no log row. From run J (`20261130T123220Z_92068ce4`) on, every manifest must carry `metrics.status`, and a crashed run's `Takeaway` must give the crash diagnosis (it must mention the crash).
 
 ## Per-run workflow
 
 ```matlab
-run_snapshot_series('Hypothesis: ... ; refuted if ...')   % from MATLAB in the repo root
+run_snapshot_series('Hypothesis: ... ; refuted if ...')   % from MATLAB in the repo root; optional (hypothesis, params, root)
 ```
 1. The runner saves data, the DVC pointer, the manifest, the log row, the figures, `REPORT.md` and the rebuilt `NOTEBOOK.md`.
 2. Claude drafts the entry in `docs/EXPERIMENT_LOG.md` (template inside), with `- **Author:** Claude (draft), <date>`. You review it and edit the author line to record approval, e.g. `Claude (draft), approved by <you> <date>`.
@@ -70,7 +76,7 @@ Data created in a cloud/CI container exists only in that container's `.dvc/cache
 ## Back-filling and repair
 
 - Regenerate all reports and the index: `analysis/rebuild_run_records(pwd)`. It is idempotent and reads only `results/`.
-- Runs recorded after the fact (A–F, H) have manifests built from a Git worktree at the commit they actually ran. `metrics.executed_utc` gives the execution time and `metrics.note` says they were registered retroactively.
+- Runs recorded after the fact (A–F, H, J) have manifests built from a Git worktree at the commit they actually ran. `metrics.executed_utc` gives the execution time and `metrics.note` says they were registered retroactively.
 
 ## Tools needed
 
