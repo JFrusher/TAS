@@ -25,7 +25,9 @@ function c = step_oxygen_pde(grid, vessel_map, params)
 %               (quasi-steady). Linear uptake (no Michaelis-Menten) keeps the system linear,
 %               SPD and an M-matrix, so 0 <= c <= c_blood holds without clipping.
 %               Host tissue carries a capillary bed (supply P_host, uptake lambda_c_host)
-%               that tumor cells occlude in proportion to their area fraction.
+%               that is fully occluded in any grid cell holding a tumor cell centre.
+%               (Area-fraction occlusion leaked: 2D disks cover <= 0.91 of the plane, so
+%               ~15% host bed survived inside the tumor and kept the core above c_nec.)
 %
 % PARAMETERS & UNITS:
 %   - D_c [mm^2/h], k_uptake_c, lambda_c_host, P_c, P_host [1/h], c_blood [-]
@@ -33,7 +35,7 @@ function c = step_oxygen_pde(grid, vessel_map, params)
 p = params.pde;
 [Ny, Nx] = size(grid.phi_total);
 n = Ny * Nx;
-host = 1 - min(grid.phi_total, 1);   % fraction of a grid cell still host tissue (geometry, not a concentration)
+host = double(grid.phi_total == 0);  % host capillary bed only where no tumor cell sits (binary occlusion)
 
 U = p.k_uptake_c * grid.phi_viable + p.lambda_c_host * host;   % Ref: SPEC 2.2A — U_c
 P = p.P_c * vessel_map + p.P_host * host;                      % Ref: [Owen2009] — S_c = P (c_b - c)

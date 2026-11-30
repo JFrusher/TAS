@@ -23,7 +23,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | D_c | `params.pde.D_c` | 7.2 (= 2.0e-9 m²/s) | mm²/h | O2 diffusivity in tumor tissue | [Grote1977] |
 | c_blood | `params.pde.c_blood` | 1 | – | vessel O2 (normalization) | definition |
 | P_c | `params.pde.P_c` | 1.0e4 | 1/h | parent-vessel O2 transfer coeff. (permeability × S/V) | [Assumed] |
-| P_host | `params.pde.P_host` | 500 | 1/h | host capillary-bed O2 supply, occluded by tumor area fraction | [Assumed] |
+| P_host | `params.pde.P_host` | 500 | 1/h | host capillary-bed O2 supply; zero in grid cells holding a tumor cell | [Assumed] |
 | λ_c,host | `params.pde.lambda_c_host` | 100 | 1/h | host tissue O2 consumption (host c → P/(P+λ) ≈ 0.83) | [Assumed] |
 | k_uptake,c | `params.pde.k_uptake_c` | 800 | 1/h | viable tumor O2 uptake at full packing; gives L = √(D_c/k) ≈ 95 µm | [Assumed] |
 | D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
