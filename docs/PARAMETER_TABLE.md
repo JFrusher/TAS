@@ -1,0 +1,73 @@
+# PARAMETER_TABLE.md — Phase 1 baseline parameters
+
+Source of truth for values: `config/default_params.m`. Model units: **mm**, **h**. Oxygen is normalized by vessel O2 (`c_blood = 1`; with vessel pO2 ≈ 40 mmHg, c = 0.25 ≈ 10 mmHg). VEGF is normalized (dimensionless).
+
+`[Assumed]` = no single literature source fixes this value; it is a modelling choice (and a phase-sweep axis later). `[Assumed — calibrated]` = tuned so that Gate 1 (1–2 mm avascular plateau) holds; see `tests/science/test_krogh_diffusion_limit.m`.
+
+## Domain & time
+
+| Symbol | MATLAB field | Value | Unit | Meaning | Source |
+|---|---|---|---|---|---|
+| L_x, L_y | `params.domain.Lx`, `.Ly` | 6.0 | mm | domain size | SPEC.md §2.1 |
+| Δx, Δy | `params.domain.dx`, `.dy` | 0.02 | mm | grid spacing (≈ one cell diameter) | SPEC.md §2.1 |
+| N_x, N_y | `params.domain.Nx`, `.Ny` | 300 | – | grid cells (derived L/Δx) | derived |
+| T_end | `params.time.t_end` | 1200 | h | horizon (~50 d) | SPEC.md §5.2 |
+| Δt_bio | `params.time.dt_bio` | 0.5 | h | ABM step | SPEC.md §2.1 |
+| Δt_pde | `params.time.dt_pde` | 0.5 | h | VEGF backward-Euler step (implicit → no CFL bound) | [LeVeque2007] |
+| – | `params.time.save_interval` | 12 | h | history sampling | – |
+
+## Continuum (oxygen, VEGF)
+
+| Symbol | MATLAB field | Value | Unit | Meaning | Source |
+|---|---|---|---|---|---|
+| D_c | `params.pde.D_c` | 7.2 (= 2.0e-9 m²/s) | mm²/h | O2 diffusivity in tumor tissue | [Grote1977] |
+| c_blood | `params.pde.c_blood` | 1 | – | vessel O2 (normalization) | definition |
+| P_c | `params.pde.P_c` | 1.0e4 | 1/h | parent-vessel O2 transfer coeff. (permeability × S/V) | [Assumed] |
+| P_host | `params.pde.P_host` | 500 | 1/h | host capillary-bed O2 supply, occluded by tumor area fraction | [Assumed] |
+| λ_c,host | `params.pde.lambda_c_host` | 100 | 1/h | host tissue O2 consumption (host c → P/(P+λ) ≈ 0.83) | [Assumed] |
+| k_uptake,c | `params.pde.k_uptake_c` | 800 | 1/h | viable tumor O2 uptake at full packing; gives L = √(D_c/k) ≈ 95 µm | [Assumed] |
+| D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
+| k_sec,v | `params.pde.k_sec_v` | 1.0 | 1/h | max hypoxic VEGF secretion | [Assumed] |
+| k_uptake,v | `params.pde.k_uptake_v` | 1.0 | 1/h | endothelial VEGF uptake (perfused vessel cells) | [Anderson1998] form, [Assumed] value |
+| λ_v | `params.pde.lambda_v` | ln 2 ≈ 0.693 | 1/h | VEGF decay (1 h half-life) | [Assumed] |
+
+`K_m_c` (SPEC.md §3.1) is **omitted**: Phase 1 uses linear uptake so the O2 problem stays linear and an M-matrix (bounded 0 ≤ c ≤ 1 without clipping).
+
+## Tumor cells (ABM)
+
+| Symbol | MATLAB field | Value | Unit | Meaning | Source |
+|---|---|---|---|---|---|
+| R_0 | `params.abm.R0` | 0.15 | mm | initial spheroid radius | SPEC.md §2.3 |
+| N_0 | (derived) | 199 | – | hex packing inside R_0 (SPEC: ~150–200) | derived |
+| r_cell | `params.abm.r_cell` | 0.01 | mm | cell radius (20 µm diameter) | [Assumed] |
+| T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
+| c_hyp | `params.abm.c_hyp` | 0.25 | – | hypoxic threshold (~10 mmHg) | [HockelVaupel2001] |
+| c_nec | `params.abm.c_nec` | 0.05 | – | necrotic threshold (~2 mmHg) | [Assumed] |
+| T_nec | `params.abm.T_nec` | 6 | h | sustained anoxia before necrosis | [Assumed] |
+| k_lys | `params.abm.k_lys` | 0.03 | 1/h | necrotic area dissolution rate | [Greenspan1972] mechanism, [Assumed — calibrated] value |
+| – | `params.abm.r_min_frac` | 0.3 | – | necrotic cell removed below this radius fraction | [Assumed] |
+| k_repulsion | `params.abm.k_repulsion` | 0.25 | – | fraction of pair gap error relaxed per mechanics iteration (μ k Δt_mech) | [Drasdo2005] form, [Assumed] value |
+| β_adh | `params.abm.beta_adh` | 0.2 | – | adhesion / repulsion stiffness ratio | [Drasdo2005] form, [Assumed] value |
+| ε_adh | `params.abm.eps_adh` | 0.1 | – | adhesion range as fraction of contact distance | [Assumed] |
+| – | `params.abm.n_mech_iter` | 10 | – | mechanics iterations per Δt_bio | [Assumed] |
+| E_cell | `params.abm.E_cell` | 1.0e3 | Pa | cell elastic modulus for stress readout | [Assumed] |
+| σ_arrest | `params.abm.sigma_arrest` | 6.0e3 | Pa | proliferation-arrest stress (45 mmHg ≈ 6 kPa lower end) | [Helmlinger1997] |
+
+## Vasculature (Phase 1: parent vessels only)
+
+| Symbol | MATLAB field | Value | Unit | Meaning | Source |
+|---|---|---|---|---|---|
+| x_parent | `params.vasc.x_parent` | [0.8, 5.2] | mm | parent vessel x-positions | SPEC.md §2.3 |
+| r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
+| p_sprout | `params.vasc.p_sprout` | 0 | 1/h | sprouting off for Gate 1 | SPEC.md §6 |
+
+Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r_anast`, `sigma_collapse`, `T_prune`) are added with the vascular modules that use them.
+
+## Reproducibility
+
+| Symbol | MATLAB field | Value | Unit | Meaning | Source |
+|---|---|---|---|---|---|
+| seed | `params.seed` | uint32(1) | – | `rng(seed, 'twister')` | CLAUDE.md §4 |
+
+## Citation keys
+All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Helmlinger1997, HockelVaupel2001, Krogh1919, LeVeque2007.

@@ -19,7 +19,11 @@ Every `.m` file in this repository must perform **exactly one clearly defined ro
 * `src/metrics/` — Pure quantitative observable extractors (`compute_growth_metrics.m`, `classify_switch_regime.m`, `compute_dimensionless_groups.m`).
 * `experiments/` — Reproducible batch drivers (`run_phase_sweep.m`, `run_sensitivity_sobol.m`) that invoke `src/engine/` across seeded parameter grids and save structured `.mat` outputs to `results/`.
 * `analysis/` — Post-processing and figure generation scripts (`plot_phase_diagram.m`, `plot_scaling_collapse.m`). Read exclusively from `results/`; never re-run physics simulations inside plotting code.
-* `tests/` — Verification and sanity-check scripts (`test_krogh_diffusion_limit.m`, `test_mass_conservation.m`, `test_seed_determinism.m`).
+* `tests/` — Verification and sanity-check scripts, split into:
+  * `tests/unit/` — One `test_<module>.m` per `src/**/*.m` file, covering every branch and edge case (including each `error()` path).
+  * `tests/science/` — Physics / mechanics / angiogenesis / phase-metric checks against analytical limits (`test_krogh_diffusion_limit.m`, `test_mass_conservation.m`, `test_seed_determinism.m`).
+  * `tests/helpers/` — Non-test fixtures shared by tests (e.g. reduced-domain params).
+  * `tests/run_all_tests.m` — Runs the full suite with line coverage over `src/`.
 
 ### Modularity Rules
 1. **Functions over scripts:** Prefer parameterized functions with explicit inputs and outputs over workspace-mutating scripts. Only top-level entry points in `experiments/`, `analysis/`, and `tests/` may be runnable scripts, and even they must clear/initialize cleanly without relying on leftover workspace variables.
@@ -74,6 +78,15 @@ Every `.m` file created or modified **must** begin with the standardized header 
    * `params` (complete parameter struct)
    * `meta` (`timestamp`, `matlab_version`, `git_commit_hash`, `rng_seed`, `script_path`)
 3. **Publication-Ready Figures:** Scripts in `analysis/` must set explicit font sizes, axis labels with units, colorblind-safe colormaps (`parula`, `viridis`, `cividis`), and export vector/high-DPI outputs (`.pdf` and `.png` at 300+ DPI) without manual GUI tweaking.
+
+---
+
+### Definition of Done (per module)
+1. Every new or modified `src/**/*.m` file requires a matching unit test in `tests/unit/` that covers all branches and edge cases.
+2. Whenever physics, mechanics, angiogenesis, or phase metrics change, add or update the relevant science checks in `tests/science/`.
+
+### Coverage Gate (per phase)
+Before finishing a phase, run the full suite with coverage enabled (`tests/run_all_tests.m`) and report both the pass/fail status and the line-coverage percentage across `src/`.
 
 ---
 
