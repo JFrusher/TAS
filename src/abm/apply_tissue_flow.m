@@ -1,0 +1,43 @@
+function pos = apply_tissue_flow(pos, lost, phi_total, params)
+%% ========================================================================
+% FILE:         src/abm/apply_tissue_flow.m
+% ROLE:         Move cells with the incompressible tissue flow that closes area freed by lysis and enclosed voids.
+%
+% SCIENTIFIC CITATIONS (Literature & Equations):
+%   - [Greenspan1976] Greenspan (1976). J Theor Biol 56(1):229-242.
+%                DOI: 10.1016/S0022-5193(76)80054-9 | Used for: Darcy flow u = -grad(P) of incompressible tissue
+%   - [Greenspan1972] Greenspan (1972). Stud Appl Math 51(4):317-340.
+%                DOI: 10.1002/sapm1972514317 | Used for: necrotic volume loss as the flow's sink
+%
+% CODEBASE LINKS (Upstream / Downstream Traceability):
+%   - Upstream Inputs:   src/abm/lyse_necrotic_cells.m (lost), src/abm/project_cells_to_grid.m (phi_total),
+%                        src/abm/compute_tumor_masks.m, src/pde/solve_tissue_pressure.m
+%   - Downstream Callers:src/engine/step_simulation.m
+%   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
+%   - Verification Test: tests/unit/test_apply_tissue_flow.m, tests/science/test_krogh_diffusion_limit.m
+%
+% INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step);
+%               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain
+% OUTPUTS:      pos [N x 2] mm moved by one step of the flow
+% ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid. One
+%               explicit step u = -grad(P) per dt_bio; div(u) = -q, so the free boundary
+%               retreats by exactly the lost area, for any tumor shape. Replaces the
+%               centroid-radial drift, which assumed a near-circular tumor and lost validity
+%               once edge roughness passed ~0.1 (run G).
+% ========================================================================
+dom = params.domain;
+[closed, enclosed] = compute_tumor_masks(phi_total);
+q = double(enclosed & ~closed);                       % empty void cells: whole cell area missing
+if ~isempty(lost.area)
+    idx = sub2ind([dom.Ny, dom.Nx], floor(lost.pos(:, 2) / dom.dy) + 1, floor(lost.pos(:, 1) / dom.dx) + 1);
+    q = q + reshape(accumarray(idx, lost.area, [dom.Ny * dom.Nx, 1]), dom.Ny, dom.Nx) / (dom.dx * dom.dy);
+end
+if ~any(q(:))
+    return;
+end
+P = solve_tissue_pressure(q, enclosed, params);
+[Px, Py] = gradient(P, dom.dx, dom.dy);               % central differences [mm]
+x = ((1:dom.Nx) - 0.5) * dom.dx;
+y = ((1:dom.Ny) - 0.5) * dom.dy;
+pos = pos - [interp2(x, y, Px, pos(:, 1), pos(:, 2)), interp2(x, y, Py, pos(:, 1), pos(:, 2))];  % Ref: [Greenspan1976] — u = -grad(P)
+end

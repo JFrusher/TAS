@@ -10,7 +10,7 @@ function [cells, lost] = lyse_necrotic_cells(cells, params)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/update_cell_states.m (state)
 %   - Downstream Callers:src/engine/step_simulation.m
-%   - Coupled Modules:   src/abm/apply_lysis_drift.m (moves cells into the freed area)
+%   - Coupled Modules:   src/abm/apply_tissue_flow.m (moves cells into the freed area)
 %   - Verification Test: tests/test_krogh_diffusion_limit.m
 %
 % INPUTS:       cells; params.abm (k_lys, r_min_frac, r_cell); params.time.dt_bio

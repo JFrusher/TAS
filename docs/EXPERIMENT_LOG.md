@@ -15,6 +15,13 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-11-30 — Darcy tissue flow replaces centroid drift (run H)
+- **run_id / git_commit:** pending
+- **Hypothesis:** if the lobing in run G is an artefact of pulling every cell toward one centroid, a shape-agnostic pressure-driven flow ([Greenspan1976]: lap P = q, P = 0 on the free boundary, u = −grad P) keeps the tumor near-round and the plateau holds. If the lobes persist, they are diffusion-limited fingering, i.e. real model physics.
+- **Change vs. previous run:** `apply_lysis_drift.m` replaced by `src/pde/solve_tissue_pressure.m` + `src/abm/apply_tissue_flow.m` (same sinks: lysis losses + enclosed voids).
+- **Evidence:** pending.
+- **Takeaway:** pending.
+
 ### 2026-11-30 — Void-closing drift, fixed (run G)
 - **run_id / git_commit:** `20261130T104228Z_88e1b760` / 271f1c2 (clean). First run logged by `experiments/run_snapshot_series.m` itself.
 - **Hypothesis:** with voids refilled and no degenerate collapse, the cavity stays closed and growth arrests at D in 1–2 mm.
