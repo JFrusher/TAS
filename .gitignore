@@ -1,3 +1,10 @@
-results/
+# Heavy raw simulation outputs stay out of Git (sweep archives go through DVC, see docs/DVC_WORKFLOW.md)
+results/sweeps/*
+!results/sweeps/*.dvc
+results/snapshots/
+results/**/*.mat
+results/**/*.csv
+# Lightweight provenance stays tracked
+!results/run_log.csv
 *.asv
 tests/coverage.xml

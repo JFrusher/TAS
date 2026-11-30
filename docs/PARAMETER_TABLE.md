@@ -70,4 +70,4 @@ Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r
 | seed | `params.seed` | uint32(1) | – | `rng(seed, 'twister')` | CLAUDE.md §4 |
 
 ## Citation keys
-All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Helmlinger1997, HockelVaupel2001, Krogh1919, LeVeque2007.
+All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Helmlinger1997, HockelVaupel2001, Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007.

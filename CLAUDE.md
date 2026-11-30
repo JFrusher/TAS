@@ -16,6 +16,7 @@ Every `.m` file in this repository must perform **exactly one clearly defined ro
 * `src/abm/` — Discrete tumor cell state transitions, proliferation, hypoxia/necrosis rules, and mechanical crowding/solid-stress calculation (e.g., `update_cell_states.m`, `compute_solid_stress.m`).
 * `src/vasculature/` — Angiogenic tip-cell sprouting, chemotactic migration, anastomosis/loop detection, vessel perfusion, and stress-induced vessel collapse/pruning (e.g., `step_sprouting.m`, `update_vessel_perfusion.m`).
 * `src/engine/` — Time-stepping orchestrators (`run_single_simulation.m`) that couple `pde/`, `abm/`, and `vasculature/` modules cleanly without embedding physics equations directly.
+* `src/sweeps/` — Provenance utilities called only by top-level runners (`write_run_manifest.m`, `append_run_log.m`, `get_git_provenance.m`, `hash_params.m`); never called inside the time loop.
 * `src/metrics/` — Pure quantitative observable extractors (`compute_growth_metrics.m`, `classify_switch_regime.m`, `compute_dimensionless_groups.m`).
 * `experiments/` — Reproducible batch drivers (`run_phase_sweep.m`, `run_sensitivity_sobol.m`) that invoke `src/engine/` across seeded parameter grids and save structured `.mat` outputs to `results/`.
 * `analysis/` — Post-processing and figure generation scripts (`plot_phase_diagram.m`, `plot_scaling_collapse.m`). Read exclusively from `results/`; never re-run physics simulations inside plotting code.
@@ -76,7 +77,8 @@ Every `.m` file created or modified **must** begin with the standardized header 
 2. **Result Provenance:** Every `.mat` file saved by `experiments/` must bundle:
    * `results` (metrics, regime classifications, summary trajectories)
    * `params` (complete parameter struct)
-   * `meta` (`timestamp`, `matlab_version`, `git_commit_hash`, `rng_seed`, `script_path`)
+   * `meta` (`timestamp`, `matlab_version`, `git_commit_hash`, `rng_seed`, `script_path`) — produced by `src/sweeps/write_run_manifest.m`, which also writes `results/runs/<run_id>/run_manifest.json`; every runner then calls `src/sweeps/append_run_log.m` to add a row to `results/run_log.csv`.
+3. **Logbooks & large data:** Record hypothesis, rationale and takeaway for each experiment in `docs/EXPERIMENT_LOG.md`, linked by `run_id`. Raw sweep archives in `results/sweeps/` are tracked with DVC pointers, not Git (`docs/DVC_WORKFLOW.md`).
 3. **Publication-Ready Figures:** Scripts in `analysis/` must set explicit font sizes, axis labels with units, colorblind-safe colormaps (`parula`, `viridis`, `cividis`), and export vector/high-DPI outputs (`.pdf` and `.png` at 300+ DPI) without manual GUI tweaking.
 
 ---
