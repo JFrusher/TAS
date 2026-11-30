@@ -64,3 +64,10 @@ a_b = mode3(apply_tissue_flow(pts, none, bumpy, q));
 a_r = mode3(apply_tissue_flow(pts, none, double(rf < 0.3), q));
 assert(a_b < 0);                                          % bumps retreat (inward under them)
 assert(abs(a_r) < 0.05 * abs(a_b));                       % round: no mode-3 flow (lattice adds only mode 4, 8, ...)
+
+%% Lysis on a pixel open to the exterior (cleft reaching the core): no error, no interior flow
+cleft = disk; cleft(abs(Y - 0.51) < 0.03 & X > 0.51) = 0;   % slot from the edge to the centre
+lost.pos = [0.6 0.51]; lost.area = 2e-4;                    % inside the slot = exterior
+pos = [0.4 0.4; 0.45 0.6];
+assert(isequal(apply_tissue_flow(pos, lost, cleft, p), pos));
+

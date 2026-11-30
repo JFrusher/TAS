@@ -20,7 +20,10 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain, params.pde.gamma_tension,
 %               params.pde.curv_smooth, params.time.dt_bio
 % OUTPUTS:      pos [N x 2] mm moved by one step of the flow
-% ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid. Boundary
+% ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid, inside the
+%               tumor only: lysis on a pixel open to the exterior (a cleft reaching the necrotic
+%               core: runs H, J, K, L, M, N crashed on it) frees area at the free boundary, which
+%               recedes by itself, so it drives no interior flow. Boundary
 %               pressure gamma_tension*dt_bio*kappa (Laplace-Young; 0 when gamma_tension = 0). One
 %               explicit step u = -grad(P) per dt_bio; div(u) = -q, so the free boundary
 %               retreats by exactly the lost area, for any tumor shape. Replaces the
@@ -34,6 +37,7 @@ if ~isempty(lost.area)
     idx = sub2ind([dom.Ny, dom.Nx], floor(lost.pos(:, 2) / dom.dy) + 1, floor(lost.pos(:, 1) / dom.dx) + 1);
     q = q + reshape(accumarray(idx, lost.area, [dom.Ny * dom.Nx, 1]), dom.Ny, dom.Nx) / (dom.dx * dom.dy);
 end
+q(~enclosed) = 0;                                     % area lost on the free boundary: it just recedes, no interior flow
 gamma = params.pde.gamma_tension;
 if ~any(q(:)) && gamma == 0
     return;                                           % no sinks and no surface tension: no flow

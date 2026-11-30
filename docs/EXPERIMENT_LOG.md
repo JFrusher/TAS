@@ -27,7 +27,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - A8 ≤ 0.05 in every run, so no grid-locked growth. N's mode 4 may carry some lattice bias (unresolved).
   - O's packing is 0.65× contact distance (adhesion 0.5/0.5), which is why the early plateau sits at ~0.79 mm, below the band.
 - **Takeaway:** partially supported, mostly refuted. Surface tension works as theory says: it damps short wavelengths (∝ l(l² − 1)), so the instability moves to longer wavelengths (l = 5 → 4 → 3 → 2) and starts later (crashes 433 → 527 → 585 h → none). But the long-wavelength modes are barely damped (l = 2: 6 vs l = 5: 120), so no tested γ gives a stable round dormant tumor. γ_c was estimated for l = 5 only, which was wrong. Two crashes (M, N) have the same cleft-to-core diagnosis as H/J/K/L. Next:
-  - (b) make the flow robust to clefts reaching the core;
+  - (b) make the flow robust to clefts reaching the core (done in the next commit: sinks open to the exterior drive no flow; run K's crash state now steps past its crash);
   - restore adhesion (0.1/0.2), whose packing shrinks the plateau below the band;
   - check explicit-step stability before trying larger γ (surface-tension relaxation is stiff ∝ l³/R³);
   - Gate 1 itself may need redefining, since this model may have no stable round plateau — researcher decision.
