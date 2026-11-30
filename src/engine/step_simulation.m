@@ -34,6 +34,7 @@ cells = divide_cells(cells, params);
 [cells, lost] = lyse_necrotic_cells(cells, params);
 cells.pos = apply_tissue_flow(cells.pos, lost, project_cells_to_grid(cells, params).phi_total, params);
 [cells.pos, cells.sigma] = compute_solid_stress(cells.pos, cells.radius, params);
+project_cells_to_grid(cells, params);                 % fail fast: a step that moves a cell out of the domain fails itself, so no runner commits it
 state.cells = cells;
 
 state.t = state.t + params.time.dt_bio;
