@@ -18,7 +18,8 @@ function state = step_simulation(state, params)
 %
 % INPUTS:       state at t; params
 % OUTPUTS:      state at t + dt_bio
-% ASSUMPTIONS:  Order: fields from current cells -> phenotypes -> division -> lysis -> drift -> mechanics.
+% ASSUMPTIONS:  Order: fields from current cells -> phenotypes -> division -> lysis -> drift (lysis losses +
+%               enclosed voids) -> mechanics.
 %               fields.sigma lags mechanics by one step (deposited at step start).
 % ========================================================================
 grid = project_cells_to_grid(state.cells, params);
@@ -31,7 +32,7 @@ state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vmap, param
 cells = update_cell_states(state.cells, state.fields.c, params);
 cells = divide_cells(cells, params);
 [cells, lost] = lyse_necrotic_cells(cells, params);
-cells.pos = apply_lysis_drift(cells.pos, lost);
+cells.pos = apply_lysis_drift(cells.pos, lost, project_cells_to_grid(cells, params).phi_total, params);
 [cells.pos, cells.sigma] = compute_solid_stress(cells.pos, cells.radius, params);
 state.cells = cells;
 
