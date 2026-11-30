@@ -11,7 +11,8 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/lyse_necrotic_cells.m (lost), src/abm/project_cells_to_grid.m (phi_total),
-%                        src/abm/compute_tumor_masks.m, src/pde/solve_tissue_pressure.m, src/pde/compute_boundary_curvature.m
+%                        src/abm/compute_tumor_masks.m, src/abm/largest_component.m, src/pde/solve_tissue_pressure.m,
+%                        src/pde/compute_boundary_curvature.m
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
 %   - Verification Test: tests/unit/test_apply_tissue_flow.m, tests/science/test_krogh_diffusion_limit.m
@@ -29,10 +30,14 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %               explicit step u = -grad(P) per dt_bio; div(u) = -q, so the free boundary
 %               retreats by exactly the lost area, for any tumor shape. Replaces the
 %               centroid-radial drift, which assumed a near-circular tumor and lost validity
-%               once edge roughness passed ~0.1 (run G).
+%               once edge roughness passed ~0.1 (run G). The flow acts on the main body only (largest
+%               component of the enclosed mask): a shed cell is below the curvature scale curv_smooth,
+%               and as its own island it was pushed by neighbours' smoothed curvature until it left
+%               the grid (run Q crash). Cells off the main body move by mechanics only.
 % ========================================================================
 dom = params.domain;
 [closed, enclosed] = compute_tumor_masks(phi_total);
+enclosed = largest_component(enclosed);               % main body only (run Q: shed cells drifted off the grid)
 q = double(enclosed & ~closed);                       % empty void cells: whole cell area missing
 if ~isempty(lost.area)
     idx = sub2ind([dom.Ny, dom.Nx], floor(lost.pos(:, 2) / dom.dy) + 1, floor(lost.pos(:, 1) / dom.dx) + 1);
@@ -57,5 +62,6 @@ P = solve_tissue_pressure(q, enclosed, P_out, params);
 [Px, Py] = gradient(P, dom.dx, dom.dy);               % central differences [mm]
 x = ((1:dom.Nx) - 0.5) * dom.dx;
 y = ((1:dom.Ny) - 0.5) * dom.dy;
-pos = pos - [interp2(x, y, Px, pos(:, 1), pos(:, 2)), interp2(x, y, Py, pos(:, 1), pos(:, 2))];  % Ref: [Greenspan1976] — u = -grad(P)
+on = enclosed(sub2ind(size(enclosed), floor(pos(:, 2) / dom.dy) + 1, floor(pos(:, 1) / dom.dx) + 1));
+pos(on, :) = pos(on, :) - [interp2(x, y, Px, pos(on, 1), pos(on, 2)), interp2(x, y, Py, pos(on, 1), pos(on, 2))];  % Ref: [Greenspan1976] — u = -grad(P)
 end

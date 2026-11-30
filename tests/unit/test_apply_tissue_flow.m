@@ -77,3 +77,11 @@ q = p; q.pde.curv_smooth = 0.06; q.pde.gamma_tension = 1.01 * 0.06^3 * exp(1.5) 
 try, apply_tissue_flow([0.5 0.5], none, disk, q); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'apply_tissue_flow:tensionUnstable')); end
 
+
+%% Shed cell (island off the main body) gets no flow; main-body cells still move (run Q crash)
+q = p; q.pde.gamma_tension = 3e-5; q.pde.curv_smooth = 0.06;
+island = disk; island(abs(X - 0.92) < 0.01 & abs(Y - 0.51) < 0.01) = 1;   % one lone pixel near the edge
+pos = [0.92 0.51; 0.51 0.75];
+out = apply_tissue_flow(pos, none, island, q);
+assert(isequal(out(1, :), pos(1, :)));
+assert(all(isfinite(out(:))) && ~isequal(out(2, :), pos(2, :)));
