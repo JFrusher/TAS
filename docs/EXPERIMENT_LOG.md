@@ -17,11 +17,15 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 ## Entries
 
 ### 2026-11-30 — Stronger cell adhesion against edge fingering (run I)
-- **run_id / git_commit:** pending
+- **run_id / git_commit:** `20261130T114432Z_92068ce4` / f06a157 (clean). Recorded by the enforced runner.
 - **Hypothesis:** the clefts in runs G and H come from a free boundary with no surface tension. Cell–cell cohesion ([Drasdo2005] adhesion form) acts as surface tension at the scale of the cells, so with stronger adhesion the edge stays round (roughness ≲ 0.1 to 1200 h), no cleft reaches the core, and D plateaus in 1–2 mm with |dR/dt| < 0.2 µm/h. Refuted if clefts or the sink-outside-mask crash recur.
 - **Change vs. previous run:** `abm.eps_adh` 0.1 → 0.5, `abm.beta_adh` 0.2 → 0.5. Darcy tissue flow unchanged.
-- **Evidence:** pending.
-- **Takeaway:** pending.
+- **Evidence:**
+  - The tumor compacted from D = 0.30 to 0.22 mm by 96 h, then sat at 0.275 mm (late dR/dt 0.002 µm/h).
+  - Median nearest-neighbour distance fell to 3–7 µm against a 20 µm contact distance (~85 % overlap).
+  - Median stress was 9–10 kPa against σ_arrest = 6 kPa, so 82–84 % of cells were stress-arrested.
+  - Mean O2 at cells was 0.11–0.19; almost all cells were hypoxic.
+- **Takeaway:** the fingering hypothesis is **untested**. Run I is mechanically pathological, not a test of the edge. Linear-spring repulsion has no hard core, so with long-range adhesion the many attracting neighbours outweigh the few repelling ones and the tissue implodes. Model decision pending with the researcher: stiffen repulsion (Hertz-like, as in [Drasdo2005]) before re-testing adhesion, or a milder adhesion setting.
 - **Author:** Claude (draft), 2026-11-30
 
 ### 2026-11-30 — Darcy tissue flow replaces centroid drift (run H, crashed)

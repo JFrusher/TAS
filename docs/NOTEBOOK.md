@@ -16,3 +16,4 @@
 | 9 | [`20261130T101959Z_88e1b760`](../results/runs/20261130T101959Z_88e1b760/REPORT.md) | 2026-11-30T10:10:00Z | `d3d3122` | false | run_F | – | – | complete |
 | 10 | [`20261130T104228Z_88e1b760`](../results/runs/20261130T104228Z_88e1b760/REPORT.md) | 2026-11-30T10:42:28Z | `271f1c2` | false |  | 1.188 | -0.1636 | complete |
 | 11 | [`20261130T110829Z_88e1b760`](../results/runs/20261130T110829Z_88e1b760/REPORT.md) | 2026-11-30T11:05:00Z | `480f630` | false | run_H If the lobing in run G is an artefact of the centroid drift, shape-agnostic Darc | – | – | complete |
+| 12 | [`20261130T114432Z_92068ce4`](../results/runs/20261130T114432Z_92068ce4/REPORT.md) | 2026-11-30T11:44:32Z | `f06a157` | false | Stronger cell adhesion (eps_adh 0.5, beta_adh 0.5) acts as surface tension: edge | 0.2755 | 0.001706 | complete |
