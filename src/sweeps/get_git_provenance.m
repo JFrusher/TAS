@@ -21,12 +21,12 @@ function git = get_git_provenance(repo_dir)
 git.commit       = run_git(repo_dir, 'rev-parse HEAD');
 git.short_commit = run_git(repo_dir, 'rev-parse --short HEAD');
 git.branch       = run_git(repo_dir, 'rev-parse --abbrev-ref HEAD');
-[st, out] = system(sprintf('git -C "%s" status --porcelain', repo_dir));
+[st, out] = system(sprintf('git -C "%s" status --porcelain 2>&1', repo_dir));
 git.dirty = st ~= 0 || ~isempty(strtrim(out)) || strcmp(git.commit, 'unknown');
 end
 
 function s = run_git(repo_dir, args)
-[st, out] = system(sprintf('git -C "%s" %s', repo_dir, args));
+[st, out] = system(sprintf('git -C "%s" %s 2>&1', repo_dir, args));
 s = strtrim(out);
 if st ~= 0
     s = 'unknown';

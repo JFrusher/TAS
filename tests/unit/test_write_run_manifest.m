@@ -38,7 +38,10 @@ assert(strcmp(j.run_id, m.run_id) && j.metrics.N_nec == 3);
 assert(j.reproducibility.params.abm.k_lys == p.abm.k_lys);
 assert(strcmp(j.reproducibility.param_hash_sha256, hash_params(p)));
 
-%% Inside this repo: real commit recorded
-m = write_run_manifest(tmp, root, p, run);
-assert(numel(m.git.commit) == 40);
+%% Inside a clean worktree: real commit recorded, not dirty
+repo = tempname(); mkdir(repo);
+system(sprintf('git -C "%s" init -q && git -C "%s" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init', repo, repo));
+m = write_run_manifest(tmp, repo, p, run);
+assert(numel(m.git.commit) == 40 && ~m.git.dirty);
+rmdir(repo, 's');
 rmdir(tmp, 's');
