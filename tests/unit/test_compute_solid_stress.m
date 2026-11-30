@@ -31,7 +31,8 @@ g = 0.5 * p.abm.eps_adh * 2 * r;
 assert(norm(pos(2, :) - pos(1, :)) < 2 * r + g && all(s == 0));
 
 %% Unequal radii: inside neighbour cutoff but beyond adhesion range -> untouched
-far = [0.5, 0.5; 0.5 + 2 * r, 0.5];          % contact 1.5r, adhesion edge 1.65r, cutoff 2.2r
+e = p.abm.eps_adh;
+far = [0.5, 0.5; 0.5 + 1.75 * r * (1 + e), 0.5];   % between adhesion edge 1.5r(1+e) and cutoff 2r(1+e)
 [pos, s] = compute_solid_stress(far, [r; r / 2], p);
 assert(isequal(pos, far) && all(s == 0));
 

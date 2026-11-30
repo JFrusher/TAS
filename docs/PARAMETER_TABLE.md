@@ -47,8 +47,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | k_lys | `params.abm.k_lys` | 0.03 | 1/h | necrotic area dissolution rate | [Greenspan1972] mechanism, [Assumed — calibrated] value |
 | – | `params.abm.r_min_frac` | 0.3 | – | necrotic cell removed below this radius fraction | [Assumed] |
 | k_repulsion | `params.abm.k_repulsion` | 0.25 | – | fraction of pair gap error relaxed per mechanics iteration (μ k Δt_mech) | [Drasdo2005] form, [Assumed] value |
-| β_adh | `params.abm.beta_adh` | 0.2 | – | adhesion / repulsion stiffness ratio | [Drasdo2005] form, [Assumed] value |
-| ε_adh | `params.abm.eps_adh` | 0.1 | – | adhesion range as fraction of contact distance | [Assumed] |
+| β_adh | `params.abm.beta_adh` | 0.5 | – | adhesion / repulsion stiffness ratio (was 0.2 before run I: tissue cohesion against edge fingering) | [Drasdo2005] form, [Assumed] value |
+| ε_adh | `params.abm.eps_adh` | 0.5 | – | adhesion range as fraction of contact distance (was 0.1 before run I) | [Assumed] |
 | – | `params.abm.n_mech_iter` | 10 | – | mechanics iterations per Δt_bio | [Assumed] |
 | E_cell | `params.abm.E_cell` | 1.0e3 | Pa | cell elastic modulus for stress readout | [Assumed] |
 | σ_arrest | `params.abm.sigma_arrest` | 6.0e3 | Pa | proliferation-arrest stress (45 mmHg ≈ 6 kPa lower end) | [Helmlinger1997] |
