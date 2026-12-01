@@ -164,3 +164,30 @@ Proposals only: nothing here is in `config/` yet. Each value needs researcher ap
 2. Our cell stress `cells.sigma` is an ABM contact stress (Pa) calibrated against [Helmlinger1997] (σ_arrest = 6 kPa). Whether it is comparable to Stylianopoulos' continuum solid stress needs checking before σ_collapse is used.
 3. VEGF-dependent constants (K_v, chemotaxis) cannot be copied: Owen's VEGF has its own units and source terms. They need either a dimensional VEGF calibration or a sweep.
 4. Owen also adapts radii (Eqs. 1–4, 22). SPEC §2.4 has no radius adaptation; adding it is a separate decision.
+
+## 2026-12-01 — Necrotic volume loss and core cavities (for the step 2.0b re-decision)
+
+Context: after 2.0b (holes = free boundaries, no void sink), Gate 1 re-runs 30–32 leave the plateau at ≈ 336 h (D 1.11 → 1.65 mm by 576 h, all seeds). Theory under test (run 29 hole-area trace): core lysis now opens holes that drive no flow, so the Greenspan balance is lost.
+
+### DOIs checked on Crossref (metadata only)
+- [Bull2020] 10.1371/journal.pcbi.1007961 — Bull, Mech, Quaiser, Waters, Byrne. PLoS Comput Biol 16(8):e1007961.
+- [Ghaffarizadeh2018] 10.1371/journal.pcbi.1005991 — PhysiCell. PLoS Comput Biol 14(2):e1005991.
+
+### What was actually read
+**[Bull2020]**, PMC7455028, first ~40k of 136k characters verbatim; the rest only as a model-written summary (marked).
+- Introduction: "During necrosis, the cell membrane collapses causing rapid ejection of cell constituents into extracellular space", "leading to a reduction in cell size as liquid matter disperses into the spheroid."
+- Introduction: "Growth will continue until the spheroid reaches an equilibrium size at which the proliferation rate of nutrient-rich cells in the outer shell of the spheroid balances the degradation rate of necrotic material at the spheroid centre."
+- Methods (Cell death): a necrotic cell "continues to occupy space, but reduces in size until it is removed from the simulation over a period of τ̄i hours", τ̄i ~ U(0.75τ̄, 1.25τ̄). The value of τ̄ is in S7 Appendix (not read).
+- Abstract: proliferation and death generate "an cellular flow of tumour cells from the spheroid rim towards its core" [sic].
+
+**[Ghaffarizadeh2018]**, PMC5841829: the necrosis passages came back **only as a model-written summary — unverified, not citable for specifics until read**. Summary claims: necrotic cells swell (oncosis), lyse past a volume threshold, then lose fluid and solid volume at rates in S1 Text; in hanging-drop spheroids "the innermost portion of the necrotic core developed a network of fluid voids or cracks", "observed with in vitro hanging drop spheroids"; in DCIS "the breast duct compresses the necrotic core to collapse any fluid-filled voids". Volume model attributed to Macklin, Mumenthaler & Lowengrub 2013 (DOI 10.1007/8415_2012_150, not checked).
+
+### What this says about our rule (own reading, needs researcher review)
+1. Dormancy in both continuum ([Greenspan1972]) and agent models ([Bull2020]) is a balance between rim proliferation and **necrotic volume loss that draws cells inward**. Our Phase 1 void sink did this; 2.0b removed it for any hole that opens in the core.
+2. Necrotic volume is lost **gradually** ([Bull2020]: shrinking over τ̄ hours while still occupying space), not as an instant empty region. The run-28 dump (1 mm² in one step) has no counterpart in either source.
+3. Fluid voids or cracks in a free spheroid's core are reported (PhysiCell summary, unverified), so persistent small voids are not unphysical; a rim that abandons a growing central cavity is not reported in what was read.
+
+### Options this suggests (decision for the researcher, after run 29 confirms or refutes the theory)
+- **A′. Restore the Phase 1 sink, rate-limited:** a hole not connected to the exterior is a sink again (keeps the Greenspan pull), but at most its area × dt/τ_void per step, so a sealed cavity closes over τ_void instead of one step. τ_void from [Bull2020] τ̄ (S7 Appendix still to be read) or `[Assumed — Phase Sweep Range]`.
+- **B′. Gradual necrotic shrinkage:** necrotic cells shrink over τ̄ before removal ([Bull2020]), so lysis never frees a large area at once; keep the Phase 1 void sink. Changes the lysis module, not the flow.
+- Both keep 2.0a. Either reverts the 2.0b flow rule.
