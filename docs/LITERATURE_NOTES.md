@@ -1,0 +1,117 @@
+# LITERATURE_NOTES.md — verification record for mechanisms before they enter the code
+
+Rule (CLAUDE.md §6): a key goes into `CITATION.bib` and a code header only after the claim it supports has been **read**, not recalled. Each item below says what was verified, against which text, and what is still unverified.
+
+---
+
+## 2026-11-30 — Surface tension (Laplace–Young) boundary condition for Darcy tissue flow
+
+**Why:** runs G, H and J show edge fingering that our Darcy model (lap P = q, P = 0 on the boundary, u = −grad P) cannot suppress (see `docs/EXPERIMENT_LOG.md`). Candidate regularisation: surface tension from cell–cell adhesion.
+
+### DOIs checked on Crossref (metadata only)
+
+| Proposed key | Reference | DOI | Content verified? |
+|---|---|---|---|
+| Greenspan1976 | Greenspan (1976) J Theor Biol 56(1):229–242, "On the growth and stability of cell cultures and solid tumors" | 10.1016/S0022-5193(76)80054-9 | abstract-level (below) |
+| ByrneChaplain1996 | Byrne & Chaplain (1996) Math Comput Model 24(12):1–17, "Modelling the role of cell-cell adhesion in the growth and development of carcinomas" | 10.1016/S0895-7177(96)00174-4 | secondary only (below) |
+| ByrneChaplain1997 | Byrne & Chaplain (1997) Eur J Appl Math 8(6):639–658, "Free boundary value problems associated with the growth and development of multicellular spheroids" | 10.1017/S0956792597003264 | no |
+| FriedmanReitich1999 | Friedman & Reitich (1999) J Math Biol 38(3):262–284, "Analysis of a mathematical model for the growth of tumors" | 10.1007/s002850050149 | no |
+| Cristini2003 | Cristini, Lowengrub & Nie (2003) J Math Biol 46(3):191–224, "Nonlinear simulation of tumor growth" | 10.1007/s00285-002-0174-6 | no (paywalled) |
+| MacklinLowengrub2007 | Macklin & Lowengrub (2007) J Theor Biol 245(4):677–704, "Nonlinear simulation of the effect of microenvironment on tumor growth" | 10.1016/j.jtbi.2006.12.004 | no |
+
+### What was actually read
+
+1. **Boundary condition, read verbatim.** arXiv:1912.04944, "Nonlinear simulation of an elastic tumor-host interface". Full text extracted with `pdftotext`; quote from §1:
+   > "the original model using Darcy's law (flow through a porous media) [Greenspan1976, Roose et al.2007] … is closed by introducing the Laplace-Young condition for internal pressure (p)∂Ω = γκ (derived from the surface energy of the tumor-host interface) … velocity of the moving interface V = −µ(∇p)∂Ω · n, where γ is the surface tension coefficient and κ is the mean curvature."
+
+   That is exactly our model with P = 0 replaced by P = γκ. Bibliographic details of this arXiv paper (authors, venue) are still to be confirmed before it is cited.
+2. **Greenspan 1976, abstract-level** (indexing services, web search). It models pressure inside growing cultures, treats cell adhesion as the source of surface tension, and finds that surface tension keeps the colony compact while growth or necrotic-core changes can destabilise it. The paper's equations have not been read.
+3. **Byrne & Chaplain 1996, secondary sources.** Cell–cell adhesion enters as a boundary surface tension through a Gibbs–Thomson relation. A later analysis quotes the boundary condition as p = κ in non-dimensional form. The primary text has not been read. One review gives the year inconsistently (1996 vs 1998), and another cites a related 1995 Math Biosci paper; check before citing.
+4. **Pham, Frieboes, Cristini & Lowengrub, J R Soc Interface 8:16–29** (PMC3024820; DOI 10.1098/rsif.2010.0194 still to be confirmed on Crossref). Readable text, but the equations are images. Confirmed from the text:
+   - Darcy law with "α⁻¹ the cell motility" (Eq. 2.7).
+   - Laplace–Young condition (Eq. 2.8), "τ is the surface tension used to model cell–cell adhesion and κ is the local total curvature".
+   - A 3D linear stability analysis with spherical harmonics and modified Bessel functions (Eq. 2.23), in which instability increases with apoptosis and decreases with adhesion.
+
+   The exact dispersion relation was not readable.
+
+### Not verified, so not to be cited for specific equations
+
+- The dispersion relations of Cristini 2003 and Pham et al. They are 3D or growth-driven forms, and our model is 2D with sinks only.
+
+### Our own derivation (needs researcher review)
+
+Our tissue-flow problem in 2D: disk of radius R, uniform sink q > 0 inside, lap P = q, P = γκ on the boundary r = R + δ cos(lθ), and boundary velocity V = −∂P/∂n.
+
+- Base state: P₀ = q(r² − R²)/4 + γ/R, so dR/dt = −qR/2 (the boundary retreats to fill the sink).
+- Curvature: κ = 1/R + δ(l² − 1)cos(lθ)/R² + O(δ²).
+- Perturbation: P₁ = A r^l cos(lθ), with A from the boundary condition at first order: A R^l = δ[γ(l² − 1)/R² − qR/2].
+- Normal velocity at first order gives
+
+> **dδ/dt = (l − 1) · δ · [ q/2 − γ·l(l + 1)/R³ ]** (2D, sink-driven Darcy flow with surface tension)
+
+- **γ = 0:** every mode l ≥ 2 grows at rate (l − 1)q/2, faster for shorter wavelengths. The problem is ill-posed, and the fastest-growing finger is set by the grid. This matches runs G, H and J.
+- **γ > 0:** mode l is stable when l(l + 1) > qR³/(2γ). There is a finite band of unstable modes, so the finger wavelength becomes physical and mesh-independent.
+- **l = 1** is a translation (rate 0), as it should be.
+
+Status: derived here, not taken from a paper. Before step 4 (science test), the derivation needs your check, and ideally a cross-check against the Cristini 2003 / Pham et al. limits once their full text is available.
+
+**Correction, 2026-11-30 (runs K/L):** this relation does **not** describe our model's instability. It predicts that every mode grows, the shortest fastest (grid scale). The grid-refinement test instead found a selected mode, l = 5 at R ≈ 0.39 mm on both dx = 20 and 10 µm, with high modes staying small (`docs/EXPERIMENT_LOG.md`, runs K/L). The missing ingredient is O2-limited proliferation at the rim: in this model the boundary moves outward by rim growth, which depends on local O2, and inward by core lysis. A uniform interior sink represents only the second. A correct relation needs the nutrient field perturbation, as in the diffusional-instability analyses of the Cristini/Lowengrub line, whose equations are still unread here. The derivation above stays as a record of the reasoning, but must not be used for a science test.
+
+Sources: [Crossref](https://api.crossref.org) · [arXiv:1912.04944](https://arxiv.org/pdf/1912.04944) · [PMC3024820](https://pmc.ncbi.nlm.nih.gov/articles/PMC3024820) · [Springer, Cristini 2003](https://link.springer.com/article/10.1007/s00285-002-0174-6) · [St Andrews portal, Byrne & Chaplain 1996](https://research-portal.st-andrews.ac.uk/en/publications/modelling-the-role-of-cell-cell-adhesion-in-the-growth-and-develo/) · [Greenspan 1976 record](https://www.scilit.net/publications/135d4616f157db678aaa96167cbd7878)
+
+### Surface-tension relaxation (the γ-term on its own), used for `tests/science/test_surface_tension_relaxation.m`
+
+One-phase interior problem: lap P = 0 inside r = R + δ cos(lθ), P = γκ on the boundary, V = −∂P/∂n. To first order:
+
+- P = γ/R + γ κ_l (r/R)^l cos(lθ), with κ_l = δ(l² − 1)/R².
+- Hence **dδ/dt = −γ l (l² − 1) δ / R³**.
+
+This is the standard one-phase Hele-Shaw surface-tension decay, and the γ-part of the derivation above. It does not involve the uniform-sink term that was wrong. The science test checks the solver against P₁ = γκ_l(r/R)^l using the curvature the estimator actually delivers. It agrees to within 2–6 % for l = 3, 4, 6. Against the ideal rate the ratios are 0.93, 0.80, 0.71, which is the damping from curvature smoothing (σ = 3 dx).
+
+**Lattice side-effect.** A pixelated disk has a small mode-4 curvature (≈ 1 % of 1/R at R = 30 cells), which drives a transient mode-4 flow. It stops once the shape bends by δ₄ ≈ κ₄R²/15, about 0.2 µm here, far below a cell size. The sweep runs track A4 and A8 to confirm no grid-aligned growth.
+
+### Explicit-step stability bound for surface tension (guard in `src/abm/apply_tissue_flow.m`)
+
+Each step moves cells once by u = −grad P, so mode l of the boundary changes by a factor 1 − r_l, with r_l = γ·Δt·l(l² − 1)·a_l / R³. Here a_l is the curvature-smoothing damping.
+
+- **Guard:** r_l ≤ 1 for every l, i.e. no mode relaxes past zero in one step. This is stricter than the classic |1 − r_l| ≤ 1.
+- **Damping model:** with Gaussian smoothing, a_l ≈ exp(−(lσ/R)²/2). Measured damping is at or below this model for l = 3–14 at R = 0.2 and 0.4 mm (e.g. l = 8, R = 0.4: 0.31 measured vs 0.49 model), so the bound is conservative.
+- **Worst mode:** l·(l²−1)·a_l ≈ l³ e^{−(lσ/R)²/2} peaks at l* = √3 R/σ.
+- **Result:** γ ≤ γ_max = σ³ e^{3/2} / (3^{3/2} Δt), **independent of R**. For σ = 0.06 mm and Δt = 0.5 h, γ_max ≈ 3.7e-4 mm³/h. The guard throws `apply_tissue_flow:tensionUnstable` above it. A unit-test setup with σ = 0.03 mm and γ = 1e-4 was refused, correctly, since its bound is 4.7e-5.
+
+
+## 2026-11-30 — Literature range for γ (`params.pde.gamma_tension`), a Phase 2 sweep axis
+
+**Decision (researcher, 2026-11-30):** γ becomes a phase-sweep axis in Phase 2, with its range set from measured tissue properties. Default stays 3e-5 mm³/h, the smallest γ tested that passes Gate 1 (runs P–R). Runs P–V show γ sets the dormancy length (≈ 290 / 504 / 912 h at 3e-5 / 1e-4 / 3e-4); γ = 0 has no plateau (run V).
+
+### What was read
+
+**[Mombach2005]**, arXiv:cond-mat/0411647v2 full text (HTML rendering). Journal details confirmed on Crossref: Physica A 352(2–4):525–534, DOI 10.1016/j.physa.2005.02.008.
+- 2D rounding, Eq. (1): "T_c = (η/σ) R", R = final radius. T_c is the exponential relaxation time of the deformation d = M/m − 1 of the fitted ellipse.
+- 3D, Eq. (2): T_c = β(η/σ)R, with β ≈ 0.95.
+- Hydra aggregates (2D): "η/σ = 0.5 ± 0.2 min/μm". σ was not measured; η = 3e4 Pa·s assumes σ = 1 mN/m.
+- Chick embryonic neural retina (3D): "η/σ is 16.8 ± 4.5 min/μm". σ was measured by compression plate, "1.6 ± 0.6 mN/m" (days 6–7) and "4.0 ± 1.0 mN/m" (days 8–9), giving "η ≃ (4 ± 2)×10^6 Pa.s".
+
+Search-level only, not cited: compression-plate tissue surface tensions span ≈ 0.33–20 dyn/cm (= mN/m), and an aggregate of a cancer-related cell line reads ≈ 22.8 dyn/cm (JoVE protocol 2739).
+
+### Mapping to our γ (own derivation, needs researcher review)
+
+- In our model, the l = 2 (ellipse) mode relaxes at λ₂ = γ·l(l² − 1)/R³ = 6γ/R³ (one-phase Hele-Shaw, see above).
+- Matching it to the measured rate 1/T_c = (σ/η)/R at the radius of interest gives **γ = (σ/η)·R²/6**.
+- At the dormant radius R ≈ 0.55 mm (D ≈ 1.10 mm):
+
+| source | σ/η | γ at R = 0.55 mm |
+|---|---|---|
+| neural retina (σ measured) | 1/16.8 µm/min = 3.6e-3 mm/h | **1.8e-4 mm³/h** |
+| hydra (σ not measured) | 2 µm/min = 0.12 mm/h | **6.1e-3 mm³/h** |
+
+### Caveats
+
+1. The scaling differs. Our Darcy flow relaxes ∝ 1/R³; a viscous liquid drop relaxes ∝ 1/R. So the match holds only at the chosen R, and a factor of 2 in R changes γ by 4.
+2. The measurements are free aggregates in medium. A tumor embedded in host tissue also has to displace the host, which slows rounding. So these values are upper bounds for an embedded tumor.
+3. Neural retina and hydra are not tumor tissue. No tumor-specific η/σ has been read yet.
+
+### Consequence for the sweep
+
+- **Sweep range:** γ ∈ [3e-5, 3.7e-4] mm³/h, i.e. from the Gate 1 minimum up to the explicit-step bound. This includes the neural-retina value, 1.8e-4.
+- The hydra-derived value, 6e-3, is 16× above the explicit bound. Reaching it would need an implicit (or sub-stepped) surface-tension update. That is a numerical change, to be decided before Phase 2 if the sweep should go that high.

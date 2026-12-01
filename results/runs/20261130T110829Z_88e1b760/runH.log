@@ -1,0 +1,15 @@
+t =    48 h  D = 0.507 mm
+t =    96 h  D = 0.691 mm
+t =   144 h  D = 0.851 mm
+t =   192 h  D = 0.963 mm
+t =   240 h  D = 1.034 mm
+t =   288 h  D = 1.068 mm
+t =   336 h  D = 1.107 mm
+t =   384 h  D = 1.171 mm
+t =   432 h  D = 1.257 mm
+error: Sink density outside the tumor mask.
+error: called from
+    solve_tissue_pressure at line 26 column 5
+    apply_tissue_flow at line 38 column 3
+    step_simulation at line 35 column 11
+    experiments/run_snapshot_series.m at line 30 column 11

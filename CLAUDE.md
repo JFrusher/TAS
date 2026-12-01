@@ -16,10 +16,15 @@ Every `.m` file in this repository must perform **exactly one clearly defined ro
 * `src/abm/` — Discrete tumor cell state transitions, proliferation, hypoxia/necrosis rules, and mechanical crowding/solid-stress calculation (e.g., `update_cell_states.m`, `compute_solid_stress.m`).
 * `src/vasculature/` — Angiogenic tip-cell sprouting, chemotactic migration, anastomosis/loop detection, vessel perfusion, and stress-induced vessel collapse/pruning (e.g., `step_sprouting.m`, `update_vessel_perfusion.m`).
 * `src/engine/` — Time-stepping orchestrators (`run_single_simulation.m`) that couple `pde/`, `abm/`, and `vasculature/` modules cleanly without embedding physics equations directly.
+* `src/sweeps/` — Provenance utilities called only by top-level runners (`write_run_manifest.m`, `append_run_log.m`, `get_git_provenance.m`, `hash_params.m`); never called inside the time loop.
 * `src/metrics/` — Pure quantitative observable extractors (`compute_growth_metrics.m`, `classify_switch_regime.m`, `compute_dimensionless_groups.m`).
 * `experiments/` — Reproducible batch drivers (`run_phase_sweep.m`, `run_sensitivity_sobol.m`) that invoke `src/engine/` across seeded parameter grids and save structured `.mat` outputs to `results/`.
-* `analysis/` — Post-processing and figure generation scripts (`plot_phase_diagram.m`, `plot_scaling_collapse.m`). Read exclusively from `results/`; never re-run physics simulations inside plotting code.
-* `tests/` — Verification and sanity-check scripts (`test_krogh_diffusion_limit.m`, `test_mass_conservation.m`, `test_seed_determinism.m`).
+* `analysis/` — Post-processing, figure generation and run reports (`plot_*.m`, `write_run_report.m`, `build_notebook_index.m`, `rebuild_run_records.m`; later `plot_phase_diagram.m`, `plot_scaling_collapse.m`). Read exclusively from `results/`; never re-run physics simulations inside plotting code.
+* `tests/` — Verification and sanity-check scripts, split into:
+  * `tests/unit/` — One `test_<module>.m` per `src/**/*.m` file, covering every branch and edge case (including each `error()` path).
+  * `tests/science/` — Physics / mechanics / angiogenesis / phase-metric checks against analytical limits (`test_krogh_diffusion_limit.m`, `test_mass_conservation.m`, `test_seed_determinism.m`).
+  * `tests/helpers/` — Non-test fixtures shared by tests (e.g. reduced-domain params).
+  * `tests/run_all_tests.m` — Runs the full suite with line coverage over `src/`.
 
 ### Modularity Rules
 1. **Functions over scripts:** Prefer parameterized functions with explicit inputs and outputs over workspace-mutating scripts. Only top-level entry points in `experiments/`, `analysis/`, and `tests/` may be runnable scripts, and even they must clear/initialize cleanly without relying on leftover workspace variables.
@@ -72,8 +77,23 @@ Every `.m` file created or modified **must** begin with the standardized header 
 2. **Result Provenance:** Every `.mat` file saved by `experiments/` must bundle:
    * `results` (metrics, regime classifications, summary trajectories)
    * `params` (complete parameter struct)
-   * `meta` (`timestamp`, `matlab_version`, `git_commit_hash`, `rng_seed`, `script_path`)
+   * `meta` (`timestamp`, `matlab_version`, `git_commit_hash`, `rng_seed`, `script_path`) — produced by `src/sweeps/write_run_manifest.m`, which also writes `results/runs/<run_id>/run_manifest.json`; every runner then calls `src/sweeps/append_run_log.m` to add a row to `results/run_log.csv`.
+3. **Run records (enforced, see `docs/RUN_RECORDS.md`):**
+   * Runs go through `experiments/` runners only. A runner needs a stated hypothesis and committed simulation code (`src/`, `config/`, `experiments/`), and refuses to record if that code changes mid-run. Docs, records, analysis and tests may change meanwhile.
+   * A crashing run records itself (`crash_state.mat`, `metrics.status = "crashed"`, error id and message) through the same `experiments/record_run.m` path, then rethrows. Never register a run by hand.
+   * Each run writes `results/runs/<run_id>/{run_manifest.json, figures/, REPORT.md}` and one `results/run_log.csv` row, puts its `.mat` data under DVC (OneDrive remote), and rebuilds `docs/NOTEBOOK.md`.
+   * Every `run_id` needs a `docs/EXPERIMENT_LOG.md` entry (hypothesis, change, evidence, `Author`, non-pending `Takeaway`). Claude drafts it and the researcher approves.
+   * `tests/unit/test_run_records_integrity.m` fails the suite on any missing or inconsistent record, so a phase is not done while it fails.
 3. **Publication-Ready Figures:** Scripts in `analysis/` must set explicit font sizes, axis labels with units, colorblind-safe colormaps (`parula`, `viridis`, `cividis`), and export vector/high-DPI outputs (`.pdf` and `.png` at 300+ DPI) without manual GUI tweaking.
+
+---
+
+### Definition of Done (per module)
+1. Every new or modified `src/**/*.m` file requires a matching unit test in `tests/unit/` that covers all branches and edge cases.
+2. Whenever physics, mechanics, angiogenesis, or phase metrics change, add or update the relevant science checks in `tests/science/`.
+
+### Coverage Gate (per phase)
+Before finishing a phase, run the full suite with coverage enabled (`tests/run_all_tests.m`) and report both the pass/fail status and the line-coverage percentage across `src/`.
 
 ---
 

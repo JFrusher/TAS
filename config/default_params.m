@@ -1,0 +1,91 @@
+function params = default_params()
+%% ========================================================================
+% FILE:         config/default_params.m
+% ROLE:         Return the complete Phase 1 baseline parameter struct (no computation, no I/O).
+%
+% SCIENTIFIC CITATIONS (Literature & Equations):
+%   - [Grote1977] Grote, Suesskind, Vaupel (1977). Pflugers Arch 372(1):37-42.
+%                DOI: 10.1007/BF00582204 | Used for: D_c (tissue O2 diffusivity ~2e-9 m^2/s)
+%   - [HockelVaupel2001] Hockel & Vaupel (2001). JNCI 93(4):266-276.
+%                DOI: 10.1093/jnci/93.4.266 | Used for: hypoxia threshold ~10 mmHg -> c_hyp
+%   - [Helmlinger1997] Helmlinger et al. (1997). Nat Biotechnol 15(8):778-783.
+%                DOI: 10.1038/nbt0897-778 | Used for: sigma_arrest (45-120 mmHg growth inhibition)
+%   - [Drasdo2005] Drasdo & Hoehme (2005). Phys Biol 2(3):133-147.
+%                DOI: 10.1088/1478-3975/2/3/001 | Used for: form of repulsion/adhesion mechanics
+%   - [MacGabhann2004] Mac Gabhann & Popel (2004). AJP Heart 286(1):H153-H164.
+%                DOI: 10.1152/ajpheart.00254.2003 | Used for: D_v order of magnitude (value from SPEC.md)
+%   - Values tagged [Assumed] are documented in docs/PARAMETER_TABLE.md.
+%
+% CODEBASE LINKS (Upstream / Downstream Traceability):
+%   - Upstream Inputs:   None (root of the parameter graph)
+%   - Downstream Callers:src/engine/init_simulation_state.m, src/engine/run_single_simulation.m, tests/*.m
+%   - Coupled Modules:   every src/ module reads its subsystem sub-struct
+%   - Verification Test: tests/test_krogh_diffusion_limit.m
+%
+% INPUTS:       none
+% OUTPUTS:      params — struct with sub-structs domain, time, pde, abm, vasc, seed
+% ASSUMPTIONS:  Model units are mm and h. Oxygen is normalized by vessel O2 (c_blood = 1),
+%               so c = 0.25 ~ 10 mmHg if vessel pO2 ~ 40 mmHg. VEGF is normalized (dimensionless).
+%
+% PARAMETERS & UNITS:  see inline comments and docs/PARAMETER_TABLE.md
+% ========================================================================
+
+% --- domain ------------------------------------------------------------------
+params.domain.Lx = 6.0;                 % domain width [mm] (SPEC 2.1)
+params.domain.Ly = 6.0;                 % domain height [mm]
+params.domain.dx = 0.02;                % grid spacing [mm] (20 um)
+params.domain.dy = 0.02;                % grid spacing [mm] (must equal dx)
+params.domain.Nx = round(params.domain.Lx / params.domain.dx);   % [-] 300
+params.domain.Ny = round(params.domain.Ly / params.domain.dy);   % [-] 300
+
+% --- time --------------------------------------------------------------------
+params.time.t_end         = 1200;       % horizon [h] (~50 days, SPEC 5.2)
+params.time.dt_bio        = 0.5;        % ABM / vascular step [h] (SPEC 2.1)
+params.time.dt_pde        = 0.5;        % VEGF backward-Euler step [h]; = dt_bio (implicit, no CFL limit)
+params.time.save_interval = 12;         % history sampling interval [h]
+params.time.snapshot_interval = 48;     % spatial snapshot interval for recorded runs [h]
+
+% --- continuum (oxygen, VEGF) --------------------------------------------------
+params.pde.D_c           = 2.0e-9 * 1e6 * 3600;  % O2 diffusivity [mm^2/h] = 7.2 [Grote1977]
+params.pde.c_blood       = 1.0;         % vessel O2, normalization [-]
+params.pde.P_c           = 1.0e4;       % parent-vessel O2 transfer coeff P*S/V [1/h] [Assumed]
+params.pde.P_host        = 500;         % host capillary-bed O2 supply coeff [1/h] [Assumed]
+params.pde.lambda_c_host = 100;         % host tissue O2 consumption [1/h] [Assumed]
+params.pde.k_uptake_c    = 800;         % viable tumor O2 uptake at full packing [1/h] [Assumed]
+params.pde.D_v           = 1.0e-11 * 1e6 * 3600; % VEGF diffusivity [mm^2/h] = 0.036 [MacGabhann2004]
+params.pde.k_sec_v       = 1.0;         % max hypoxic VEGF secretion [1/h] (normalized v) [Assumed]
+params.pde.k_uptake_v    = 1.0;         % endothelial VEGF uptake [1/h] [Assumed]
+params.pde.lambda_v      = log(2) / 1.0;% VEGF decay, 1 h half-life [1/h] [Assumed]
+params.pde.gamma_tension = 3e-5;        % tissue surface tension x mobility in P = gamma*kappa [mm^3/h] [Assumed — Phase Sweep Range]; stable below 3.7e-4
+params.pde.curv_smooth   = 0.06;        % Gaussian smoothing length for boundary curvature [mm] (3 dx: noise +-9 %, l=5 kept 68 %) [Assumed]
+
+% --- tumor cells ---------------------------------------------------------------
+params.abm.R0           = 0.15;         % initial spheroid radius [mm] (SPEC 2.3)
+params.abm.r_cell       = 0.01;         % cell radius [mm] (20 um diameter) [Assumed]
+params.abm.T_cycle      = 24;           % cell-cycle duration [h] [Assumed]
+params.abm.c_hyp        = 0.25;         % hypoxic threshold [-] (~10 mmHg) [HockelVaupel2001]
+params.abm.c_nec        = 0.05;         % necrotic threshold [-] (~2 mmHg) [Assumed]
+params.abm.T_nec        = 6;            % anoxia duration before necrosis [h] [Assumed]
+params.abm.k_lys        = 0.03;         % necrotic area dissolution rate [1/h] [Assumed — calibrated]
+params.abm.r_min_frac   = 0.3;          % necrotic cell removed below this radius fraction [-] [Assumed]
+params.abm.k_repulsion  = 0.25;         % overlap relaxed per mechanics iteration (mu*k*dt) [-] [Drasdo2005 form, Assumed value]
+params.abm.beta_adh     = 0.2;          % adhesion / repulsion stiffness ratio [-] [Drasdo2005 form, Assumed value]
+params.abm.eps_adh      = 0.1;          % adhesion range as fraction of contact distance [-] [Assumed]
+params.abm.n_mech_iter  = 10;           % mechanics relaxation iterations per dt_bio [-] [Assumed]
+params.abm.E_cell       = 1.0e3;        % cell elastic modulus for stress readout [Pa] [Assumed]
+params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation arrest [Pa] [Helmlinger1997]
+
+% --- vasculature (Phase 1: parent vessels only) ------------------------------
+params.vasc.x_parent  = [0.8, 5.2];     % parent host vessel x-positions [mm] (SPEC 2.3)
+params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
+params.vasc.p_sprout  = 0;              % sprouting probability [1/h]; 0 = angiogenesis off (Gate 1)
+
+% --- Gate 1 (avascular dormancy) criteria — SPEC section 6, redefined 2026-11-30 ----
+params.gate.D_band_mm         = [1 2];  % dormant diameter band [mm] [Folkman1971]
+params.gate.dRdt_max_um_per_h = 0.2;    % dormancy growth-rate limit [um/h] (SPEC 5.2)
+params.gate.min_dormant_h     = 200;    % minimum dormant window [h] (researcher decision)
+params.gate.slope_halfwidth_h = 24;     % half-width of the local dR/dt fit [h]
+
+% --- reproducibility -------------------------------------------------------------
+params.seed = uint32(1);                % RNG seed for rng(seed, 'twister')
+end

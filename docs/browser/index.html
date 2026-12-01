@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- analysis/records_browser.html — template of the offline run/DVC records browser.
+     Copied to docs/browser/index.html by analysis/build_records_browser.m, which also writes data.js.
+     Read-only viewer: it never changes data; DVC commands are shown for copying. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAS run records</title>
+<style>
+  :root { --bg:#fff; --fg:#1c1c1c; --muted:#666; --line:#ddd; --accent:#0072b2; --ok:#009e73; --bad:#d55e00; --warn:#b8860b; --chip:#f2f2f2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181b; --fg:#e8e8e8; --muted:#9aa; --line:#333; --accent:#56b4e9; --chip:#24272b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  header h1 { font-size: 18px; margin: 0 16px 0 0; }
+  input, select, button { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  main { padding: 12px 20px 40px; }
+  .muted { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; background: var(--bg); }
+  #runs tbody tr { cursor: pointer; } #runs tbody tr:hover { background: var(--chip); } #runs tr.sel { outline: 2px solid var(--accent); }
+  .status-completed { color: var(--ok); font-weight: 600; } .status-crashed { color: var(--bad); font-weight: 600; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 10px; background: var(--chip); font-size: 12px; margin-right: 4px; }
+  code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+  section.panel { margin-top: 22px; border-top: 2px solid var(--line); padding-top: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .grid figure { margin: 0; } .grid img { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .grid figcaption { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .logtext { white-space: pre-wrap; background: var(--chip); padding: 10px 12px; border-radius: 6px; }
+  .crash { border-left: 4px solid var(--bad); padding: 6px 12px; background: var(--chip); margin: 8px 0; }
+  .cmd { display: flex; gap: 6px; margin: 2px 0; } .cmd input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .diff td.changed { background: rgba(213, 94, 0, .12); }
+  svg { max-width: 100%; } .plots { display: flex; flex-wrap: wrap; gap: 18px; }
+  @media (max-width: 700px) { header, main { padding-left: 16px; padding-right: 16px; } .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TAS run records</h1>
+  <input id="q" type="search" placeholder="Search id, label, hypothesis, takeaway…" size="34">
+  <select id="status"><option value="">all statuses</option><option>completed</option><option>crashed</option><option value="–">not recorded</option></select>
+  <button id="compareBtn" disabled>Compare selected (0)</button>
+  <span class="muted" id="meta"></span>
+</header>
+<main>
+  <div style="overflow-x:auto">
+  <table id="runs"><thead><tr>
+    <th title="tick to compare">⊕</th><th data-k="label">run</th><th data-k="run_id" class="hide-sm">run_id</th><th data-k="executed">executed (UTC)</th>
+    <th data-k="status">status</th><th data-k="commit">commit</th><th data-k="D_end" title="final diameter">D [mm]</th><th data-k="dRdt" title="late growth rate">dR/dt [µm/h]</th>
+    <th data-k="data" title="data files under DVC / in local cache">DVC data</th><th class="hide-sm">takeaway</th>
+  </tr></thead><tbody></tbody></table>
+  </div>
+  <section class="panel" id="detail" hidden></section>
+  <section class="panel" id="compare" hidden></section>
+</main>
+<script src="data.js"></script>
+<script>
+const REPO = 'https://github.com/JFrusher/TAS';
+const OI = ['#0072b2', '#e69f00', '#009e73', '#cc79a7', '#56b4e9', '#d55e00', '#f0e442', '#000000'];
+const runs = (window.RUNS || []).map(r => {
+  const m = r.manifest.metrics || {};
+  const files = [].concat(r.files || []);
+  return Object.assign(r, {
+    executed: m.executed_utc || r.manifest.timestamp_utc,
+    status: m.status || (m.crashed_at_h !== undefined ? 'crashed' : '–'),   // runs before the status field: derived from crashed_at_h
+    commit: r.manifest.git.commit, D_end: m.D_end_mm, dRdt: m.dRdt_late_um_per_h, files,
+    data: files.filter(f => f.dvc_tracked).length + ' tracked / ' + files.filter(f => f.in_local_cache).length + ' cached'
+  });
+});
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const num = (v, d = 3) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '';
+const size = b => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : b >= 1e3 ? (b / 1e3).toFixed(0) + ' kB' : b + ' B';
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const selected = new Set();
+let sortKey = 'executed', sortDir = 1;
+
+document.getElementById('meta').textContent = runs.length + ' runs · data generated ' + (window.GENERATED || '?');
+
+function renderTable() {
+  const q = document.getElementById('q').value.toLowerCase(), st = document.getElementById('status').value;
+  const rows = runs.filter(r => (!st || r.status === st) &&
+      (!q || [r.run_id, r.label, r.manifest.hypothesis, r.log.takeaway, r.log.title].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => { const x = a[sortKey] ?? '', y = b[sortKey] ?? ''; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  document.querySelector('#runs tbody').innerHTML = rows.map(r => `
+    <tr data-id="${r.run_id}">
+      <td><input type="checkbox" ${selected.has(r.run_id) ? 'checked' : ''} aria-label="compare ${esc(r.label)}"></td>
+      <td><b>${esc(r.label)}</b></td><td class="mono hide-sm">${esc(r.run_id)}</td><td>${esc(r.executed)}</td>
+      <td class="status-${esc(r.status)}">${esc(r.status)}</td>
+      <td><a class="mono" href="${REPO}/commit/${r.commit}" target="_blank" rel="noopener">${esc(r.commit.slice(0, 7))}</a>${r.manifest.git.dirty ? ' <span class="chip">dirty</span>' : ''}</td>
+      <td>${num(r.D_end)}</td><td>${num(r.dRdt)}</td><td>${esc(r.data)}</td>
+      <td class="hide-sm">${esc((r.log.takeaway || '').slice(0, 120))}${(r.log.takeaway || '').length > 120 ? '…' : ''}</td>
+    </tr>`).join('');
+}
+
+function cmd(text) {
+  return `<div class="cmd"><input readonly value="${esc(text)}"><button onclick="copyCmd(this)">copy</button></div>`;
+}
+function copyCmd(btn) {
+  const inp = btn.previousElementSibling; inp.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).catch(() => document.execCommand('copy'));
+  btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 1200);
+}
+
+function showDetail(id) {
+  const r = runs.find(x => x.run_id === id), m = r.manifest.metrics || {}, el = document.getElementById('detail');
+  document.querySelectorAll('#runs tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
+  const metricRows = Object.entries(m).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(typeof v === 'number' ? +v.toPrecision(6) : v)}</td></tr>`).join('');
+  const fileRows = r.files.map(f => `<tr><td class="mono">${esc(f.name)}</td><td>${f.in_workspace ? size(f.bytes) : '<span class="muted">not here</span>'}</td>
+      <td>${f.dvc_tracked ? 'yes <span class="mono muted">' + esc(f.md5.slice(0, 10)) + '…</span>' : '<span class="muted">no (in Git or not data)</span>'}</td>
+      <td>${f.dvc_tracked ? (f.in_local_cache ? 'yes' : '<b>no</b>') : ''}</td>
+      <td>${f.dvc_tracked ? 'unknown offline' : ''}</td>
+      <td>${f.dvc_tracked ? cmd(f.pull) + cmd(f.push) + cmd(f.remote_check) : ''}</td></tr>`).join('');
+  el.innerHTML = `
+    <h2>Run ${esc(r.label)} <span class="mono muted">${esc(r.run_id)}</span> <span class="status-${esc(r.status)}">${esc(r.status)}</span></h2>
+    ${r.status === 'crashed' ? `<div class="crash"><b>Crash</b> at t = ${esc(m.crashed_at_h)} h (last good state): <code>${esc(m.error_identifier || m.crash || '')}</code> ${esc(m.error_message || '')}</div>` : ''}
+    <p><b>Hypothesis.</b> ${esc(r.manifest.hypothesis || 'Recorded in the experiment log (run registered retroactively).')}</p>
+    <p><a href="${esc(r.report)}">REPORT.md</a> · commit <a class="mono" href="${REPO}/commit/${r.commit}" target="_blank" rel="noopener">${esc(r.commit.slice(0, 7))}</a>
+       · param hash <span class="mono">${esc(r.manifest.reproducibility.param_hash_sha256.slice(0, 12))}</span> · seed ${esc(r.manifest.reproducibility.rng_seed)}
+       · runtime ${typeof r.manifest.runtime_sec === 'number' ? Math.round(r.manifest.runtime_sec) + ' s' : '–'} · ${esc(r.manifest.environment.matlab_version)}</p>
+    <h3>Metrics</h3><table style="max-width:720px">${metricRows}</table>
+    <h3>Experiment log: ${esc(r.log.title || 'no entry')}</h3>
+    <p class="muted">Author: ${esc(r.log.author || '–')}</p>
+    <p><b>Takeaway.</b> ${md(r.log.takeaway || '–')}</p>
+    <details><summary>Full entry</summary><div class="logtext">${md(r.log.text)}</div></details>
+    <h3>Files and DVC status</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>file</th><th>workspace</th><th>DVC-tracked</th><th>local cache</th><th>remote</th><th>commands (run in repo root)</th></tr></thead><tbody>${fileRows}</tbody></table></div>
+    <h3>Figures (${r.figures.length})</h3>
+    <div class="grid">${r.figures.map(f => `<figure><a href="${esc(f)}" target="_blank"><img loading="lazy" src="${esc(f)}" alt="${esc(f)}"></a><figcaption>${esc(f.split('/').slice(-2).join('/'))}</figcaption></figure>`).join('') || '<p class="muted">No figures (run data not retained).</p>'}</div>`;
+  el.hidden = false; el.scrollIntoView({behavior: 'smooth'});
+}
+
+function flatten(o, p = '', out = {}) {
+  for (const [k, v] of Object.entries(o || {})) {
+    const key = p ? p + '.' + k : k;
+    if (v && typeof v === 'object' && !Array.isArray(v)) flatten(v, key, out); else out[key] = JSON.stringify(v);
+  }
+  return out;
+}
+
+function svgPlot(series, title, ylab, band) {
+  const W = 560, H = 300, L = 56, R = 12, T = 26, B = 40;
+  const pts = series.flatMap(s => s.x.map((x, i) => [x, s.y[i]])).filter(p => isFinite(p[0]) && isFinite(p[1]));
+  if (!pts.length) return `<p class="muted">${esc(title)}: no data for the selected runs.</p>`;
+  let [x0, x1] = [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))];
+  let [y0, y1] = [Math.min(...pts.map(p => p[1]), band ? band[0] : Infinity), Math.max(...pts.map(p => p[1]), band ? band[1] : -Infinity)];
+  if (x1 === x0) x1 = x0 + 1; if (y1 === y0) y1 = y0 + 1;
+  const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R), sy = y => H - B - (y - y0) / (y1 - y0) * (H - T - B);
+  const ticks = (a, b) => [0, .25, .5, .75, 1].map(f => a + f * (b - a));
+  let g = `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="none" stroke="currentColor" stroke-opacity=".3"/>`;
+  if (band) g += `<rect x="${L}" y="${sy(band[1])}" width="${W - L - R}" height="${sy(band[0]) - sy(band[1])}" fill="currentColor" fill-opacity=".08"/>`;
+  ticks(x0, x1).forEach(t => g += `<text x="${sx(t)}" y="${H - B + 16}" font-size="11" text-anchor="middle" fill="currentColor">${+t.toPrecision(3)}</text>`);
+  ticks(y0, y1).forEach(t => g += `<text x="${L - 6}" y="${sy(t) + 4}" font-size="11" text-anchor="end" fill="currentColor">${+t.toPrecision(3)}</text>`);
+  series.forEach((s, i) => {
+    const d = s.x.map((x, j) => isFinite(x) && isFinite(s.y[j]) ? `${sx(x)},${sy(s.y[j])}` : '').filter(Boolean).join(' ');
+    g += `<polyline points="${d}" fill="none" stroke="${OI[i % 8]}" stroke-width="2"/>`;
+    g += `<text x="${L + 8}" y="${T + 16 + 15 * i}" font-size="12" fill="${OI[i % 8]}">● ${esc(s.name)}</text>`;
+  });
+  g += `<text x="${W / 2}" y="${T - 8}" font-size="13" text-anchor="middle" fill="currentColor">${esc(title)}</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="currentColor">t [h]</text>`;
+  g += `<text x="14" y="${(T + H - B) / 2}" font-size="12" text-anchor="middle" fill="currentColor" transform="rotate(-90 14 ${(T + H - B) / 2})">${esc(ylab)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(title)}">${g}</svg>`;
+}
+
+function showCompare() {
+  const sel = runs.filter(r => selected.has(r.run_id)), el = document.getElementById('compare');
+  const flat = sel.map(r => flatten(r.manifest.reproducibility.params));
+  const keys = [...new Set(flat.flatMap(f => Object.keys(f)))].sort();
+  const diff = keys.filter(k => new Set(flat.map(f => f[k])).size > 1);
+  const arr = v => [].concat(v ?? []).map(Number);
+  el.innerHTML = `
+    <h2>Compare ${sel.map(r => esc(r.label)).join(' · ')}</h2>
+    <p>Code: ${sel.map(r => `<a class="mono" href="${REPO}/commit/${r.commit}" target="_blank" rel="noopener">${esc(r.label)} ${esc(r.commit.slice(0, 7))}</a>`).join(' · ')}
+      ${sel.length >= 2 && sel[0].commit !== sel[1].commit ? ` · <a href="${REPO}/compare/${sel[0].commit}...${sel[1].commit}" target="_blank" rel="noopener">diff ${esc(sel[0].label)}→${esc(sel[1].label)}</a>` : ''}</p>
+    <h3>Parameters that differ (${diff.length} of ${keys.length})</h3>
+    ${diff.length ? `<div style="overflow-x:auto"><table class="diff"><thead><tr><th>parameter</th>${sel.map(r => `<th>${esc(r.label)}</th>`).join('')}</tr></thead><tbody>
+      ${diff.map(k => `<tr><td class="mono">${esc(k)}</td>${flat.map(f => `<td class="mono changed">${esc(f[k] ?? '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted">Identical parameters: differences come from code (see commits) or seed.</p>'}
+    <div class="plots">
+      ${svgPlot(sel.map(r => ({name: r.label, x: arr(r.series.t), y: arr(r.series.D)})), 'diameter (shaded: Gate 1 band)', 'D [mm]', [1, 2])}
+      ${svgPlot(sel.map(r => ({name: r.label, x: arr(r.series.snap_t), y: arr(r.series.roughness)})), 'edge roughness', 'std(R_edge)/mean')}
+      ${svgPlot(sel.map(r => ({name: r.label, x: arr(r.series.snap_t), y: arr(r.series.cavity_um)})), 'central cavity', 'radius [µm]')}
+    </div>
+    <h3>Metrics</h3><div style="overflow-x:auto"><table><thead><tr><th>metric</th>${sel.map(r => `<th>${esc(r.label)}</th>`).join('')}</tr></thead><tbody>
+      ${[...new Set(sel.flatMap(r => Object.keys(r.manifest.metrics || {})))].map(k => `<tr><td>${esc(k)}</td>${sel.map(r => { const v = (r.manifest.metrics || {})[k]; return `<td>${esc(typeof v === 'number' ? +v.toPrecision(5) : (v ?? '—'))}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+  el.hidden = false; el.scrollIntoView({behavior: 'smooth'});
+}
+
+document.querySelector('#runs tbody').addEventListener('click', e => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  if (e.target.type === 'checkbox') {
+    e.target.checked ? selected.add(tr.dataset.id) : selected.delete(tr.dataset.id);
+    const b = document.getElementById('compareBtn'); b.textContent = `Compare selected (${selected.size})`; b.disabled = selected.size < 2;
+    return;
+  }
+  if (e.target.tagName !== 'A') showDetail(tr.dataset.id);
+});
+document.querySelectorAll('#runs th[data-k]').forEach(th => th.addEventListener('click', () => {
+  sortDir = sortKey === th.dataset.k ? -sortDir : 1; sortKey = th.dataset.k; renderTable();
+}));
+document.getElementById('q').addEventListener('input', renderTable);
+document.getElementById('status').addEventListener('change', renderTable);
+document.getElementById('compareBtn').addEventListener('click', showCompare);
+renderTable();
+</script>
+</body>
+</html>

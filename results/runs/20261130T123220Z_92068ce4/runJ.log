@@ -1,0 +1,15 @@
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+t =    48 h  D = 0.433 mm
+t =    96 h  D = 0.574 mm
+t =   144 h  D = 0.695 mm
+t =   192 h  D = 0.765 mm
+t =   240 h  D = 0.796 mm
+t =   288 h  D = 0.816 mm
+t =   336 h  D = 0.850 mm
+t =   384 h  D = 0.917 mm
+error: Sink density outside the tumor mask.
+error: called from
+    solve_tissue_pressure at line 26 column 5
+    apply_tissue_flow at line 38 column 3
+    step_simulation at line 35 column 11
+    run_snapshot_series at line 41 column 11

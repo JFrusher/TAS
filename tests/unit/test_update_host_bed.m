@@ -1,0 +1,26 @@
+%% ========================================================================
+% FILE:         tests/unit/test_update_host_bed.m
+% ROLE:         Unit-test every branch and edge case of src/vasculature/update_host_bed.m.
+%
+% SCIENTIFIC CITATIONS (Literature & Equations):
+%   - None — unit test (see the module header for physics citations)
+%
+% CODEBASE LINKS (Upstream / Downstream Traceability):
+%   - Upstream Inputs:   src/vasculature/update_host_bed.m, tests/helpers/small_test_params.m
+%   - Downstream Callers:tests/run_all_tests.m
+%   - Coupled Modules:   none
+%   - Verification Test: (this file)
+% ========================================================================
+root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'tests', 'helpers'));
+
+%% Footprint loses host bed, including a packing gap inside it; outside keeps its value
+hb = ones(9);
+g.phi_total = zeros(9); g.phi_total(3:7, 3:7) = 1; g.phi_total(5, 5) = 0;   % one-pixel gap between cells
+out = update_host_bed(hb, g);
+assert(all(all(out(3:7, 3:7) == 0)));                 % gap closed: no host bed survives inside
+assert(all(out(1, :) == 1) && all(out(:, 1) == 1));     % host tissue untouched
+
+%% Irreversible: a regressed pixel stays 0 after the tumor leaves
+g.phi_total(:) = 0;
+assert(isequal(update_host_bed(out, g), out));

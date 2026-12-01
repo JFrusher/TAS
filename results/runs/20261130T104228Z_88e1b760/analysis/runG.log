@@ -1,0 +1,28 @@
+t =    48 h  D = 0.507 mm
+t =    96 h  D = 0.691 mm
+t =   144 h  D = 0.850 mm
+t =   192 h  D = 0.961 mm
+t =   240 h  D = 1.027 mm
+t =   288 h  D = 1.062 mm
+t =   336 h  D = 1.076 mm
+t =   384 h  D = 1.082 mm
+t =   432 h  D = 1.087 mm
+t =   480 h  D = 1.091 mm
+t =   528 h  D = 1.091 mm
+t =   576 h  D = 1.104 mm
+t =   624 h  D = 1.127 mm
+t =   672 h  D = 1.141 mm
+t =   720 h  D = 1.161 mm
+t =   768 h  D = 1.177 mm
+t =   816 h  D = 1.197 mm
+t =   864 h  D = 1.230 mm
+t =   912 h  D = 1.256 mm
+t =   960 h  D = 1.247 mm
+t =  1008 h  D = 1.246 mm
+t =  1056 h  D = 1.238 mm
+t =  1104 h  D = 1.223 mm
+t =  1152 h  D = 1.201 mm
+t =  1200 h  D = 1.188 mm
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39629 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+run 20261130T104228Z_88e1b760: D = 1.188 mm, late dR/dt = -0.164 um/h, 1347 s
