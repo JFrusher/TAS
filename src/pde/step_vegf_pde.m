@@ -16,7 +16,7 @@ function v = step_vegf_pde(v, c, grid, vessel_map, params)
 %   - Upstream Inputs:   src/pde/step_oxygen_pde.m (c), src/abm/project_cells_to_grid.m (grid),
 %                        src/vasculature/compute_vessel_source_map.m, src/pde/build_neumann_laplacian.m
 %   - Downstream Callers:src/engine/step_simulation.m
-%   - Coupled Modules:   Phase 2 src/vasculature/step_sprouting.m (will read v)
+%   - Coupled Modules:   src/vasculature/initiate_sprouts.m (reads v)
 %   - Verification Test: tests/test_mass_conservation.m
 %
 % INPUTS:       v [Ny x Nx] VEGF at t [-]; c [Ny x Nx] O2 [-]; grid.phi_hyp [-]; vessel_map [-]; params

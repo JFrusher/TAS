@@ -50,6 +50,10 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | σ_collapse | `params.vasc.sigma_collapse` | 3.3e3 | Pa | stress that would bring the radius to zero: r_eff = r0·max(0, 1 − σ/σ_collapse) (SPEC 2.4); with the r_min snap, flow actually stops at σ_collapse·(1 − r_min/r0) (0.875 σ_collapse for 8 µm, 0.75 for 4 µm) | [Assumed — Phase Sweep Range 2–8 kPa]: no literature threshold; luminal pressure 25 mmHg [Owen2009], tumour stresses 0.37–8 kPa [Stylianopoulos2012] |
 | τ_crit | `params.vasc.wss_crit` | 0.833 | Pa | wall shear stress below which the pruning timer runs (8.33 dyn/cm²) | [Owen2009] Table 3 (Owen's τ_w = RΔP/L vs Poiseuille rΔP/(2L): factor-2 notation to confirm) |
 | T_prune | `params.vasc.T_prune` | 66.7 | h | time a segment survives under-perfused or collapsed (4000 min) | [Owen2009] Table 3 |
+| K_v | `params.vasc.K_v` | 1e-2 | – | VEGF half-saturation of the sprouting rate dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7) | [Assumed — Phase Sweep Range]; Owen's V_sprout = 0.001 is in other VEGF units. **Default pending researcher decision**: parent vessels see v ≈ 7e-5 during dormancy (run 35), so K_v alone decides whether sprouting starts |
+| v_thresh | `params.vasc.v_thresh` | 0 | – | VEGF below which no sprout starts (SPEC 2.4) | [Assumed — 0: the saturating rate needs no threshold] |
+| d_notch | `params.vasc.d_notch` | 0.2 | mm | Delta–Notch exclusion radius around a sprout | [Owen2009] R_ex = 5 lattice sites × 40 µm |
+| r_sprout | `params.vasc.r_sprout` | 4e-3 | mm | radius of a new sprout | [Assumed — capillary scale] |
 | envelope radius | `params.metrics.envelope_radius` | 0.2 | mm | closing radius defining the tumour envelope; open-cavity area = envelope minus enclosed mask (observable only) | [Assumed — measurement scale] (decision 2.0d) |
 | mask closing half-width | derived: 2·`r_cell` (`compute_tumor_masks`) | 0.02 | mm | bridges gaps between cell centres up to ~two cell diameters; 3×3 pixels at dx 20 µm, 5×5 at 10 µm | [Assumed — derived from r_cell] (Phase 2 step 2.0a; evidence in `tests/science/test_mask_grid_independence.m`) |
 | T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
@@ -71,7 +75,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 |---|---|---|---|---|---|
 | x_parent | `params.vasc.x_parent` | [0.8, 5.2] | mm | parent vessel x-positions | SPEC.md §2.3 |
 | r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
-| p_sprout | `params.vasc.p_sprout` | 0 | 1/h | sprouting off for Gate 1 | SPEC.md §6 |
+| p_sprout | `params.vasc.p_sprout` | 0 (Phase 2 runs: 0.02) | 1/h | maximum sprouting rate per perfused vessel node; 0 = angiogenesis off (Gate 1) | [Owen2009] Table 4 (0.333e-3 /min) |
 
 Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r_anast`, `sigma_collapse`, `T_prune`) are added with the vascular modules that use them.
 
