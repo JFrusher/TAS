@@ -32,9 +32,9 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - [x] Perfused, non-tip nodes with v > v_thresh and σ < σ_collapse sprout with probability dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7); Delta–Notch exclusion d_notch = 0.2 mm; new tip one grid step up ∇v. Unit test `test_initiate_sprouts.m` (gating, spacing, direction, binomial rate, determinism).
 - Finding (run 35 VEGF field): the parent vessels see v ≈ 7e-5 during dormancy (1/3000 of the tumour edge), so only p_sprout/K_v sets the sprouting rate (2 sprouts in 100 h at K_v = 1e-2, 22 at 1e-4). **Decision (researcher, 2026-12-01): p_sprout/K_v becomes a Phase 3 phase-diagram axis**; K_v = 1e-2 is a labelled default. Later options, not taken now: VEGF in physical units (so a literature K_v transfers), or sprouting from the host capillary bed.
 
-## 2.7 Tip migration and branching (`migrate_tips`)
+## 2.7 Tip migration and branching (`migrate_tips`, `branch_tips`)
 - [x] Migration: off-lattice continuum limit of [Owen2009] Eq. (8): dx = χ∇v·dt + √(2·D_tip·dt)·ξ, one new segment per step ("snail trail"); D_tip from [Owen2009], χ_tip `[Assumed — Phase Sweep Range]`. Unit test `test_migrate_tips.m` (drift, mean squared step 4·D·dt, domain edge, determinism).
-- [ ] Branching (SPEC: v > v_branch and age > T_branch): **blocked** on [Anderson1998] (paywalled); [Owen2009] has no tip branching, so the model runs without it until the paper is read.
+- [x] Branching (`src/vasculature/branch_tips.m`, researcher decision 2026-12-01): [Anderson1998] Sect. 4.1 rules — only tips branch, only once the sprout is older than T_branch = ψ = 18 h, and not into occupied space (no node within r_anast). Rate k_branch·v/(K_v + v) per hour `[Assumed — Phase Sweep Range]`, because Anderson's P_b is per time step and the step is never stated; their endothelial-density condition has no counterpart here. The new tip starts one dx at right angles to the last segment. Unit test `test_branch_tips.m` (age gate, branch-point stop, space, VEGF, binomial rate, no RNG draws when idle).
 
 ## 2.8 Anastomosis (`resolve_anastomosis`)
 - [x] A tip fuses with the nearest other node within r_anast = 20 µm ([Owen2009]: moving onto an occupied site, "possibly itself"); tip–tip fusion stops both. **Added rule (my interpretation, measured):** no fusion while the tip is within d_notch of its own base node — off-lattice, the first random steps otherwise re-fused 4/20 sprouts straight back onto their origin vessel (20 seeds: origin 4 → 0, reaching the opposite vessel 10 → 13). Nodes carry `base` for this. Unit test `test_resolve_anastomosis.m`; integration test `tests/science/test_anastomosis_perfusion.m`: a sprout reaches the vein in 6.5 h, carries no flow while blind (5e-19 mm³/s) and 1.2e-5 mm³/s once fused, Kirchhoff 6e-12.
@@ -46,6 +46,10 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 
 ## 2.10 Gate 2 verification
 - [x] Kirchhoff at every junction (`test_poiseuille_network`: 4.9e-14 of max flow); collapse above σ_collapse with flow diverting (`test_vessel_collapse`); bitwise seed determinism with angiogenesis on (`test_seed_determinism`: 162 sprout nodes after 20 h, identical; a different seed grows a different network).
+
+### Pre-run checks (2026-12-01, unrecorded smoke runs in the staging copy)
+- **Coupled smoke test** (p_sprout 0.02, K_v 1e-4, 600 h, old geometry): stable; 170–400 sprout segments, **none ever perfused**. Final state: chemotactic drift per step 1.7e-5 mm (median) vs random step 0.057 mm; VEGF at sprouts ~3e-5 vs 0.5 at the tumour; parents 1.64 mm (~7 VEGF decay lengths) from the dormant edge, no sprout node closer than 1.91 mm to the tumour centre. Of 21 sprout clusters, 7 touched only the artery, 6 only the vein, 8 neither, 0 joined both; each parent was isobaric, so no loop could carry flow. Also found: the Notch exclusion set contained every non-parent node, so no neo-vessel could ever sprout.
+- **Decisions (researcher, 2026-12-01):** (A) parents moved to x = 2.0/4.0 mm; check run with p_sprout = 0 gives the same dormant size (D at 600 h 1.133 vs 1.129 mm); (B) pressure falls along each parent, inlet P_in at y = 0, outlet P_out at y = Ly; (C) tip branching after [Anderson1998] (2.7). Notch fix: exclusion around active tips and sprout bases, candidates perfused by flow (2.6).
 
 ## 2.11 First recorded angiogenesis runs
 - [ ] p_sprout > 0 with a stated hypothesis (dormancy → vascular growth switch); evidence decisions D7+.

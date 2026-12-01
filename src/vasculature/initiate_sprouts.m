@@ -8,12 +8,12 @@ function vessels = initiate_sprouts(vessels, v_field, sigma_map, params)
 %                | Used for: P_sprout = dt * P_max * V / (V_sprout + V), Eq. (7); radius of exclusion R_ex around another
 %                sprout (Delta-Notch lateral inhibition), applied around active tips and sprout bases; P_max = 0.333e-3 /min and R_ex = 5 sites x 40 um (Tables 1, 4)
 %   - [Anderson1998] Anderson & Chaplain (1998). Bull Math Biol 60(5):857-899. DOI: 10.1006/bulm.1998.0042
-%                | Used for: tip cells lead sprouts up the TAF/VEGF gradient (initial tip direction); not read in full
+%                | Used for: tip cells lead sprouts up the TAF/VEGF gradient (initial tip direction)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/pde/step_vegf_pde.m (v_field), src/vasculature/solve_vessel_flow.m (edges.Q),
 %                        src/vasculature/add_vessel_segment.m
-%   - Downstream Callers:Phase 2 step 2.9 coupling (planned)
+%   - Downstream Callers:src/engine/step_vasculature.m
 %   - Coupled Modules:   src/vasculature/apply_stress_collapse.m (same stress map and sigma_collapse)
 %   - Verification Test: tests/unit/test_initiate_sprouts.m
 %

@@ -1,7 +1,7 @@
 function vessels = step_vasculature(vessels, v_field, grid, params)
 %% ========================================================================
 % FILE:         src/engine/step_vasculature.m
-% ROLE:         Advance the vessel network by one dt_bio: collapse, flow, pruning, sprouting, migration, anastomosis (orchestration only).
+% ROLE:         Advance the vessel network by one dt_bio: collapse, flow, pruning, sprouting, branching, migration, anastomosis (orchestration only).
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - None — orchestration of src/vasculature/ (order after [Owen2009] Sect. 2: flow and pruning, then angiogenesis)
@@ -9,7 +9,7 @@ function vessels = step_vasculature(vessels, v_field, grid, params)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m (grid.sigma, grid.phi_total), src/pde/step_vegf_pde.m (v_field),
 %                        src/vasculature/{apply_stress_collapse, solve_vessel_flow, compute_wall_shear_stress, prune_vessels,
-%                        initiate_sprouts, migrate_tips, resolve_anastomosis}.m
+%                        initiate_sprouts, branch_tips, migrate_tips, resolve_anastomosis}.m
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/vasculature/compute_vessel_source_map.m (reads the solved flows)
 %   - Verification Test: tests/unit/test_step_vasculature.m, tests/science/test_seed_determinism.m
@@ -32,6 +32,7 @@ bc = [par(y == min(y)); par(y == max(y))];                          % inlet and 
 vessels = solve_vessel_flow(vessels, bc, [repmat(q.P_in, nnz(y == min(y)), 1); repmat(q.P_out, nnz(y == max(y)), 1)], params);
 vessels = prune_vessels(vessels, compute_wall_shear_stress(vessels), params);
 vessels = initiate_sprouts(vessels, v_field, S, params);
+vessels = branch_tips(vessels, v_field, params);
 vessels = migrate_tips(vessels, v_field, params);
 vessels = resolve_anastomosis(vessels, params);
 vessels.edges.age = vessels.edges.age + params.time.dt_bio;

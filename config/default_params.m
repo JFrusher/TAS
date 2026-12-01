@@ -77,7 +77,7 @@ params.abm.E_cell       = 1.0e3;        % cell elastic modulus for stress readou
 params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation arrest [Pa] [Helmlinger1997]
 
 % --- vasculature (Phase 1: parent vessels only) ------------------------------
-params.vasc.x_parent  = [0.8, 5.2];     % parent host vessel x-positions [mm] (SPEC 2.3)
+params.vasc.x_parent  = [2.0, 4.0];     % parent host vessel x-positions [mm]; SPEC 2.3 had 0.8/5.2, moved 2026-12-01 so VEGF reaches them (gap to the dormant edge ~0.45 mm = 2 VEGF decay lengths)
 params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
 params.vasc.p_sprout  = 0;              % maximum sprouting rate per vessel node [1/h]; 0 = angiogenesis off (Gate 1); Phase 2 runs: 0.02 (0.333e-3 /min) [Owen2009] Table 4
 params.vasc.K_v       = 1e-2;           % VEGF half-saturation for sprouting [-] [Assumed — Phase Sweep Range]; during dormancy v << K_v, so only p_sprout/K_v matters: a Phase 3 phase-diagram axis (researcher decision 2026-12-01)
@@ -87,6 +87,8 @@ params.vasc.r_sprout  = 4e-3;           % radius of a new sprout [mm] (4 um) [As
 params.vasc.D_tip     = 3.2e-3;         % tip random motility [mm^2/h] (53.3 um^2/min) [Owen2009] Table 4
 params.vasc.chi_tip   = 0.256;          % chemotactic coefficient [mm^2/h per unit v] [Assumed — Phase Sweep Range]: scale D_tip x gamma from [Owen2009] Table 4 (gamma = 8e4 um per Owen VEGF unit; units do not transfer)
 params.vasc.r_anast   = 0.02;           % anastomosis capture radius [mm] (half of Owen's 40 um lattice site) [Owen2009]
+params.vasc.T_branch  = 18;             % branching age psi: a sprout branches only once older than this [h] (0.75 days) [Anderson1998] Sect. 4.2
+params.vasc.k_branch  = 1 / 18;         % branching rate of a mature tip at saturating VEGF [1/h] [Assumed — Phase Sweep Range 0.01-0.2]: [Anderson1998] P_b is per unstated time step
 params.vasc.P_in      = 25 * 133.322;   % inlet pressure (y = 0 end of each parent vessel) [Pa] (25 mmHg) [Owen2009] Table 3
 params.vasc.P_out     = 15 * 133.322;   % outlet pressure (y = Ly end of each parent vessel) [Pa] (15 mmHg) [Owen2009] Table 3
 params.vasc.Q_perfused = 1e-12;         % numerical floor for 'carries flow' [mm^3/s]: blind sprouts ~1e-19 (round-off), a capillary loop ~1e-5 (not a physical parameter)

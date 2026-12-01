@@ -56,6 +56,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | K_v | `params.vasc.K_v` | 1e-2 | – | VEGF half-saturation of the sprouting rate dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7) | [Assumed — Phase Sweep Range]; Owen's V_sprout = 0.001 is in other VEGF units. Parent vessels see v ≈ 7e-5 during dormancy (run 35), so v ≪ K_v and the rate is dt·p_sprout·v/K_v: only p_sprout/K_v matters. **Decision 2026-12-01: p_sprout/K_v is a Phase 3 phase-diagram axis**; 1e-2 is a labelled default, not a calibration |
 | v_thresh | `params.vasc.v_thresh` | 0 | – | VEGF below which no sprout starts (SPEC 2.4) | [Assumed — 0: the saturating rate needs no threshold] |
 | d_notch | `params.vasc.d_notch` | 0.2 | mm | Delta–Notch exclusion radius around a sprout | [Owen2009] R_ex = 5 lattice sites × 40 µm |
+| T_branch | `params.vasc.T_branch` | 18 | h | branching age: a tip branches only when its sprout is older than this | [Anderson1998] Sect. 4.2, ψ = 0.5 × τ (1.5 days) = 0.75 days |
+| k_branch | `params.vasc.k_branch` | 1/18 | 1/h | branching rate of a mature tip at saturating VEGF, × v/(K_v + v) | [Assumed — Phase Sweep Range 0.01–0.2]: [Anderson1998] P_b is per time step and the step is never stated |
 | r_sprout | `params.vasc.r_sprout` | 4e-3 | mm | radius of a new sprout | [Assumed — capillary scale] |
 | D_tip | `params.vasc.D_tip` | 3.2e-3 | mm²/h | tip random motility (53.3 µm²/min) | [Owen2009] Table 4 |
 | χ_tip | `params.vasc.chi_tip` | 0.256 | mm²/h per unit v | chemotactic coefficient: tip drift χ∇v | [Assumed — Phase Sweep Range]: scale D_tip·γ from [Owen2009] Table 4 (γ = 8e4 µm per Owen VEGF unit; units do not transfer) |
@@ -79,7 +81,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 
 | Symbol | MATLAB field | Value | Unit | Meaning | Source |
 |---|---|---|---|---|---|
-| x_parent | `params.vasc.x_parent` | [0.8, 5.2] | mm | parent vessel x-positions | SPEC.md §2.3 |
+| x_parent | `params.vasc.x_parent` | [2.0, 4.0] | mm | parent vessel x-positions | SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
 | r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
 | p_sprout | `params.vasc.p_sprout` | 0 (Phase 2 runs: 0.02) | 1/h | maximum sprouting rate per perfused vessel node; 0 = angiogenesis off (Gate 1) | [Owen2009] Table 4 (0.333e-3 /min) |
 

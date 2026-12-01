@@ -49,7 +49,7 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
 ---
 
 ### 2.3 Discrete Tumor Cell ABM Layer (`src/abm/`)
-* **Representation:** Off-lattice center-based agents (or hybrid lattice-occupancy with continuous repulsion forces) initialized as a small avascular spheroid cluster ($R_0 \approx 150\ \mu\text{m}$, ~150–200 cells) at the domain center, surrounded by two parent host vessels at $x = 0.8\text{ mm}$ and $x = 5.2\text{ mm}$.
+* **Representation:** Off-lattice center-based agents (or hybrid lattice-occupancy with continuous repulsion forces) initialized as a small avascular spheroid cluster ($R_0 \approx 150\ \mu\text{m}$, ~150–200 cells) at the domain center, surrounded by two parent host vessels at $x = 2.0\text{ mm}$ and $x = 4.0\text{ mm}$ (0.8/5.2 mm until 2026-12-01: VEGF, decay length 0.23 mm, never reached them; see docs/PHASE2_PLAN.md 2.10).
 * **Cell Phenotypic States:**
   1. **Proliferative (`STATE_PROLIF = 1`):** $c(\mathbf{x}_i) \ge c_{\text{hyp}}$ and local mechanical compressive stress $\sigma_i < \sigma_{\text{arrest}}$. Advances internal cell-cycle timer $\tau_i$; divides when $\tau_i \ge T_{\text{cycle}}$.
   2. **Quiescent / Hypoxic (`STATE_HYPOX = 2`):** $c_{\text{nec}} \le c(\mathbf{x}_i) < c_{\text{hyp}}$ (or stress-arrested). Halts cell-cycle progression and secretes VEGF. Reversible if re-oxygenated.

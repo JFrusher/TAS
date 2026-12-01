@@ -8,7 +8,7 @@ function [vessels, id] = add_vessel_segment(vessels, from, pos, r0)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/vasculature/init_host_vessels.m (field layout)
-%   - Downstream Callers:Phase 2 step 2.6-2.7 sprouting and tip migration (planned)
+%   - Downstream Callers:src/vasculature/{initiate_sprouts, branch_tips, migrate_tips}.m
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_add_vessel_segment.m
 %

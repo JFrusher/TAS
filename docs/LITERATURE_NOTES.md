@@ -228,7 +228,7 @@ Consequence: [Bull2020]'s necrosis duration is itself an assumption, not a measu
 
 ## 2026-12-01 — [Anderson1998] read (PDF from the researcher): branching and anastomosis rules
 
-Bull Math Biol 60:857–900. Scales (§3): L = 2 mm, τ = L²/D_c = 1.5 days; D_n = 1e-10 cm² s⁻¹ (= 3.6e-5 mm²/h), χ0 = 2600 cm² s⁻¹ M⁻¹, c0 = 1e-10 M, D_c = 2.9e-7 cm² s⁻¹. Discrete grid 200×200 on [0, 1]², h = 0.005 = 10 µm.
+Bull Math Biol 60(5):857–899, DOI 10.1006/bulm.1998.0042 (Crossref checked). Scales (§3): L = 2 mm, τ = L²/D_c = 1.5 days; D_n = 1e-10 cm² s⁻¹ (= 3.6e-5 mm²/h), χ0 = 2600 cm² s⁻¹ M⁻¹, c0 = 1e-10 M, D_c = 2.9e-7 cm² s⁻¹. Discrete grid 200×200 on [0, 1]², h = 0.005 = 10 µm.
 
 **Branching (§4.1)**, quoted: a tip branches only if "1. The age of the current sprout is greater than some threshold branching age ψ", "2. There is sufficient space locally for a new sprout to form, i.e., branching into a space occupied by another sprout is not possible", "3. The endothelial-cell density is greater than a threshold level n_b, where n_b ∝ 1/c_l,m". Then "each sprout tip has a probability, P_b, of generating a new sprout … dependent on the local TAF concentration". "The branching probabilities have been chosen on a qualitative basis". ψ: "Through trial and error … ψ = 0.5 (equivalent to a dimensional time of 0.75 days)" = 18 h. Fig. 10 (read off the plot): P_b = 0, 0.2, 0.3, 0.4, 1 in bands of x with breakpoints 0.25, 0.445, 0.60, 0.685, i.e. normalised TAF c ≈ 0.28, 0.48, 0.69, 0.80.
 
