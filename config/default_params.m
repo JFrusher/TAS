@@ -84,6 +84,9 @@ params.vasc.K_v       = 1e-2;           % VEGF half-saturation for sprouting [-]
 params.vasc.v_thresh  = 0;              % VEGF threshold below which no sprout starts [-] (SPEC 2.4) [Assumed — 0: the saturating form of [Owen2009] Eq. (7) needs no threshold]
 params.vasc.d_notch   = 0.2;            % Delta-Notch exclusion radius around a sprout [mm] [Owen2009] R_ex = 5 sites x 40 um
 params.vasc.r_sprout  = 4e-3;           % radius of a new sprout [mm] (4 um) [Assumed — capillary scale]
+params.vasc.D_tip     = 3.2e-3;         % tip random motility [mm^2/h] (53.3 um^2/min) [Owen2009] Table 4
+params.vasc.chi_tip   = 0.256;          % chemotactic coefficient [mm^2/h per unit v] [Assumed — Phase Sweep Range]: scale D_tip x gamma from [Owen2009] Table 4 (gamma = 8e4 um per Owen VEGF unit; units do not transfer)
+params.vasc.r_anast   = 0.02;           % anastomosis capture radius [mm] (half of Owen's 40 um lattice site) [Owen2009]
 params.vasc.H_in      = 0.45;           % inflow (discharge) haematocrit [-] [Owen2009] Table 3
 params.vasc.mu_plasma = 1.2e-3;         % plasma viscosity [Pa s] (1.2 cP) [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; to verify against Pries2001]
 params.vasc.r_min     = 1e-3;           % smallest radius that carries flow [mm] (1 um) [Owen2009] Table 3 R_MIN

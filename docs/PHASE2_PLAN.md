@@ -32,11 +32,12 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - [x] Perfused, non-tip nodes with v > v_thresh and σ < σ_collapse sprout with probability dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7); Delta–Notch exclusion d_notch = 0.2 mm; new tip one grid step up ∇v. Unit test `test_initiate_sprouts.m` (gating, spacing, direction, binomial rate, determinism).
 - Finding (run 35 VEGF field): the parent vessels see v ≈ 7e-5 during dormancy (1/3000 of the tumour edge), so only p_sprout/K_v sets the sprouting rate (2 sprouts in 100 h at K_v = 1e-2, 22 at 1e-4). **Decision (researcher, 2026-12-01): p_sprout/K_v becomes a Phase 3 phase-diagram axis**; K_v = 1e-2 is a labelled default. Later options, not taken now: VEGF in physical units (so a literature K_v transfers), or sprouting from the host capillary bed.
 
-## 2.7 Tip migration and branching (`step_sprouting`, part 2)
-- [ ] Chemotaxis up ∇v with a persistent random walk [Anderson1998]; branching when v > v_branch and age > T_branch. Unit tests.
+## 2.7 Tip migration and branching (`migrate_tips`)
+- [x] Migration: off-lattice continuum limit of [Owen2009] Eq. (8): dx = χ∇v·dt + √(2·D_tip·dt)·ξ, one new segment per step ("snail trail"); D_tip from [Owen2009], χ_tip `[Assumed — Phase Sweep Range]`. Unit test `test_migrate_tips.m` (drift, mean squared step 4·D·dt, domain edge, determinism).
+- [ ] Branching (SPEC: v > v_branch and age > T_branch): **blocked** on [Anderson1998] (paywalled); [Owen2009] has no tip branching, so the model runs without it until the paper is read.
 
 ## 2.8 Anastomosis (`resolve_anastomosis`)
-- [ ] Capture radius r_anast to node or segment; fuse; the connected path becomes perfusable. Unit tests including loop formation.
+- [x] A tip fuses with the nearest other node within r_anast = 20 µm ([Owen2009]: moving onto an occupied site, "possibly itself"); tip–tip fusion stops both. **Added rule (my interpretation, measured):** no fusion while the tip is within d_notch of its own base node — off-lattice, the first random steps otherwise re-fused 4/20 sprouts straight back onto their origin vessel (20 seeds: origin 4 → 0, reaching the opposite vessel 10 → 13). Nodes carry `base` for this. Unit test `test_resolve_anastomosis.m`; integration test `tests/science/test_anastomosis_perfusion.m`: a sprout reaches the vein in 6.5 h, carries no flow while blind (5e-19 mm³/s) and 1.2e-5 mm³/s once fused, Kirchhoff 6e-12.
 
 ## 2.9 Coupling
 - [ ] Perfused neo-vessels (Q > 0) enter `compute_vessel_source_map`; VEGF uptake by tip cells; wire the order in `step_simulation`. Unit tests.

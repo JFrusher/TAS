@@ -15,7 +15,8 @@ function [vessels, id] = add_vessel_segment(vessels, from, pos, r0)
 % INPUTS:       vessels graph; from — id of an existing node; pos [1 x 2] new node position [mm]; r0 radius [mm]
 % OUTPUTS:      vessels with one new node (is_tip, not parent, pressure NaN) and one new edge (from -> id) with
 %               r_eff = r0, Q = NaN, zero_Q_time = age = stress_load = 0; id of the new node.
-%               The node the segment grows from stops being a tip.
+%               The node the segment grows from stops being a tip. The new node's base is the parent-vessel node
+%               its sprout started from.
 % ASSUMPTIONS:  Nodes and edges are column-stacked arrays (no deletion here; pruning is a separate step).
 % ========================================================================
 if from < 1 || from > numel(vessels.nodes.id) || from ~= round(from)
@@ -28,6 +29,7 @@ vessels.nodes.pressure(id, 1) = NaN;
 vessels.nodes.is_parent(id, 1) = false;
 vessels.nodes.is_tip(id, 1) = true;
 vessels.nodes.is_tip(from) = false;
+if vessels.nodes.is_parent(from), vessels.nodes.base(id, 1) = from; else, vessels.nodes.base(id, 1) = vessels.nodes.base(from); end
 e = numel(vessels.edges.node_a) + 1;
 vessels.edges.node_a(e, 1) = from;
 vessels.edges.node_b(e, 1) = id;

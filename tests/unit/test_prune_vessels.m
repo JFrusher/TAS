@@ -25,6 +25,8 @@ v2 = prune_vessels(v2, [0; hi; 0; 0], p);
 assert(numel(v2.edges.node_a) == 2 && isequal(v2.edges.zero_Q_time, [1e3 + dt; 0]));
 assert(numel(v2.nodes.id) == 3 && isequal(v2.nodes.id, (1:3)'));   % node 4 (orphan tip), 5, 6 removed; parents kept
 assert(isequal([v2.edges.node_a, v2.edges.node_b], [1 2; 2 3]) && isequal(v2.nodes.pos(3, :), [0.1 0.1]));
+b = v; b.nodes.base(3:4) = 2; b.edges.zero_Q_time(4) = 1e3; b = prune_vessels(b, [hi; hi; hi; 0], p);   % remove the isolated segment 5-6
+assert(numel(b.nodes.id) == 4 && isequal(b.nodes.base(3:4), [2; 2]));   % bases survive renumbering
 v3 = v; v3.edges.r_eff(2) = 0;
 v3 = prune_vessels(v3, [hi; hi; hi; hi], p);              % collapsed counts as low even with high tau
 assert(isequal(v3.edges.zero_Q_time, [0; dt; 0; 0]));

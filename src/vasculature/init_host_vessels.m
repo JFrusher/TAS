@@ -14,7 +14,7 @@ function vessels = init_host_vessels(params)
 %   - Verification Test: tests/test_seed_determinism.m
 %
 % INPUTS:       params
-% OUTPUTS:      vessels.nodes (id, pos [mm], pressure, is_parent, is_tip),
+% OUTPUTS:      vessels.nodes (id, pos [mm], pressure, is_parent, is_tip, base — id of the parent node a sprout grew from),
 %               vessels.edges (node_a, node_b, r0 [mm], r_eff [mm], Q, zero_Q_time [h], age [h], stress_load [Pa])
 %               — the SPEC 2.4 graph contract; new segments are appended by src/vasculature/add_vessel_segment.m
 % ASSUMPTIONS:  One node per grid-cell centre along each vertical vessel. Pressure and Q
@@ -34,6 +34,7 @@ vessels.nodes.pos       = [X(:), Y(:)];
 vessels.nodes.pressure  = nan(nn, 1);
 vessels.nodes.is_parent = true(nn, 1);
 vessels.nodes.is_tip    = false(nn, 1);
+vessels.nodes.base      = (1:nn)';               % sprout base node (own id for parent nodes)
 
 ids = reshape(1:nn, ny, nx);
 na = ids(1:end-1, :);

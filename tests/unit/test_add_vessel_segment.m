@@ -19,6 +19,7 @@ assert(all(v0.edges.age == 0) && all(v0.edges.stress_load == 0));        % SPEC 
 [v, a] = add_vessel_segment(v0, 5, [0.2 0.3], 0.005);                    % sprout from a parent node
 [v, b] = add_vessel_segment(v, a, [0.25 0.3], 0.005);                    % tip extends
 assert(a == n0 + 1 && b == n0 + 2 && numel(v.edges.node_a) == e0 + 2);
+assert(v.nodes.base(a) == 5 && v.nodes.base(b) == 5);                 % sprout base propagates
 assert(~v.nodes.is_tip(a) && v.nodes.is_tip(b) && ~v.nodes.is_parent(b) && isnan(v.nodes.pressure(b)));
 assert(isequal([v.edges.node_a(end - 1:end), v.edges.node_b(end - 1:end)], [5 a; a b]));
 assert(isequal(v.nodes.pos(b, :), [0.25 0.3]) && v.edges.r_eff(end) == 0.005 && isnan(v.edges.Q(end)));

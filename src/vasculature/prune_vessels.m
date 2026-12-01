@@ -42,6 +42,7 @@ for f = fieldnames(vessels.nodes)'
     vessels.nodes.(f{1}) = vessels.nodes.(f{1})(node_keep, :);
 end
 vessels.nodes.id = (1:nnz(node_keep))';
+vessels.nodes.base = new_id(vessels.nodes.base);    % bases are parent nodes, which are never removed
 e.node_a = new_id(e.node_a); e.node_b = new_id(e.node_b);
 vessels.edges = e;
 end
