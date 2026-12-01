@@ -39,10 +39,11 @@ for k = 1:numel(obs)
     mk = 'o'; if obs(k).censored, mk = '^'; end
     plot(1 + 0.08 * (k - (numel(obs) + 1) / 2), d(k), mk, 'color', oi(mod(k - 1, 7) + 1, :), 'markerfacecolor', oi(mod(k - 1, 7) + 1, :), 'markersize', 9);
 end
-s = seed_stats(d);
+ref = [obs.dx] == obs(1).dx;                              % CI over runs on the first run's grid only (a refined grid is shown, not pooled)
+s = seed_stats(d(ref));
 if s.n > 1, set(errorbar(1.4, s.mean, s.mean - s.ci(1), s.ci(2) - s.mean), 'color', 'k', 'linewidth', 1.5); plot(1.4, s.mean, 'ks', 'markerfacecolor', 'k'); end
 plot([0.5 1.7], gate.min_dormant_h * [1 1], 'k--');
 xlim([0.5 1.7]); ylim([0.75 * gate.min_dormant_h, max([d, s.ci(2)]) * 1.1]); set(gca, 'xtick', []); ylabel('dormant window [h]'); grid on; box on;
-title(sprintf('n = %d: mean %.0f h, 95%% CI [%.0f, %.0f] (dashed: %g h gate; \\Delta = censored)', s.n, s.mean, s.ci(1), s.ci(2), gate.min_dormant_h));
+title(sprintf('dx %g mm, n = %d: mean %.0f h, 95%% CI [%.0f, %.0f] (dashed: %g h gate; \\Delta = censored)', obs(1).dx, s.n, s.mean, s.ci(1), s.ci(2), gate.min_dormant_h));
 export_figure(f, out_png);
 end

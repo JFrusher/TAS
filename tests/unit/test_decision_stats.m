@@ -44,7 +44,7 @@ end
 %% decision_registry: ids unique, kinds known, every run_id is a recorded run
 d = decision_registry();
 assert(numel(unique({d.id})) == numel(d));
-assert(all(ismember({d.kind}, {'seeds', 'dose', 'identity', 'gamma_range'})));
+assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range'})));
 ids = unique([d.runs]);
 assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
 

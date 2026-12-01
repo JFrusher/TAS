@@ -82,3 +82,29 @@ Explicit-step bound 0.000373 mm^3/h; Gate 1 minimum tested 3e-05; literature: ne
 
 ![D4](figures/D4.png) ([PDF](figures/D4.pdf))
 
+## D5 — Grid refinement (dx 20 -> 10 um): dormant window converged, onset within one snapshot
+
+**Question:** Does run W at dx 10 um reproduce the dx 20 um seed spread (P, R, U) in window, D in window, onset and mode?
+
+**Runs:** P (`20261130T185717Z_8115acdb`), R (`20261130T185726Z_137120d3`), U (`20261130T211319Z_5df5b019`), W (`20261201T050448Z_93eabbce`)
+
+**Log entry:** "2026-12-01 — Grid refinement…" in `docs/EXPERIMENT_LOG.md`
+
+| dx=0.01 | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 1 | 276 | NaN | [NaN, NaN] | 0 |
+| D in window [mm] | 1 | 1.12 | NaN | [NaN, NaN] | 0 |
+| onset [h] | 1 | 624 | NaN | [NaN, NaN] | 0 |
+| D at end [mm] | 1 | 1.5 | NaN | [NaN, NaN] | 0 |
+
+| dx=0.02 | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 288 | 24 | [228, 348] | 0 |
+| D in window [mm] | 3 | 1.1 | 0.00261 | [1.1, 1.11] | 0 |
+| onset [h] | 3 | 544 | 27.7 | [475, 613] | 0 |
+| D at end [mm] | 3 | 1.79 | 0.151 | [1.42, 2.17] | 0 |
+
+Onset is sampled every 48 h (snapshot interval).
+
+![D5](figures/D5.png) ([PDF](figures/D5.pdf))
+

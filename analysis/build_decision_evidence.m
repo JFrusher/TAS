@@ -36,6 +36,12 @@ for d = decision_registry()
             P = load(fullfile(root, 'results', 'runs', d.runs{1}, 'snapshots.mat'), 'params');
             plot_seed_replicates(obs, lab, P.params.gate, fullfile(fig, png));
             [md, rows] = add_stats(md, rows, d, 'all', obs);
+        case 'grid'
+            P = load(fullfile(root, 'results', 'runs', d.runs{1}, 'snapshots.mat'), 'params');
+            plot_seed_replicates(obs, lab, P.params.gate, fullfile(fig, png));
+            x = [obs.dx];
+            for v = unique(x), [md, rows] = add_stats(md, rows, d, sprintf('dx=%g', v), obs(x == v)); end
+            md{end + 1} = sprintf('Onset is sampled every %g h (snapshot interval).', P.params.time.snapshot_interval); md{end + 1} = '';
         case 'dose'
             plot_gamma_dose_response(obs, lab, fullfile(fig, png));
             g = [obs.gamma]; lv = unique(g);

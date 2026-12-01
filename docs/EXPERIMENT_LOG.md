@@ -16,6 +16,24 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-12-01 — Grid refinement at the current defaults (run W: dx 10 µm, seed 1)
+- **run_id / git_commit:** W `20261201T050448Z_93eabbce` / ef8c56d (simulation code clean; same simulation code as c9696e4). Self-recorded. A first launch (same script, commit c9696e4) was killed at 960 h by a container restart, before recording; it left no files and was relaunched from scratch.
+- **Hypothesis:** the Gate 1 dormant window, its diameter and the instability onset/mode are physical, so W matches P within seed-to-seed spread (P/Q/R: window 264–312 h at D 1.10–1.11 mm, onset 528–576 h, l = 2–4). Refuted if W has no dormant window, a window or D outside that spread, or a different instability (onset outside 528–576 h or l > 4).
+- **Change vs. previous run:** `domain.dx = dy` 0.02 → 0.01 mm, `Nx = Ny` 300 → 600 (same 6 mm domain); `curv_smooth` kept at 0.06 mm (physical length). Seed 1, all else as P.
+- **Evidence** (`docs/report/decisions/` D5; dx 20 µm reference = P, R, U):
+
+  | quantity | dx 20 µm (n = 3), mean ± SD [95 % CI] | W, dx 10 µm | in stated spread? |
+  |---|---|---|---|
+  | dormant window | 288 ± 24 h [228, 348] | 276 h (324–600) | yes |
+  | D in window | 1.103 ± 0.003 mm | 1.118 mm | no, +1.4 % (see metric bias) |
+  | onset, mode | 544 ± 28 h, l = 2–4 | 624 h, l = 3 | onset no (one snapshot later); mode yes |
+
+  - **Onset resolution:** onsets are read from snapshots every 48 h (`params.time.snapshot_interval`), so 624 h is the snapshot after P's 576 h. The stated range (528–576 h) was narrower than the sampling allows, so this criterion could not distinguish a real shift from sampling.
+  - **Metric bias across grids (measured):** re-projecting W's own cells onto the 20 µm grid gives a larger enclosed-area D: +1.7 % at 336 h, +7 % at 576 h, +35 % at 1152 h (2.52 vs 1.86 mm). `compute_tumor_masks` closes with a 3×3 stencil, so it bridges ~2 grid cells (40 µm at dx 20, 20 µm at dx 10) and adds a grid-cell rim. D's +1.4 % in the window is inside this bias; D after the onset (fingered edge) is not comparable across grids.
+  - **Late necrosis wave (observed, cause unknown):** D falls 1.86 → 1.50 mm over 1152–1200 h. Not a mask artefact (cell-covered D falls 1.85 → 1.50, and the 20 µm projection falls too). Cell states: proliferating 1329 → 357 in one 12 h interval, then necrotic 3147 → 6202 in the next; lysis follows. P has the same synchronous wave, smaller and earlier (1104–1128 h: necrotic 2406 → 3578, D 1.79 → 1.71). Not investigated further.
+- **Author:** Claude (draft), 2026-12-01
+- **Takeaway:** partly supported. The dormant window is grid-converged (276 h vs 288 ± 24 h), at the same plateau diameter within the metric's own grid bias, and the instability mode is unchanged (l = 3). The onset criterion failed by one snapshot, which is the measurement resolution. Two open items for the researcher: (1) the enclosed-area mask is grid-dependent (3×3 closing in grid cells) and also drives the Laplace–Young flow in `apply_tissue_flow`, so post-onset D, and possibly the flow, depend on dx; a physical closing radius would remove this. (2) The late synchronous necrosis wave needs its own diagnosis (theory to test: O2 supply collapse, e.g. host-bed occlusion). Both are model decisions, not fixed here.
+
 ### 2026-12-01 — Gamma replicates (runs X, Y: γ = 1e-4; Z, 27: γ = 3e-4; seeds 2, 3)
 - **run_id / git_commit:** X `20261201T001634Z_1dbd36fd` (seed 2), Y `20261201T001515Z_49eec00d` (seed 3), Z `20261201T001321Z_1bf9238a` (seed 2), 27 `20261201T001438Z_a807d1f6` (seed 3) / c9696e4 (simulation code clean). All self-recorded.
 - **Hypothesis:** the γ dose response in D2 (S 504 h at 1e-4, T 912 h at 3e-4) is not a seed-1 accident. Each replicate's dormant window lies within 25 % of the seed-1 run at the same γ, and the γ levels do not overlap. Refuted if a replicate falls outside ±25 % or the level ranges overlap.
