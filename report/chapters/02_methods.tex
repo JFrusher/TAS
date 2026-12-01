@@ -6,12 +6,31 @@
 
 \section{Model overview}
 \label{sec:model-overview}
-\TODO{Architecture figure (TikZ): continuum layer (O$_2$, VEGF) $\leftrightarrow$ cell layer \gls{abm} $\leftrightarrow$ vascular graph; operator splitting per $\dtbio$ (\repofile{src/engine/step_simulation.m}).}
-\TODO{Order of operations within a step; which fields lag by one step.}
+The model couples three layers on one two-dimensional domain: a continuum layer of oxygen and
+VEGF fields (\cref{sec:oxygen,sec:vegf}), a cell layer in which every tumour cell is an agent with its
+own position, size, state and stress (\cref{sec:abm}), and a vascular layer of host vessels
+(\cref{sec:vasculature}). Tissue-scale motion is added by an incompressible tissue flow
+(\cref{sec:tissue-flow}).
+
+The layers are advanced by operator splitting with one biological step $\dtbio$
+(\repofile{src/engine/step_simulation.m}): the cells are projected onto the grid; the host bed
+regresses under the tumour footprint; oxygen and VEGF are solved from the current cells; cell
+states are updated; cells divide; necrotic cells lyse; the tissue flow closes the freed area; and
+contact mechanics relaxes overlaps. The stress field used by the state rules therefore lags the
+mechanics by one step. A step that would move a cell outside the domain fails immediately, so no
+run can continue from an invalid state.
+\TODO{Architecture figure (TikZ): continuum layer $\leftrightarrow$ cell layer $\leftrightarrow$ vascular graph.}
 
 \section{Spatial domain and discretisation}
 \label{sec:domain}
-\TODO{Square domain of \SI{6}{\milli\metre}, $\dx = \SI{20}{\micro\metre}$, $\dtbio = \SI{0.5}{\hour}$; cell-centred finite-volume Laplacian with no-flux boundaries (\repofile{src/pde/build_neumann_laplacian.m}).}
+The domain is a \SI{6}{\milli\metre} square, discretised into $300 \times 300$ square pixels of side
+$\dx = \SI{20}{\micro\metre}$, about one cell diameter. Diffusion uses a cell-centred
+finite-volume Laplacian with zero-flux walls imposed through ghost cells \parencite{LeVeque2007},
+whose column sums are exactly zero, so the discrete operator conserves mass
+(\cref{eq:code-laplacian}, \repofile{src/pde/build_neumann_laplacian.m}). The biological step is
+$\dtbio = \SI{0.5}{\hour}$ and runs last \SI{1200}{\hour} (50~days). Two parent host vessels run
+vertically at $x = 0.8$ and \SI{5.2}{\milli\metre}; the tumour starts as a disc of radius
+\SI{0.15}{\milli\metre} at the centre.
 
 \section{Oxygen transport}
 \label{sec:oxygen}
@@ -39,11 +58,27 @@ VEGF is advanced with backward Euler, which is unconditionally stable and preser
 \section{Tumour cell agent-based model}
 \label{sec:abm}
 \subsection{Phenotype rules}
-\TODO{Proliferating, hypoxic/quiescent and necrotic states: $\Oxy \ge \chyp$ and $\sigma < \sigarrest$ to proliferate; necrosis after $\Tnec$ of anoxia ($\Oxy < \cnec$) (\repofile{src/abm/update_cell_states.m}).}
+Each cell is proliferating, hypoxic (quiescent or stress-arrested) or necrotic
+(\cref{eq:code-states}, \repofile{src/abm/update_cell_states.m}). A live cell proliferates while the oxygen
+in its pixel is at least $\chyp = 0.25$ of vessel oxygen (about \SI{10}{\mmHg},
+\cite{HockelVaupel2001}) and its compressive stress is below $\sigarrest = \SI{6}{\kilo\pascal}$, the lower
+end of the stresses that arrest spheroid growth \parencite{Helmlinger1997}; otherwise it is hypoxic and its
+cycle pauses. A cell dies (becomes necrotic) after $\Tnec = \SI{6}{\hour}$ of continuous anoxia,
+$\Oxy < \cnec = 0.05$ (about \SI{2}{\mmHg}); the anoxia timer resets whenever oxygen recovers.
 \subsection{Division and necrotic lysis}
-\TODO{Division after $\Tcycle$; lysis of necrotic area at rate $k_{\mathrm{lys}}$ (\repofile{src/abm/divide_cells.m}, \repofile{src/abm/lyse_necrotic_cells.m}).}
+A proliferating cell divides once its cycle age reaches $\Tcycle = \SI{24}{\hour}$, into two daughters of
+radius $\rcell = \SI{10}{\micro\metre}$ placed half a radius either side of the mother along a random
+direction (\cref{eq:code-division}). Initial ages are uniform over one cycle, so divisions are not
+synchronised. Necrotic cells shrink so that their area decays at rate $k_{\mathrm{lys}} = \SI{0.03}{\per\hour}$
+and are removed below \SI{30}{\percent} of $\rcell$ (\cref{eq:code-lysis}); the area they free each step drives
+the tissue flow of \cref{sec:tissue-flow}.
 \subsection{Cell mechanics}
-\TODO{Repulsion--adhesion contact forces \parencite{Drasdo2005}; stress readout (\repofile{src/abm/compute_solid_stress.m}).}
+Cells interact through centre-based contact mechanics of the form used by \textcite{Drasdo2005}
+(\cref{eq:code-mech}, \repofile{src/abm/compute_solid_stress.m}). Overlapping pairs are pushed apart by a
+repulsion that stiffens as the overlap grows; pairs within \SI{10}{\percent} of contact attract weakly
+(adhesion at 0.2 of the repulsion strength). Overlaps are relaxed in ten iterations per step. Each
+cell's compressive stress is its summed overlap strain times a cell modulus of \SI{1}{\kilo\pascal}
+(\cref{eq:code-stress}); this stress enters the proliferation rule above.
 
 \section{Tissue flow and surface tension}
 \label{sec:tissue-flow}
@@ -68,16 +103,40 @@ with $\Phi$ a displacement potential, $q$ the sink density and $\kappa$ the smoo
   interval with $2\Reff \in [\SI{1}{\milli\metre}, \SI{2}{\milli\metre}]$ and
   $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$ (\repofile{src/metrics/compute_dormant_window.m}).
 \end{definition}
-\TODO{Instability onset (edge modes), shedding, phase-diagram observables (Phase~3).}
+\begin{definition}[Edge modes and instability onset]
+  The edge radius $R_{e}(\theta)$ is the 95th percentile of cell distance from the centroid in each of 72
+  angular sectors; its Fourier amplitudes relative to the mean radius are $A_{l}$
+  (\cref{eq:code-modes}). The instability onset is the first snapshot with $\max_{l \ge 2} A_{l} > 0.1$, and
+  the dominant mode is the $l$ attaining that maximum.
+\end{definition}
+\TODO{Shedding and the phase-diagram observables of Phase~3.}
 
 \section{Verification strategy}
 \label{sec:verification}
-\TODO{Physics first: analytical limits before new mechanisms (Krogh limit, mass conservation, steady VEGF profile, surface-tension relaxation, mask grid independence, seed determinism); unit tests with full line coverage (\cref{app:verification}).}
+Verification came before new biology: each solver was checked against an analytical limit before
+the mechanism that depends on it was added. Science tests compare the oxygen solver with the 1D and
+radial Krogh-type solutions \parencite{Krogh1919}, check exact mass conservation of the transport
+operators, check the surface-tension flow against the one-phase Hele--Shaw relaxation rate, and
+require bitwise-identical trajectories for identical parameters and seed. Every source file also has
+a unit test covering each branch and error path, and each phase closes only with the full suite
+passing at complete line coverage (\cref{app:verification}).
 
 \section{Reproducibility and run records}
 \label{sec:runrecords}
-\TODO{Recorded runs only through \repofile{experiments/}: stated hypothesis, committed code, manifest, \gls{dvc} data, experiment-log entry approved by the researcher (\cref{app:reproducibility}).}
+Every simulation reported here is a recorded run (\gls{run-record}, \cref{app:reproducibility}). A run can
+only be started through a runner in \repofile{experiments/}, with a stated hypothesis and a refutation
+criterion, from committed simulation code; it refuses to record if that code changes while it runs.
+A run that crashes records itself with its last valid state and the error. Each run writes a
+manifest (parameters, git commit, seed), its data under \gls{dvc}, figures and a report, and needs an
+experiment-log entry with the evidence and a takeaway, drafted by the assistant and approved by the
+researcher. An integrity test fails the suite if any record is missing or inconsistent.
 
 \section{Statistical analysis}
 \label{sec:statistics}
-\TODO{Seed replicates: mean, \gls{sd} and two-sided 95\,\% Student-$t$ \gls{ci}; one-way \gls{anova} across levels; right-censoring of windows still open at the run end (\repofile{analysis/seed_stats.m}, \repofile{analysis/anova_oneway.m}).}
+Stochastic variation was assessed with seed replicates (usually $n = 3$ per condition). Each quantity
+is reported as mean $\pm$ \gls{sd} with a two-sided \SI{95}{\percent} Student-$t$ \gls{ci}
+(\cref{eq:code-ci}, \repofile{analysis/seed_stats.m}); the $t$ quantile is appropriate for small $n$. Differences
+across levels of a parameter were tested with one-way \gls{anova} (\cref{eq:code-anova},
+\repofile{analysis/anova_oneway.m}), over levels with at least two replicates; single-run levels are reported
+but excluded from the test. A dormant window still open at the end of a run is right-censored: its
+length is a lower bound, which makes any effect it enters conservative.

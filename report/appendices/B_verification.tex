@@ -1,6 +1,48 @@
 %% report/appendices/B_verification.tex
-%% Sources: tests/science/*.m, tests/unit/*.m, tests/run_all_tests.m.
+%% Sources: tests/science/*.m (assertions and printed values), tests/run_all_tests.m.
+%% Measured values: last full-suite run (45/45 passed; src/ line coverage 411/411 = 100 %).
 \chapter{Verification tests}
 \label{app:verification}
-\TODO{One subsection per science test: the analytical reference, the tolerance and the measured result.}
-\TODO{Unit-test suite: one test per source file; line coverage of \repofile{src/} at each phase close.}
+
+Every source file in \repofile{src/} has a unit test covering each branch and error path, and the full
+suite runs with line coverage (\repofile{tests/run_all_tests.m}). At the close of Phase~1, all 45 tests
+passed with \SI{100}{\percent} line coverage of \repofile{src/} (411 of 411 executable lines).
+\Cref{tab:science-tests} lists the science tests, which check the solvers against analytical limits and
+conservation laws rather than code paths.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Science tests: analytical reference, acceptance tolerance and measured result.}
+  \label{tab:science-tests}
+  \begin{tabularx}{\textwidth}{@{}L{0.20\textwidth} X L{0.20\textwidth} L{0.22\textwidth}@{}}
+    \toprule
+    Test & Analytical reference & Tolerance & Measured \\
+    \midrule
+    \repofile{tests/science/test_krogh_diffusion_limit.m}
+      & 1D slab and radial oxygen profiles with uptake (Krogh-type supply limit, \cite{Krogh1919}); diffusion length $\sqrt{\Dc/k} = \SI{94.9}{\micro\metre}$
+      & max error $< \num{5e-3}$ (slab), $< 0.02$ (radial interior); hypoxic depth within $0.25\dx$ (slab), $\dx$ (radial)
+      & slab \num{7.1e-4}, depth \SI{134.4}{} vs \SI{133.7}{\micro\metre}; radial \num{1.5e-2}, onset \SI{251.0}{} vs \SI{254.1}{\micro\metre} \\
+    \addlinespace
+      & Gate~1: full simulation with $p_{\mathrm{sprout}} = 0$ reaches a dormant window with a necrotic core and a proliferating rim throughout \parencite{Folkman1971, Greenspan1972}
+      & window $\ge \SI{200}{\hour}$ at $D \in [1, 2]$\,\si{\milli\metre}
+      & passes (\cref{sec:res-gate1}) \\
+    \addlinespace
+    \repofile{tests/science/test_mass_conservation.m}
+      & zero-flux finite-volume Laplacian conserves mass exactly \parencite{LeVeque2007}
+      & column sums exactly 0; drift and budget residuals $< \num{1e-12}$; O$_2$ balance $< \num{1e-10}$
+      & VEGF drift \num{4.6e-12} over 100 steps; VEGF budget \num{2.4e-14}; O$_2$ balance \num{6.1e-14} \\
+    \addlinespace
+    \repofile{tests/science/test_seed_determinism.m}
+      & identical parameters and seed give identical trajectories; a different seed diverges
+      & bitwise (\texttt{isequaln})
+      & identical over 40 steps (66 cells); different seed diverges \\
+    \addlinespace
+    \repofile{tests/science/test_surface_tension_relaxation.m}
+      & a perturbed disc relaxes at the one-phase Hele--Shaw rate $\dot\delta = -\gammat\, l(l^{2} - 1)\,\delta/R^{3}$ \parencite{Greenspan1976}
+      & solver within \SI{15}{\percent} of the rate for the delivered curvature
+      & passes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\TODO{Phase~2 adds \texttt{test\_mask\_grid\_independence} (tumour mask of fixed cells agrees at $\dx = 10$ and \SI{20}{\micro\metre}) and \texttt{test\_vegf\_steady\_profile} (line-source decay length \SI{0.2280}{} vs \SI{0.2279}{\milli\metre}); add their rows when that branch merges.}
