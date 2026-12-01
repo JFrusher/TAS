@@ -143,3 +143,37 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D7](figures/D7.png) ([PDF](figures/D7.pdf))
 
+## D8 — A rate-limited void sink removes the one-step collapse without hollowing the tumour
+
+**Question:** With voids closing at dt/tau_void per step, is there any compaction step or necrosis wave, and does the core stay filled?
+
+**Runs:** 28 (`20261201T080218Z_64d07bf7`), 34 (`20261201T125458Z_9a9cd824`)
+
+**Log entry:** "2026-12-01 — Rate-limited void sink…" in `docs/EXPERIMENT_LOG.md`
+
+| per-step history | 28 | 34 |
+|---|---|---|
+| largest one-step hole loss [mm^2] | 0.894 | 1.88 |
+| largest 12 h necrotic gain | 2076 | 561 |
+| hole area at end [mm^2] | 0 | 0.006 |
+| D at end [mm] | 1.7 | 1.76 |
+
+![D8](figures/D8.png) ([PDF](figures/D8.pdf))
+
+## D9 — Gate 1 holds across seeds with the rate-limited void sink
+
+**Question:** Does every seed still show a dormant window at the Phase 1 diameter with the A-prime rule?
+
+**Runs:** 35 (`20261201T124619Z_cc03351c`), 36 (`20261201T124446Z_e3793d6f`), 37 (`20261201T124422Z_bc7d7d52`)
+
+**Log entry:** "2026-12-01 — Rate-limited void sink…" in `docs/EXPERIMENT_LOG.md`
+
+| all | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 260 | 18.3 | [214, 306] | 0 |
+| D in window [mm] | 3 | 1.12 | 0.000418 | [1.12, 1.12] | 0 |
+| onset [h] | 3 | 560 | 27.7 | [491, 629] | 0 |
+| D at end [mm] | 3 | 1.81 | 0.0521 | [1.68, 1.93] | 0 |
+
+![D9](figures/D9.png) ([PDF](figures/D9.pdf))
+

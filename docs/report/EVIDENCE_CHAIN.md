@@ -464,3 +464,41 @@
 ![shape_metrics.png](../../results/runs/20261201T104852Z_5a9c6364/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261201T104852Z_5a9c6364/figures/spatial_snapshots.png)
 
+## 2026-12-01 — Rate-limited void sink (Phase 2 step 2.0b, option A′): runs 34–37
+
+- **run_id / git_commit:** 34 `20261201T125458Z_9a9cd824` (seed 1, per-step history), 35 `20261201T124619Z_cc03351c` (seed 1), 36 `20261201T124446Z_e3793d6f` (seed 2), 37 `20261201T124422Z_bc7d7d52` (seed 3) / 3d3a8c4 (simulation code clean). All self-recorded. Run 38 (dx 10 µm) is still running.
+- **Hypothesis:**
+  - 34: limiting the enclosed-void sink to dt/τ_void of the void area per step removes run 28's one-step cavity collapse but keeps the inward pull of necrotic volume loss. Refuted if any step removes more than 0.1 mm² of enclosed void, any 12 h window gains more than 1000 necrotic cells, or hole area exceeds 0.2 mm² before 600 h.
+  - 35–37: Gate 1 survives. Each seed has a dormant window at D within 5 % of 1.10 mm and length within 25 % of 288 h.
+- **Change vs. previous run:** 2.0b first attempt (holes as free boundaries, runs 29–32) reverted to the 2.0a tissue flow; the enclosed-void sink is scaled by min(1, dt_bio/τ_void), with new `params.abm.tau_void` = 1/k_lys ≈ 33 h, `[Assumed — Phase Sweep Range]` ([Bull2020] necrosis duration 48 h, also assumed there).
+- **Evidence** (`docs/report/decisions/` D8, D9):
+  - 35–37 Gate 1: windows 276 / 240 / 264 h (324–600, 324–564, 312–576 h), **260 ± 18 h, 95 % CI [214, 306]** (Phase 1: 288 ± 24, CI [228, 348]); D in window 1.117 mm on all seeds (+1.5 %); onset 576 / 576 / 528 h, l = 3 / 3 / 2; D at 1200 h 1.76 / 1.79 / 1.86 mm. **Passes on every seed, within all stated bounds.**
+  - 34 per step: hole area at most 0.014 mm² before 600 h (run 29: 0.63 mm² at 576 h); largest gain over any 12 h window 561 necrotic cells (run 28: 2076). **These two criteria pass.**
+  - 34, first criterion: the largest one-step decrease of hole area is 1.88 mm² (at 1196.5 h), so the criterion **fails as stated**. Per-step trace: from 1196 h the enclosed area alternates 2.45 ↔ 4.3 mm² between consecutive steps while the closed footprint grows smoothly (2.425 → 2.440 → 2.445 mm²). A narrow channel into a ~1.9 mm² bay sits at the 2.0a closing width, so the mask seals and unseals the bay on alternate steps. The "loss" is the bay reopening, not flow: the rate-limited sink removes at most ~1.5 % (≈ 0.03 mm²) of it per sealed step. No compaction step and no necrosis wave follow (max 12 h gain 561). This flicker occurs in 41 steps after 924 h; under the old instant sink each sealed step would have been a run-28 dump.
+- **Author:** Claude (draft), 2026-12-01
+- **Takeaway:** supported for the physics: dormancy is restored (Gate 1 passes on all seeds, window ~10 % shorter than Phase 1, within seed spread) and the one-step collapse is gone. The run-34 hole-loss criterion was the wrong measure: it counts mask unsealing as loss. Open item: the seal of a channel at the closing width flickers step to step (2.0a residual: the seal threshold is resolved to one pixel); harmless under A′ but worth a hysteresis or a time-filter in Phase 3 metrics. Next: run 38 (grid refinement), then the Phase 2 vascular steps.
+
+**Run `20261201T124422Z_bc7d7d52`** — [report](../../results/runs/20261201T124422Z_bc7d7d52/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/spatial_snapshots.png)
+
+**Run `20261201T124446Z_e3793d6f`** — [report](../../results/runs/20261201T124446Z_e3793d6f/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T124446Z_e3793d6f/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T124446Z_e3793d6f/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T124446Z_e3793d6f/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T124446Z_e3793d6f/figures/spatial_snapshots.png)
+
+**Run `20261201T124619Z_cc03351c`** — [report](../../results/runs/20261201T124619Z_cc03351c/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T124619Z_cc03351c/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T124619Z_cc03351c/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T124619Z_cc03351c/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T124619Z_cc03351c/figures/spatial_snapshots.png)
+
+**Run `20261201T125458Z_9a9cd824`** — [report](../../results/runs/20261201T125458Z_9a9cd824/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T125458Z_9a9cd824/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T125458Z_9a9cd824/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T125458Z_9a9cd824/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T125458Z_9a9cd824/figures/spatial_snapshots.png)
+
