@@ -21,7 +21,8 @@ function vessels = apply_stress_collapse(vessels, sigma_map, params)
 %               compressive stress [Pa]; params.domain, params.vasc.sigma_collapse [Pa], params.vasc.r_min [mm]
 % OUTPUTS:      vessels with edges.stress_load [Pa] (stress at the segment midpoint) and edges.r_eff [mm]
 % ASSUMPTIONS:  A segment feels the stress of the pixel holding its midpoint. Radii below r_min snap to 0 (closed),
-%               which also keeps the viscosity law away from its 0.55 um singularity. Collapse is reversible:
+%               which also keeps the viscosity law away from its 0.55 um singularity; flow therefore stops at
+%               sigma_collapse (1 - r_min/r0), slightly below sigma_collapse (0.875 of it for an 8 um vessel). Collapse is reversible:
 %               r_eff follows the current stress (decompression reopens vessels, [Stylianopoulos2012]).
 %
 % PARAMETERS & UNITS:
