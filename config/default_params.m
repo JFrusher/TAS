@@ -87,6 +87,9 @@ params.gate.dRdt_max_um_per_h = 0.2;    % dormancy growth-rate limit [um/h] (SPE
 params.gate.min_dormant_h     = 200;    % minimum dormant window [h] (researcher decision)
 params.gate.slope_halfwidth_h = 24;     % half-width of the local dR/dt fit [h]
 
+% --- observables -----------------------------------------------------------------
+params.metrics.envelope_radius = 0.2;   % closing radius defining the tumour envelope for open-cavity area [mm] [Assumed — measurement scale, decision 2.0d]
+
 % --- reproducibility -------------------------------------------------------------
 params.seed = uint32(1);                % RNG seed for rng(seed, 'twister')
 end

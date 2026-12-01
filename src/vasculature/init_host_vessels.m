@@ -9,13 +9,14 @@ function vessels = init_host_vessels(params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   config/default_params.m (vasc.x_parent, vasc.r0_vessel, domain)
-%   - Downstream Callers:src/engine/init_simulation_state.m
+%   - Downstream Callers:src/vasculature/add_vessel_segment.m (field layout), src/engine/init_simulation_state.m
 %   - Coupled Modules:   src/vasculature/compute_vessel_source_map.m; Phase 2 sprouting/perfusion
 %   - Verification Test: tests/test_seed_determinism.m
 %
 % INPUTS:       params
 % OUTPUTS:      vessels.nodes (id, pos [mm], pressure, is_parent, is_tip),
-%               vessels.edges (node_a, node_b, r0 [mm], r_eff [mm], Q, zero_Q_time [h])
+%               vessels.edges (node_a, node_b, r0 [mm], r_eff [mm], Q, zero_Q_time [h], age [h], stress_load [Pa])
+%               — the SPEC 2.4 graph contract; new segments are appended by src/vasculature/add_vessel_segment.m
 % ASSUMPTIONS:  One node per grid-cell centre along each vertical vessel. Pressure and Q
 %               are NaN until the Phase 2 Poiseuille solver sets them; parent vessels count
 %               as perfused by definition (they are the flow boundary).
@@ -44,4 +45,6 @@ vessels.edges.r0          = params.vasc.r0_vessel * ones(ne, 1);
 vessels.edges.r_eff       = vessels.edges.r0;
 vessels.edges.Q           = nan(ne, 1);
 vessels.edges.zero_Q_time = zeros(ne, 1);
+vessels.edges.age         = zeros(ne, 1);
+vessels.edges.stress_load = zeros(ne, 1);
 end
