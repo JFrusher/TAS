@@ -80,7 +80,7 @@ params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation a
 params.vasc.x_parent  = [0.8, 5.2];     % parent host vessel x-positions [mm] (SPEC 2.3)
 params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
 params.vasc.p_sprout  = 0;              % maximum sprouting rate per vessel node [1/h]; 0 = angiogenesis off (Gate 1); Phase 2 runs: 0.02 (0.333e-3 /min) [Owen2009] Table 4
-params.vasc.K_v       = 1e-2;           % VEGF half-saturation for sprouting [-] [Assumed — Phase Sweep Range; default PENDING researcher decision (2.6 note)]
+params.vasc.K_v       = 1e-2;           % VEGF half-saturation for sprouting [-] [Assumed — Phase Sweep Range]; during dormancy v << K_v, so only p_sprout/K_v matters: a Phase 3 phase-diagram axis (researcher decision 2026-12-01)
 params.vasc.v_thresh  = 0;              % VEGF threshold below which no sprout starts [-] (SPEC 2.4) [Assumed — 0: the saturating form of [Owen2009] Eq. (7) needs no threshold]
 params.vasc.d_notch   = 0.2;            % Delta-Notch exclusion radius around a sprout [mm] [Owen2009] R_ex = 5 sites x 40 um
 params.vasc.r_sprout  = 4e-3;           % radius of a new sprout [mm] (4 um) [Assumed — capillary scale]

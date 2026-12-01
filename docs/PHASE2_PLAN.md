@@ -28,8 +28,9 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 ## 2.5 Pruning
 - [ ] Remove segments with Q = 0 or r_eff ≤ r_min for longer than T_prune. Unit tests (timer, removal, graph integrity).
 
-## 2.6 Sprout initiation (`step_sprouting`, part 1)
-- [ ] v > v_thresh, σ < σ_sprout_max, probability p_sprout·dt·v/(v + K_v), Delta–Notch spacing d_notch. Seeded unit tests.
+## 2.6 Sprout initiation (`initiate_sprouts`)
+- [x] Perfused, non-tip nodes with v > v_thresh and σ < σ_collapse sprout with probability dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7); Delta–Notch exclusion d_notch = 0.2 mm; new tip one grid step up ∇v. Unit test `test_initiate_sprouts.m` (gating, spacing, direction, binomial rate, determinism).
+- Finding (run 35 VEGF field): the parent vessels see v ≈ 7e-5 during dormancy (1/3000 of the tumour edge), so only p_sprout/K_v sets the sprouting rate (2 sprouts in 100 h at K_v = 1e-2, 22 at 1e-4). **Decision (researcher, 2026-12-01): p_sprout/K_v becomes a Phase 3 phase-diagram axis**; K_v = 1e-2 is a labelled default. Later options, not taken now: VEGF in physical units (so a literature K_v transfers), or sprouting from the host capillary bed.
 
 ## 2.7 Tip migration and branching (`step_sprouting`, part 2)
 - [ ] Chemotaxis up ∇v with a persistent random walk [Anderson1998]; branching when v > v_branch and age > T_branch. Unit tests.
