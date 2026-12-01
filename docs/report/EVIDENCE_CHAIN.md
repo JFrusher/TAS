@@ -30,7 +30,7 @@
   - D: D = 1.65 mm, but late dR/dt = 0.42 µm/h.
 - **Takeaway:** each run exposed a missing mechanism, not a tuning problem. D is in the band but still growing.
 - **Not registered:** the initial 200 h probe (P_host = 50) saved no files.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T100426Z_88e1b760`** — [report](../../results/runs/20261130T100426Z_88e1b760/REPORT.md)
 
@@ -47,7 +47,7 @@
 - **Change vs. previous run:** variant never resets `hyp_time`; both runs restart from the run D end state for 200 h.
 - **Evidence:** late dR/dt is 0.316 vs 0.315 µm/h, D is identical, and necrotic count is only +3 %.
 - **Takeaway:** refuted; the timer rule is unchanged.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T100432Z_88e1b760`** — [report](../../results/runs/20261130T100432Z_88e1b760/REPORT.md)
 
@@ -64,7 +64,7 @@
   - Lysis = 90 % of births.
   - Perimeter is 1.18× a circle's and steady.
 - **Takeaway:** thick-rim theory refuted. The earlier Greenspan estimate (D ≈ 1.44 mm) used the wrong edge O2; with the measured value it gives D ≈ 0.85 mm.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T100434Z_88e1b760`** — [report](../../results/runs/20261130T100434Z_88e1b760/REPORT.md)
 
@@ -78,7 +78,7 @@
   - The cavity grows 0.32 µm/h from ~240 h, about the same rate as the outer edge.
   - 48 h split of the cavity-edge change: lysis removal +27.1 µm, drift −3.7 µm, centroid −9.0 µm.
 - **Takeaway:** both theories refuted. The drift conserves an existing void, so dissolving necrotic layers grow it. Fix → run F.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T100431Z_88e1b760`** — [report](../../results/runs/20261130T100431Z_88e1b760/REPORT.md)
 
@@ -91,7 +91,7 @@
   - From 336 to 432 h, dR/dt was 0.06 µm/h, vs 0.17 µm/h in run E. The cavity closed to 14 px.
   - Crashed at t = 449.5 h with coincident cell centres. The 3 innermost necrotic cells sat inside that small void, A_in exceeded πr², and all three mapped to the centroid.
 - **Takeaway:** the mechanism works; the drift had a degenerate edge case. Fix: cells pushed inside the central r_cell disk keep their angle and radial order. Rerun as run G.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T101959Z_88e1b760`** — [report](../../results/runs/20261130T101959Z_88e1b760/REPORT.md)
 
@@ -106,7 +106,7 @@
   - Edge roughness then grows to 0.33 (E: 0.16) and the tumor splits into three lobes (816 h), then two (1200 h).
   - D peaks at 1.256 mm (912 h), then shrinks to 1.188 mm. Late dR/dt is −0.164 µm/h.
 - **Takeaway:** the cavity mechanism is confirmed and fixed. On its numbers, Gate 1 now passes (D in band, |dR/dt| < 0.2). But the late shape is lobed, far from the near-circular geometry the centroid-radial drift assumes (valid only while roughness ≲ 0.1, i.e. before ~600 h). Open: is the lobing real diffusion-limited fingering or an artefact of the centroid drift?
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T104228Z_88e1b760`** — [report](../../results/runs/20261130T104228Z_88e1b760/REPORT.md)
 ![10_runE_vs_runG.png](../../results/runs/20261130T104228Z_88e1b760/analysis/10_runE_vs_runG.png)
@@ -127,7 +127,7 @@
   - Deep empty clefts cut in from outside between lobes from about 384 h. At 452 h one reached the necrotic core, so the core became exterior to the flood-fill mask.
   - Crash at 452.0 h: 2 of 1201 lysis sinks fell outside the mask, at r ≈ 0.09 mm (near the core, not at the outer edge).
 - **Takeaway:** refuted. The lobes are not a centroid-drift artefact: shape-agnostic Darcy flow makes them worse. Working theory, not yet tested: Darcy flow with P = 0 and no surface tension is the classic unstable (Saffman–Taylor-type) setup, so a cell-adhesion surface-tension boundary condition is the candidate fix. Model decision pending with the researcher.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T110829Z_88e1b760`** — [report](../../results/runs/20261130T110829Z_88e1b760/REPORT.md)
 
@@ -142,7 +142,7 @@
   - Median stress was 9–10 kPa against σ_arrest = 6 kPa, so 82–84 % of cells were stress-arrested.
   - Mean O2 at cells was 0.11–0.19; almost all cells were hypoxic.
 - **Takeaway:** the fingering hypothesis is **untested**. Run I is mechanically pathological, not a test of the edge. Linear-spring repulsion has no hard core, so with long-range adhesion the many attracting neighbours outweigh the few repelling ones and the tissue implodes. Model decision pending with the researcher: stiffen repulsion (Hertz-like, as in [Drasdo2005]) before re-testing adhesion, or a milder adhesion setting.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T114432Z_92068ce4`** — [report](../../results/runs/20261130T114432Z_92068ce4/REPORT.md)
 ![growth_curves.png](../../results/runs/20261130T114432Z_92068ce4/figures/growth_curves.png)
@@ -161,7 +161,7 @@
   - From 288 h the edge fingered: roughness 0.03 → 0.27, perimeter 1.87×, six bumps, then deep slots.
   - Crash at 410 h (last good state): `solve_tissue_pressure:sinkOutside`. A slot reached the necrotic core, the core became exterior to the mask, and lysis sinks fell outside it. Last D = 0.960 mm, dR/dt = 0.49 µm/h.
 - **Takeaway:** refuted, and the crash diagnosis is the same as run H: fingering clefts reach the core and the Darcy sink then falls outside the tumor mask. Cell adhesion, even with a hard core, does not stop the edge fingering; it only shrinks the pre-fingering plateau (0.80 mm, below the 1–2 mm band). Next: a continuum surface-tension boundary condition, or treat fingering as real physics. Decision pending with the researcher.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T123220Z_92068ce4`** — [report](../../results/runs/20261130T123220Z_92068ce4/REPORT.md)
 
@@ -177,7 +177,7 @@
   - Both crashed on `solve_tissue_pressure:sinkOutside` once clefts reached the core: K at 433.5 h, L at 392.5 h (last good states).
   - Across all runs with snapshots (E, G, H, K, L), mode 5 grows exponentially at similar rates from ~150–250 h, whichever drift or flow model is used.
 - **Takeaway:** H_grid refuted, H_phys supported (one seed per grid, no replicates). The edge fingering is a physical, wavelength-selecting instability of this model, not a grid artefact. My own uniform-sink dispersion relation (`docs/LITERATURE_NOTES.md`) is therefore wrong for this model: it predicted grid-scale growth. The real instability is driven by O2-limited proliferation at the rim, which that derivation left out. Both crashes have the same diagnosis as runs H and J (a cleft reaches the necrotic core, the core becomes exterior, lysis sinks fall outside the mask). The open decision is no longer "artefact or physics" but how to treat a physical instability: add surface tension (cell–cell adhesion, P = γκ) as a physical parameter that sets a stability threshold, and/or make the flow robust to clefts reaching the core.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T142416Z_66c2a280`** — [report](../../results/runs/20261130T142416Z_66c2a280/REPORT.md)
 ![growth_curves.png](../../results/runs/20261130T142416Z_66c2a280/figures/growth_curves.png)
@@ -207,7 +207,7 @@
   - restore adhesion (0.1/0.2), whose packing shrinks the plateau below the band;
   - check explicit-step stability before trying larger γ (surface-tension relaxation is stiff ∝ l³/R³);
   - Gate 1 itself may need redefining, since this model may have no stable round plateau — researcher decision.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 
 **Run `20261130T153456Z_585129d4`** — [report](../../results/runs/20261130T153456Z_585129d4/REPORT.md)
 ![growth_curves.png](../../results/runs/20261130T153456Z_585129d4/figures/growth_curves.png)
@@ -260,7 +260,7 @@
     4. All 502 are inside the `enclosed` mask: morphological closing keeps a lone cell's pixel, so each becomes a tiny tumor island with its own Laplace–Young boundary.
     5. Replayed step: flow moves them 5.1 µm median, 33 µm max, at γ = 3e-5, and 0.000 / 0.3 µm at γ = 0. The main body moves 0.34 µm median, but up to 21.6 µm with γ against 1.8 µm without. So the γ term carries detached cells away; with κ from the smoothed mask, islands feel their neighbours' curvature and get a net push, which a closed body should not.
   - Isolated cells (no neighbour within 2 diameters), first time / count at end: Q 576 h / 261, R 624 h / 89, P 720 h / 42, S 912 h / 6, T never / 0. So shedding *falls* with γ. γ moves shed cells but does not detach them; what detaches them is not yet shown (no γ = 0 run exists at the current settings).
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 - **Takeaway:** (i) supported: every seed has a Gate 1 dormant window, 264–312 h at D ≈ 1.10 mm, followed by an instability (onset 528–576 h, l = 2–4, so the mode varies with seed). (ii) supported: dormancy lengthens with γ (≈ 290 → 504 → 912 h), and T stays round and dormant to the end with no step artefact. Q **crashed** at 1135 h: a shed single cell, carried by surface-tension flow, reached the domain edge, where `interp2` gives NaN. The root cause is in the model, not the edge: lone cells count as tumor islands in the Laplace–Young flow and are pushed by their neighbours' smoothed curvature. Fix is a researcher decision. Open: what sheds cells at small γ.
 
 **Run `20261130T185500Z_5df5b019`** — [report](../../results/runs/20261130T185500Z_5df5b019/REPORT.md)
@@ -307,7 +307,7 @@
   - U: snapshots bitwise-equal to Q up to 528 h; first difference at 576 h, the snapshot where Q has its first isolated cell. Completed 1200 h, D = 1.94 mm, max distance from centre 1.42 mm (Q at crash: 3.3 mm). Isolated cells (no neighbour within 2 diameters): first at 624 h, 17 at the end (Q 261). Gate 1 window unchanged: 264 h (300–564 h) at D 1.10 mm, passes.
   - Replay of Q's crash step with the fix: no NaN; shed cells move 0 µm median (max 0.6); main-body max kick 21.6 → 1.9 µm, the γ = 0 value (1.8).
   - V: first isolated cell at 480 h (Q 576 h), 20 at the end, max distance 1.75 mm. No dormant plateau in band: longest window 12 h (588–600 h, D 1.53 mm), Gate 1 fails. D = 2.07 mm at 1200 h.
-- **Author:** Claude (draft), 2026-11-30
+- **Author:** Claude (draft), 2026-11-30; approved by Jacob Frusher 2026-12-01
 - **Takeaway:** U supported: the fix removes the crash and changes nothing before the first shed cell, so runs P, R, S, T and Q's Gate 1 window stand. V supported in part: γ = 0 sheds earlier (480 vs 576 h), so cells detach by finger pinch-off, which surface tension delays; it does not shed *more* (20 at the end vs U's 17, the fair comparison now that islands no longer drift). New: without surface tension there is no dormant plateau at all (Gate 1 fails), so in this model γ is what makes the avascular dormancy. Next: researcher review of these entries; then the grid-refinement seed replicates at the new defaults.
 
 **Run `20261130T211319Z_5df5b019`** — [report](../../results/runs/20261130T211319Z_5df5b019/REPORT.md)
@@ -341,7 +341,7 @@
   - Ranges do not overlap: 264–312 h, 504–600 h, 888–912 h.
   - D in window is γ-independent: 1.10, 1.09, 1.08 mm. γ sets how long the plateau holds, not where it sits.
   - Onset follows the window: 544 ± 28 h, 720 ± 48 h, none by 1200 h at 3e-4 (max A_l stays below 0.1).
-- **Author:** Claude (draft), 2026-12-01
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-01
 - **Takeaway:** supported. Dormancy length rises with γ well beyond seed spread (p ≈ 2e-6), with the plateau diameter fixed at ≈ 1.1 mm. Caveat: γ = 3e-4 is fully right-censored, so its mean is a lower bound and the true effect is larger; resolving it needs runs longer than 1200 h at that level. Next: grid check W (D5), then the shed-cell and mode-phase metrics.
 
 **Run `20261201T001321Z_1bf9238a`** — [report](../../results/runs/20261201T001321Z_1bf9238a/REPORT.md)
@@ -384,7 +384,7 @@
   - **Onset resolution:** onsets are read from snapshots every 48 h (`params.time.snapshot_interval`), so 624 h is the snapshot after P's 576 h. The stated range (528–576 h) was narrower than the sampling allows, so this criterion could not distinguish a real shift from sampling.
   - **Metric bias across grids (measured):** re-projecting W's own cells onto the 20 µm grid gives a larger enclosed-area D: +1.7 % at 336 h, +7 % at 576 h, +35 % at 1152 h (2.52 vs 1.86 mm). `compute_tumor_masks` closes with a 3×3 stencil, so it bridges ~2 grid cells (40 µm at dx 20, 20 µm at dx 10) and adds a grid-cell rim. D's +1.4 % in the window is inside this bias; D after the onset (fingered edge) is not comparable across grids.
   - **Late necrosis wave (observed, cause unknown):** D falls 1.86 → 1.50 mm over 1152–1200 h. Not a mask artefact (cell-covered D falls 1.85 → 1.50, and the 20 µm projection falls too). Cell states: proliferating 1329 → 357 in one 12 h interval, then necrotic 3147 → 6202 in the next; lysis follows. P has the same synchronous wave, smaller and earlier (1104–1128 h: necrotic 2406 → 3578, D 1.79 → 1.71). Not investigated further.
-- **Author:** Claude (draft), 2026-12-01
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-01
 - **Takeaway:** partly supported. The dormant window is grid-converged (276 h vs 288 ± 24 h), at the same plateau diameter within the metric's own grid bias, and the instability mode is unchanged (l = 3). The onset criterion failed by one snapshot, which is the measurement resolution. Two open items for the researcher: (1) the enclosed-area mask is grid-dependent (3×3 closing in grid cells) and also drives the Laplace–Young flow in `apply_tissue_flow`, so post-onset D, and possibly the flow, depend on dx; a physical closing radius would remove this. (2) The late synchronous necrosis wave needs its own diagnosis (theory to test: O2 supply collapse, e.g. host-bed occlusion). Both are model decisions, not fixed here.
 
 **Run `20261201T050448Z_93eabbce`** — [report](../../results/runs/20261201T050448Z_93eabbce/REPORT.md)
@@ -416,7 +416,7 @@
   - Necrosis follows exactly T_nec = 6 h after the anoxic jump (1060.5 → 1066.5 h): +1673 necrotic cells in one step.
   - Maps (snapshots at 1056 and 1080 h): a ring around a ~1 mm² central cavity open to the exterior through a narrow channel becomes a four-armed star with a dense centre; anoxic cells line the centre and the arm cores.
   - Code: `apply_tissue_flow` puts every enclosed-void pixel in as a full sink (`q = enclosed & ~closed`), so one explicit step removes the whole void; lysis on pixels open to the exterior drives no flow (the run H–N cleft fix), so an open cavity accumulates until it seals.
-- **Author:** Claude (draft), 2026-12-01
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-01
 - **Takeaway:** supported. The late wave is a numerical/model artefact of two rules together: open cavities accumulate without flow, and sealed voids collapse without a rate limit. The seal moment depends on the 3×3 grid closing, which explains why the timing differs between P and W. The Gate 1 dormant window (ends ≈ 600 h) is before any such event and is unaffected. Fix decisions for the researcher: (1) closing radius in physical units (fixes grid dependence, not the dump); (2) how open cavities and void collapse should behave (needs a literature basis). Not fixed yet.
 
 **Run `20261201T080218Z_64d07bf7`** — [report](../../results/runs/20261201T080218Z_64d07bf7/REPORT.md)
