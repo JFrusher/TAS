@@ -1,0 +1,47 @@
+%% report/chapters/03_results.tex
+%% Sources: docs/report/decisions/{DECISIONS.md, stats.csv, anova.csv, events.csv}, docs/EXPERIMENT_LOG.md.
+%% Figures are the generated decision figures (graphicspath in preamble.tex).
+\chapter{Results}
+\label{ch:results}
+
+\section{Verification against analytical limits}
+\label{sec:res-verification}
+\TODO{Table: each science test, the analytical reference and the measured agreement (Krogh plateau, mass balance, VEGF decay length 0.2280 vs \SI{0.2279}{\milli\metre}, determinism).}
+
+\section{Phase 1: avascular dormancy}
+\label{sec:res-phase1}
+
+\subsection{Gate 1 holds across seeds}
+\label{sec:res-gate1}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D1.pdf}
+  \caption[Gate~1 dormant window across seeds]{Diameter against time for three seeds with the dormant
+    window marked (left) and its length per seed with the mean and 95\,\% \gls{ci} (right).
+    \TODO{final caption}}
+  \label{fig:d1}
+\end{figure}
+\TODO{Dormant window \SI{288 \pm 24}{\hour}, 95\,\% \gls{ci} [228, 348], at $D = \SI{1.10}{\milli\metre}$ ($n = 3$); \decision{D1}.}
+
+\subsection{Surface tension sets the length of dormancy}
+\label{sec:res-gamma}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D2.pdf}
+  \caption[Dormancy length against $\gammat$]{Dormant-window length and instability onset against
+    $\gammat$; triangles mark windows still open at \SI{1200}{\hour}. \TODO{final caption}}
+  \label{fig:d2}
+\end{figure}
+\TODO{One-way \gls{anova} $F(2,6) = 246.4$, $p = \num{1.7e-6}$; plateau diameter independent of $\gammat$; censoring at $\gammat = \num{3e-4}$; \decision{D2}.}
+
+\subsection{Crash fix, grid refinement and the late necrosis wave}
+\label{sec:res-robustness}
+\TODO{\decision{D3} (bitwise identity before the first shed cell), \decision{D5} (grid refinement), \decision{D6} (one-step cavity collapse, run~28).}
+
+\section{Phase 2: vascular network}
+\label{sec:res-phase2}
+\TODO{Gate~2: Kirchhoff conservation, vessel collapse above $\sigma_{\mathrm{collapse}}$, seed determinism; first angiogenic-switch runs.}
+
+\section{Phase 3: phase diagrams and scaling}
+\label{sec:res-phase3}
+\TODO{Regime classification, phase maps over the dimensionless groups, growth-exponent collapse.}

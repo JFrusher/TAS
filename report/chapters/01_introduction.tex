@@ -1,0 +1,35 @@
+%% report/chapters/01_introduction.tex
+%% Sources: SPEC.md §1 (objective, research questions), CITATION.bib.
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Motivation: the avascular limit and the angiogenic switch}
+\label{sec:intro-motivation}
+\TODO{Avascular tumours plateau at about \SIrange{1}{2}{\milli\metre}, limited by oxygen diffusion \parencite{Folkman1971}; growth beyond needs new vessels.}
+\TODO{Clinical relevance of dormancy and of the switch to vascular growth.}
+\TODO{Physical picture: Krogh-type diffusion limits \parencite{Krogh1919}, hypoxia \parencite{HockelVaupel2001}, solid stress \parencite{Helmlinger1997, Stylianopoulos2012}.}
+
+\section{Mathematical models of tumour growth and angiogenesis}
+\label{sec:intro-models}
+\TODO{Continuum free-boundary models \parencite{Greenspan1972, Greenspan1976}.}
+\TODO{Discrete and hybrid angiogenesis models \parencite{Anderson1998, Owen2009}; agent-based cell mechanics \parencite{Drasdo2005}.}
+\TODO{What these approaches leave open, motivating this work.}
+
+\section{Research questions}
+\label{sec:intro-questions}
+\TODO{Restate SPEC.md §1.2 as numbered questions, e.g.:}
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+  \item Does avascular dormancy emerge from coupled transport, cell rules and tissue mechanics, without a hard-coded size threshold?
+  \item Which mechanisms set the length of dormancy and the timing of the switch?
+  \item What phase diagram and growth-scaling laws describe the switch across dimensionless groups?
+\end{enumerate}
+
+\section{Approach and contributions}
+\label{sec:intro-contributions}
+\TODO{Hybrid \gls{pde}--\gls{abm} engine; verification-first workflow; recorded, reproducible runs; decision evidence with statistics.}
+
+\section{Thesis outline}
+\label{sec:intro-outline}
+\Cref{ch:methods} describes the model, its numerics and the verification and statistics protocol.
+\Cref{ch:results} reports verification against analytical limits and the results of each project phase.
+\Cref{ch:discussion} interprets the findings, states the limitations and outlines future work.

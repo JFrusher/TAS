@@ -1,0 +1,45 @@
+%% ============================================================================
+%% report/main.tex — thesis root. Build: `latexmk` (see .latexmkrc) or `make`.
+%% Structure: front matter -> IMRaD chapters -> bibliography -> appendices -> glossary.
+%% ============================================================================
+\documentclass[a4paper, 11pt, twoside, openright]{report}
+
+\input{metadata}                 % title, author, institution (read by hyperref)
+\input{preamble}                 % packages, layout, notation, glossary definitions
+
+\begin{document}
+
+%% ---- Front matter -----------------------------------------------------------
+\pagenumbering{roman}
+\include{frontmatter/titlepage}
+\include{frontmatter/declaration}
+\include{frontmatter/abstract}
+\include{frontmatter/acknowledgements}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\printnoidxglossary[type=symbols, style=symbolunits, title={List of Symbols}]
+\printnoidxglossary[type=abbreviations, style=long, title={Abbreviations}]
+\ifreportdraft\listoftodos[Outstanding notes]\fi
+
+%% ---- Main matter (IMRaD) ------------------------------------------------------
+\cleardoublepage
+\pagenumbering{arabic}
+\include{chapters/01_introduction}
+\include{chapters/02_methods}
+\include{chapters/03_results}
+\include{chapters/04_discussion}
+
+%% ---- Back matter -----------------------------------------------------------------
+\printbibliography[heading=bibintoc, title={References}]
+
+\appendix
+\include{appendices/A_parameters}
+\include{appendices/B_verification}
+\include{appendices/C_reproducibility}
+
+\glsaddallunused                 % skeleton: list every defined entry; remove once the text uses \gls
+\printnoidxglossary[style=altlist, title={Glossary}]
+
+\end{document}

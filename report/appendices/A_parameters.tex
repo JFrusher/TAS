@@ -1,0 +1,29 @@
+%% report/appendices/A_parameters.tex
+%% Source of truth: config/default_params.m and docs/PARAMETER_TABLE.md. Keep values in step.
+\chapter{Model parameters}
+\label{app:parameters}
+\TODO{Full table generated from \repofile{docs/PARAMETER_TABLE.md}; mark assumed and sweep-range values.}
+
+\begin{table}[htbp]
+  \centering
+  \begin{threeparttable}
+  \caption{Selected default parameters (\repofile{config/default_params.m}).}
+  \label{tab:params}
+  \begin{tabular}{@{}l l S[table-format=1.2e1] l l@{}}
+    \toprule
+    Symbol & Meaning & {Value} & Unit & Source \\
+    \midrule
+    $\Dc$     & oxygen diffusivity          & 7.2     & \si{\milli\metre\squared\per\hour} & \textcite{Grote1977} \\
+    $\Dv$     & VEGF diffusivity            & 0.036   & \si{\milli\metre\squared\per\hour} & \textcite{MacGabhann2004} \\
+    $\chyp$   & hypoxic threshold           & 0.25    & --  & \textcite{HockelVaupel2001} \\
+    $\cnec$   & necrotic threshold          & 0.05    & --  & assumed\tnote{a} \\
+    $\sigarrest$ & proliferation arrest stress & 6.0e3 & \si{\pascal} & \textcite{Helmlinger1997} \\
+    $\gammat$ & surface-tension coefficient & 3.0e-5  & \si{\milli\metre\cubed\per\hour} & sweep range\tnote{b} \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[a] Assumed value; see \repofile{docs/PARAMETER_TABLE.md}.
+    \item[b] Phase~2 sweep axis over \SIrange{3e-5}{3.7e-4}{\milli\metre\cubed\per\hour} \parencite{Mombach2005}.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}

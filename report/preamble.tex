@@ -1,0 +1,314 @@
+%% ============================================================================
+%% report/preamble.tex
+%% Packages, layout, notation and project macros for the thesis.
+%% Engine: LuaLaTeX (fontspec / unicode-math). Bibliography: biblatex + biber,
+%% reading the repository's master bibliography ../CITATION.bib directly.
+%% Load order matters: maths -> fonts -> ... -> biblatex -> hyperref -> cleveref -> glossaries.
+%% ============================================================================
+
+%% ---------------------------------------------------------------------------
+%% 0. Engine guard and draft switch
+%% ---------------------------------------------------------------------------
+\RequirePackage{iftex}
+\RequireLuaTeX                                   % fontspec/unicode-math need LuaLaTeX (or XeLaTeX)
+
+\newif\ifreportdraft
+\reportdrafttrue                                 % \reportdraftfalse for the submitted version:
+                                                 % hides todo notes and line numbers
+
+%% ---------------------------------------------------------------------------
+%% 1. Language and quotation marks
+%% ---------------------------------------------------------------------------
+\usepackage[british]{babel}
+\usepackage[style=british]{csquotes}             % \enquote{...}; required by biblatex
+
+%% ---------------------------------------------------------------------------
+%% 2. Mathematics (amsmath family must precede unicode-math)
+%% ---------------------------------------------------------------------------
+\usepackage{mathtools}                           % loads amsmath; \DeclarePairedDelimiter, \coloneqq
+\usepackage{amsthm}
+
+%% ---------------------------------------------------------------------------
+%% 3. Fonts (OpenType via fontspec; Latin Modern ships with TeX Live)
+%% ---------------------------------------------------------------------------
+\usepackage{fontspec}
+\usepackage[math-style=ISO, bold-style=ISO]{unicode-math}   % upright constants/operators, ISO 80000-2
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+\setmathfont{Latin Modern Math}
+\usepackage[final]{microtype}                    % protrusion and font expansion
+
+%% ---------------------------------------------------------------------------
+%% 4. Page layout (A4, two-sided thesis)
+%% ---------------------------------------------------------------------------
+\usepackage[a4paper,
+            inner=30mm, outer=25mm,
+            top=30mm, bottom=30mm,
+            headheight=15pt, headsep=10mm,
+            footskip=12mm]{geometry}
+\usepackage{setspace}
+\onehalfspacing                                  % common UK thesis requirement; \singlespacing for drafts
+\usepackage{emptypage}                           % no headers on blank left-hand pages
+\usepackage[nottoc, notbib]{tocbibind}           % LoF/LoT in the ToC; bibliography added by biblatex
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\nouppercase{\leftmark}}
+\fancyhead[RO]{\small\nouppercase{\rightmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Huge}{\large\MakeUppercase{\chaptertitlename}~\thechapter}{1ex}{}
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+%% ---------------------------------------------------------------------------
+%% 5. Units (siunitx v3)
+%% ---------------------------------------------------------------------------
+\usepackage{siunitx}
+\sisetup{
+  per-mode            = symbol,
+  range-phrase        = {\,--\,},
+  range-units         = single,
+  list-units          = single,
+  separate-uncertainty= true,
+  group-minimum-digits= 4,
+  exponent-product    = \times,
+}
+\DeclareSIUnit\mmHg{mmHg}
+\DeclareSIUnit\dyn{dyn}
+\DeclareSIUnit\centipoise{cP}
+\DeclareSIUnit\hour{h}
+
+%% ---------------------------------------------------------------------------
+%% 6. Colour (Okabe--Ito colour-blind-safe palette, as used by analysis/plot_*.m)
+%% ---------------------------------------------------------------------------
+\usepackage[dvipsnames]{xcolor}
+\definecolor{oiBlack}{RGB}{0,0,0}
+\definecolor{oiOrange}{RGB}{230,159,0}
+\definecolor{oiSkyBlue}{RGB}{86,180,233}
+\definecolor{oiGreen}{RGB}{0,158,115}
+\definecolor{oiYellow}{RGB}{240,228,66}
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiVermillion}{RGB}{213,94,0}
+\definecolor{oiPurple}{RGB}{204,121,167}
+\colorlet{linkcolour}{oiBlue}
+\colorlet{citecolour}{oiGreen}
+
+%% ---------------------------------------------------------------------------
+%% 7. Figures and captions
+%% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+% Figures are referenced in place, so the report always shows the latest generated
+% version (regenerated by analysis/rebuild_run_records.m). Report-only figures go in figures/.
+\graphicspath{%
+  {figures/}%
+  {../docs/report/decisions/figures/}%
+  {../docs/report/figures/}%
+  {../results/runs/}%
+}
+\usepackage{float}
+\usepackage[font=small, labelfont=bf, format=hang, skip=6pt]{caption}
+\usepackage[font=small]{subcaption}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+
+%% ---------------------------------------------------------------------------
+%% 8. Tables
+%% ---------------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{threeparttable}                      % table notes
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+%% ---------------------------------------------------------------------------
+%% 9. Diagrams and plots
+%% ---------------------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds, shapes.geometric, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+%% ---------------------------------------------------------------------------
+%% 10. Algorithms and code listings
+%% ---------------------------------------------------------------------------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\lstdefinestyle{matlab}{
+  language        = Matlab,
+  basicstyle      = \ttfamily\small,
+  keywordstyle    = \color{oiBlue}\bfseries,
+  commentstyle    = \color{oiGreen}\itshape,
+  stringstyle     = \color{oiVermillion},
+  numbers         = left,
+  numberstyle     = \tiny\color{gray},
+  frame           = lines,
+  breaklines      = true,
+  showstringspaces= false,
+  columns         = fullflexible,
+  keepspaces      = true,
+}
+\lstset{style=matlab}
+
+%% ---------------------------------------------------------------------------
+%% 11. Lists
+%% ---------------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+
+%% ---------------------------------------------------------------------------
+%% 12. Theorem-like environments and evidence boxes
+%%     The boxes mirror the EXPERIMENT_LOG fields (hypothesis -> evidence -> takeaway).
+%% ---------------------------------------------------------------------------
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{assumption}{Assumption}[chapter]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\usepackage[most]{tcolorbox}
+\tcbset{reportbox/.style={enhanced, breakable, boxrule=0.5pt, arc=1mm, left=2mm, right=2mm,
+                          fonttitle=\bfseries\small, fontupper=\small}}
+\newtcolorbox{hypothesisbox}[1][]{reportbox, colback=oiSkyBlue!8, colframe=oiBlue, title={Hypothesis}, #1}
+\newtcolorbox{evidencebox}[1][]{reportbox, colback=oiOrange!8, colframe=oiOrange!80!black, title={Evidence}, #1}
+\newtcolorbox{takeawaybox}[1][]{reportbox, colback=oiGreen!8, colframe=oiGreen!80!black, title={Takeaway}, #1}
+
+%% ---------------------------------------------------------------------------
+%% 13. Drafting aids (hidden when \reportdraftfalse)
+%% ---------------------------------------------------------------------------
+\ifreportdraft
+  \usepackage[colorinlistoftodos, textsize=footnotesize]{todonotes}
+  \usepackage{lineno}
+  \linenumbers
+\else
+  \usepackage[disable]{todonotes}
+\fi
+\newcommand{\TODO}[1]{\todo[inline, color=oiYellow!40]{TODO: #1}}
+\newcommand{\CITEME}[1][]{\todo[color=oiOrange!40]{citation needed#1}}
+\newcommand{\FIXME}[1]{\todo[color=oiVermillion!30]{FIX: #1}}
+
+%% ---------------------------------------------------------------------------
+%% 14. Bibliography (biblatex + biber, author--year; single source of truth)
+%% ---------------------------------------------------------------------------
+\usepackage[
+  backend      = biber,
+  style        = authoryear-comp,
+  sorting      = nyt,
+  maxcitenames = 2,
+  mincitenames = 1,
+  maxbibnames  = 10,
+  minbibnames  = 7,
+  uniquelist   = false,
+  uniquename   = false,
+  dashed       = false,
+  doi          = true,
+  isbn         = false,
+  url          = false,
+  eprint       = false,
+  backref      = true,
+]{biblatex}
+\addbibresource{../CITATION.bib}                 % every \cite key must exist there (CLAUDE.md §3)
+\DeclareFieldFormat{titlecase}{#1}               % keep titles as written in CITATION.bib
+\AtEveryBibitem{\clearfield{note}}               % CITATION.bib notes are code provenance ("Used for: ..."), not for readers
+
+%% ---------------------------------------------------------------------------
+%% 15. Hyperlinks and cross-references (hyperref late; cleveref after it)
+%% ---------------------------------------------------------------------------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks  = true,
+  linkcolor   = linkcolour,
+  citecolor   = citecolour,
+  urlcolor    = linkcolour,
+  pdftitle    = {\ThesisTitle},
+  pdfauthor   = {\ThesisAuthor},
+  pdfsubject  = {\ThesisSubject},
+  pdfkeywords = {\ThesisKeywords},
+  bookmarksnumbered = true,
+}
+\usepackage{bookmark}
+\usepackage[capitalise, noabbrev, nameinlink]{cleveref}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{equation}{Equation}{Equations}
+
+%% ---------------------------------------------------------------------------
+%% 16. Glossary, abbreviations and list of symbols (glossaries-extra, no external indexer)
+%% ---------------------------------------------------------------------------
+\usepackage[abbreviations, symbols, toc, nogroupskip, nopostdot=false]{glossaries-extra}
+\setabbreviationstyle{long-short}
+\makenoidxglossaries
+% Symbols list: Symbol | Description | Unit (the unit is stored in the entry's `symbol' field).
+\newglossarystyle{symbolunits}{%
+  \setglossarystyle{long3col}%
+  \renewenvironment{theglossary}%
+    {\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}
+                         >{\raggedright\arraybackslash}p{0.60\textwidth}
+                         >{\raggedright\arraybackslash}p{0.18\textwidth}@{}}}%
+    {\end{longtable}}%
+  \renewcommand*{\glossaryheader}{%
+    \toprule\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\\midrule\endhead
+    \bottomrule\endfoot}%
+  \renewcommand*{\glossentry}[2]{%
+    \glstarget{##1}{\glossentryname{##1}} & \glossentrydesc{##1} & \glossentrysymbol{##1}\tabularnewline}%
+  \renewcommand*{\subglossentry}[3]{\glossentry{##2}{##3}}%
+}
+% Entries are read at the end of this file (section 19): they use the notation macros of section 17.
+
+%% ---------------------------------------------------------------------------
+%% 17. Notation (model symbols as macros, so a notation change is one edit)
+%%     Names follow config/default_params.m; units in docs/PARAMETER_TABLE.md.
+%% ---------------------------------------------------------------------------
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}                     % upright differential
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}       % partial derivative
+\newcommand{\vect}[1]{\symbf{#1}}                           % vector
+\newcommand{\grad}{\nabla}
+\newcommand{\lap}{\nabla^{2}}
+\DeclareMathOperator{\divg}{div}
+\newcommand{\e}{\mathrm{e}}
+
+\newcommand{\Oxy}{c}                                        % oxygen, normalised by vessel O2
+\newcommand{\Vegf}{v}                                       % VEGF, normalised
+\newcommand{\Dc}{D_{c}}
+\newcommand{\Dv}{D_{v}}
+\newcommand{\cblood}{c_{\mathrm{b}}}
+\newcommand{\chyp}{c_{\mathrm{hyp}}}
+\newcommand{\cnec}{c_{\mathrm{nec}}}
+\newcommand{\Tnec}{T_{\mathrm{nec}}}
+\newcommand{\Tcycle}{T_{\mathrm{cycle}}}
+\newcommand{\rcell}{r_{\mathrm{cell}}}
+\newcommand{\Reff}{R_{\mathrm{eff}}}
+\newcommand{\phiv}{\phi_{\mathrm{viable}}}
+\newcommand{\phihyp}{\phi_{\mathrm{hyp}}}
+\newcommand{\sigarrest}{\sigma_{\mathrm{arrest}}}
+\newcommand{\gammat}{\gamma}                                % surface-tension coefficient (mm^3/h)
+\newcommand{\dtbio}{\Delta t_{\mathrm{bio}}}
+\newcommand{\dx}{\Delta x}
+
+%% ---------------------------------------------------------------------------
+%% 18. Provenance macros (link text in the report to the repository record)
+%% ---------------------------------------------------------------------------
+\newcommand{\repofile}[1]{\href{\RepoURL/blob/main/#1}{\nolinkurl{#1}}}          % a file in the repo
+\newcommand{\runid}[1]{\href{\RepoURL/blob/main/results/runs/#1/REPORT.md}{\nolinkurl{#1}}}  % a recorded run
+\newcommand{\decision}[1]{\href{\RepoURL/blob/main/docs/report/decisions/DECISIONS.md}{decision~#1}}
+\newcommand{\paramref}[1]{\texttt{\detokenize{#1}}}                               % a params.* field
+
+%% ---------------------------------------------------------------------------
+%% 19. Glossary entries (after the notation macros they use)
+%% ---------------------------------------------------------------------------
+\input{glossary}

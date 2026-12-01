@@ -1,0 +1,83 @@
+%% report/chapters/02_methods.tex
+%% Sources: SPEC.md §2–5, file headers in src/, config/default_params.m, docs/LITERATURE_NOTES.md.
+%% Keep equations in step with the code; cite the implementing file with \repofile{...}.
+\chapter{Methods}
+\label{ch:methods}
+
+\section{Model overview}
+\label{sec:model-overview}
+\TODO{Architecture figure (TikZ): continuum layer (O$_2$, VEGF) $\leftrightarrow$ cell layer \gls{abm} $\leftrightarrow$ vascular graph; operator splitting per $\dtbio$ (\repofile{src/engine/step_simulation.m}).}
+\TODO{Order of operations within a step; which fields lag by one step.}
+
+\section{Spatial domain and discretisation}
+\label{sec:domain}
+\TODO{Square domain of \SI{6}{\milli\metre}, $\dx = \SI{20}{\micro\metre}$, $\dtbio = \SI{0.5}{\hour}$; cell-centred finite-volume Laplacian with no-flux boundaries (\repofile{src/pde/build_neumann_laplacian.m}).}
+
+\section{Oxygen transport}
+\label{sec:oxygen}
+Oxygen relaxes on a time scale far below $\dtbio$, so it is solved at quasi-steady state
+(\repofile{src/pde/step_oxygen_pde.m}):
+\begin{equation}
+  -\Dc\lap\Oxy + (U + P)\,\Oxy = P\,\cblood,
+  \qquad U = k_{\mathrm{up}}\,\phiv + \lambda_{\mathrm{host}}\,H,
+  \qquad P = P_{c}\,\chi_{\mathrm{vessel}} + P_{\mathrm{host}}\,H,
+  \label{eq:oxygen}
+\end{equation}
+where $H$ is the host capillary bed (\gls{host-bed}) and $\chi_{\mathrm{vessel}}$ marks perfused vessels.
+\TODO{Parameter values and sources (\cref{app:parameters}); derivation of the quasi-steady assumption.}
+
+\section{VEGF transport}
+\label{sec:vegf}
+VEGF is advanced with backward Euler, which is unconditionally stable and preserves non-negativity
+(\repofile{src/pde/step_vegf_pde.m}):
+\begin{equation}
+  \pd{\Vegf}{t} = \Dv\lap\Vegf + k_{\mathrm{sec}}\,\phihyp\,\rho(\Oxy) - \bigl(k_{\mathrm{up},v}\,\chi_{\mathrm{vessel}} + \lambda_{v}\bigr)\Vegf,
+  \qquad \rho(\Oxy) = \min\Bigl(\max\Bigl(\tfrac{\chyp - \Oxy}{\chyp - \cnec}, 0\Bigr), 1\Bigr).
+  \label{eq:vegf}
+\end{equation}
+
+\section{Tumour cell agent-based model}
+\label{sec:abm}
+\subsection{Phenotype rules}
+\TODO{Proliferating, hypoxic/quiescent and necrotic states: $\Oxy \ge \chyp$ and $\sigma < \sigarrest$ to proliferate; necrosis after $\Tnec$ of anoxia ($\Oxy < \cnec$) (\repofile{src/abm/update_cell_states.m}).}
+\subsection{Division and necrotic lysis}
+\TODO{Division after $\Tcycle$; lysis of necrotic area at rate $k_{\mathrm{lys}}$ (\repofile{src/abm/divide_cells.m}, \repofile{src/abm/lyse_necrotic_cells.m}).}
+\subsection{Cell mechanics}
+\TODO{Repulsion--adhesion contact forces \parencite{Drasdo2005}; stress readout (\repofile{src/abm/compute_solid_stress.m}).}
+
+\section{Tissue flow and surface tension}
+\label{sec:tissue-flow}
+Area freed by necrotic lysis is closed by an incompressible Darcy flow \parencite{Greenspan1976}
+with Laplace--Young pressure on the free boundary (\repofile{src/abm/apply_tissue_flow.m}):
+\begin{equation}
+  \vect{u} = -\grad P, \qquad \lap P = q \ \text{in the tumour}, \qquad P = \gammat\,\dtbio\,\kappa \ \text{on its boundary},
+  \label{eq:darcy}
+\end{equation}
+with $q$ the lysis sink density and $\kappa$ the smoothed boundary curvature.
+\TODO{Treatment of interior voids and open cavities: update after the Phase~2 step 2.0b decision (\decision{D6}).}
+\TODO{Explicit-step stability bound for $\gammat$; mapping of $\gammat$ to measured tissue $\sigma/\eta$ \parencite{Mombach2005}.}
+
+\section{Vascular network}
+\label{sec:vasculature}
+\TODO{Phase~2: graph representation; sprouting with Delta--Notch exclusion; chemotactic tip migration; anastomosis; Poiseuille flow with in vivo viscosity; stress-induced collapse and pruning \parencite{Anderson1998, Owen2009, Stylianopoulos2012}.}
+
+\section{Observables}
+\label{sec:observables}
+\begin{definition}[Effective radius and dormant window]
+  $\Reff = \sqrt{A/\pi}$, with $A$ the enclosed tumour area. The \gls{dormant-window} is the longest
+  interval with $2\Reff \in [\SI{1}{\milli\metre}, \SI{2}{\milli\metre}]$ and
+  $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$ (\repofile{src/metrics/compute_dormant_window.m}).
+\end{definition}
+\TODO{Instability onset (edge modes), shedding, phase-diagram observables (Phase~3).}
+
+\section{Verification strategy}
+\label{sec:verification}
+\TODO{Physics first: analytical limits before new mechanisms (Krogh limit, mass conservation, steady VEGF profile, surface-tension relaxation, mask grid independence, seed determinism); unit tests with full line coverage (\cref{app:verification}).}
+
+\section{Reproducibility and run records}
+\label{sec:runrecords}
+\TODO{Recorded runs only through \repofile{experiments/}: stated hypothesis, committed code, manifest, \gls{dvc} data, experiment-log entry approved by the researcher (\cref{app:reproducibility}).}
+
+\section{Statistical analysis}
+\label{sec:statistics}
+\TODO{Seed replicates: mean, \gls{sd} and two-sided 95\,\% Student-$t$ \gls{ci}; one-way \gls{anova} across levels; right-censoring of windows still open at the run end (\repofile{analysis/seed_stats.m}, \repofile{analysis/anova_oneway.m}).}
