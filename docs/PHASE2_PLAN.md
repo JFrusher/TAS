@@ -52,7 +52,11 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - **Decisions (researcher, 2026-12-01):** (A) parents moved to x = 2.0/4.0 mm; check run with p_sprout = 0 gives the same dormant size (D at 600 h 1.133 vs 1.129 mm); (B) pressure falls along each parent, inlet P_in at y = 0, outlet P_out at y = Ly; (C) tip branching after [Anderson1998] (2.7). Notch fix: exclusion around active tips and sprout bases, candidates perfused by flow (2.6).
 
 ## 2.11 First recorded angiogenesis runs
-- [ ] p_sprout > 0 with a stated hypothesis (dormancy → vascular growth switch); evidence decisions D7+.
+- [ ] Plan (researcher: "move on", 2026-12-01). Six recorded runs at dx 20 µm, 1200 h, current defaults (parents at x = 2.0/4.0 mm, pressure falling along each parent, branching on):
+  - **Runs 40–42, avascular control** (p_sprout = 0, seeds 1–3): Gate 1 holds in the new geometry — dormant window within ±25 % of 260 h (runs 35–37) and D in window within 2 % of 1.117 mm on every seed. Needed because runs 35–37 used the old geometry.
+  - **Runs 43–45, angiogenesis** (p_sprout = 0.02 /h [Owen2009], K_v = 1e-2, k_branch = 1/18 h⁻¹, seeds 1–3): a vascular switch. Perfused neo-vessels enter the tumour envelope during dormancy, and growth restarts earlier than in the matched-seed control. Refuted if the onset is not earlier than the control on at least 2 of 3 seeds, or if no perfused sprout node lies inside the tumour envelope by 600 h. Late size is read from cell count and A_closed, not the hole-filled D (D10).
+  - Also checked: the 2.0d revisit trigger (switch time vs open-cavity time) and how often perfusion flickers (perfused count swinging 3–4× in a day in the smoke test).
+  - Evidence decisions D11 (control) and D12 (switch).
 
 ## 2.12 Phase close
 - [ ] Full suite with coverage; EXPERIMENT_LOG entries approved; `dvc push`.
