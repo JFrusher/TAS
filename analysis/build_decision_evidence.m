@@ -12,7 +12,7 @@ function build_decision_evidence(root)
 %   - Downstream Callers:analysis/rebuild_run_records.m
 %   - Coupled Modules:   analysis/plot_seed_replicates.m, analysis/plot_gamma_dose_response.m,
 %                        analysis/plot_fix_identity.m, analysis/plot_gamma_literature_range.m,
-%                        analysis/plot_void_collapse.m
+%                        analysis/plot_void_collapse.m, analysis/plot_hole_rule_comparison.m
 %   - Verification Test: tests/unit/test_decision_stats.m
 %
 % INPUTS:       root — repository root
@@ -77,6 +77,19 @@ for d = decision_registry()
                        sprintf('| live anoxic cells | %d -> %d (peak at %g h) |', ev.anoxic_before, ev.anoxic_peak, ev.t_anoxic_peak), ...
                        sprintf('| necrotic gain within 12 h | %d |', ev.dN_nec), ''}]; %#ok<AGROW>
             for f = fieldnames(ev)', events{end + 1} = sprintf('%s,%s,%.6g,%s', d.id, f{1}, ev.(f{1}), d.runs{1}); end %#ok<AGROW>
+        case 'rule_compare'
+            R = cellfun(@(id) load(fullfile(root, 'results', 'runs', id, 'snapshots.mat'), 'results'), d.runs(1:2));
+            ev = plot_hole_rule_comparison(R(1).results.history, R(2).results.history, lab(1:2), fullfile(fig, png));
+            md = [md, {sprintf('| per-step history | %s | %s |', lab{1:2}), '|---|---|---|', ...
+                       sprintf('| largest one-step hole loss [mm^2] | %.3g | %.3g |', ev.max_void_drop_mm2), ...
+                       sprintf('| largest 12 h necrotic gain | %d | %d |', ev.max_nec_gain_12h), ...
+                       sprintf('| hole area at end [mm^2] | %.3g | %.3g |', ev.hole_end_mm2), ...
+                       sprintf('| D at end [mm] | %.3g | %.3g |', ev.D_end_mm), ''}]; %#ok<AGROW>
+            for k = 1:2
+                for f = {'max_void_drop_mm2', 'max_nec_gain_12h', 'hole_end_mm2', 'D_end_mm'}
+                    events{end + 1} = sprintf('%s,%s,%.6g,%s', d.id, f{1}, ev(k).(f{1}), d.runs{k}); %#ok<AGROW>
+                end
+            end
         case 'gamma_range'
             P = load(fullfile(root, 'results', 'runs', d.runs{1}, 'snapshots.mat'), 'params'); p = P.params;
             gmax = p.pde.curv_smooth^3 * exp(1.5) / (3^1.5 * p.time.dt_bio);   % same bound as src/abm/apply_tissue_flow.m

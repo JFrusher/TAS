@@ -44,7 +44,7 @@ end
 %% decision_registry: ids unique, kinds known, every run_id is a recorded run
 d = decision_registry();
 assert(numel(unique({d.id})) == numel(d));
-assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace'})));
+assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace', 'rule_compare'})));
 ids = unique([d.runs]);
 assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
 
@@ -68,7 +68,12 @@ ps = small_test_params(); cl = struct('pos', [0.5 0.5; 0.52 0.5], 'state', uint8
 ev = plot_void_collapse(h, struct('t', {0, 12}, 'cells', {cl, cl}), ps, fullfile(out, 'v.png'));
 assert(ev.t_void == 5 && ev.void_mm2 == 1 && ev.void_next_mm2 == 0 && abs(ev.dA_closed + 0.1) < 1e-12);
 assert(ev.anoxic_before == 10 && ev.anoxic_peak == 100 && ev.t_anoxic_peak == 5.5 && ev.dN_nec == 50);
-for f = {'s', 'g', 'f', 'l', 'v'}
+h2 = h; for i = 1:n, h2(i).R_eff = 0.5; h2(i).A_enclosed = h2(i).A_closed; end
+for i = 1:n, h(i).R_eff = 0.5 + tt(i) / 100; end
+ec = plot_hole_rule_comparison(h, h2, {'a', 'b'}, fullfile(out, 'c.png'));
+assert(ec(1).max_void_drop_mm2 == 1 && ec(2).max_void_drop_mm2 == 0 && ec(1).max_nec_gain_12h == 50 && ec(2).max_nec_gain_12h == 50);
+assert(ec(1).hole_end_mm2 == 0 && abs(ec(1).D_end_mm - 1.4) < 1e-12 && ec(2).D_end_mm == 1);
+for f = {'s', 'g', 'f', 'l', 'v', 'c'}
     assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
 end
 rmdir(out, 's');
