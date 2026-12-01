@@ -115,3 +115,52 @@ Search-level only, not cited: compression-plate tissue surface tensions span ≈
 
 - **Sweep range:** γ ∈ [3e-5, 3.7e-4] mm³/h, i.e. from the Gate 1 minimum up to the explicit-step bound. This includes the neural-retina value, 1.8e-4.
 - The hydra-derived value, 6e-3, is 16× above the explicit bound. Reaching it would need an implicit (or sub-stepped) surface-tension update. That is a numerical change, to be decided before Phase 2 if the sweep should go that high.
+
+## 2026-12-01 — Phase 2 vascular parameters (steps 2.3–2.8): sources read, proposed values
+
+Proposals only: nothing here is in `config/` yet. Each value needs researcher approval before its step is coded.
+
+### DOIs checked on Crossref (metadata only)
+- [Owen2009] 10.1007/s00285-008-0213-z — J Math Biol 58(4–5):689–721 (Crossref issue date 2008; volume year 2009).
+- [Stylianopoulos2012] 10.1073/pnas.1213353109 — PNAS 109(38):15101–15108.
+- [Pries2001] 10.1152/ajpheart.2001.281.3.H1015 — Am J Physiol Heart Circ Physiol 281(3):H1015–H1025.
+- [Padera2004] 10.1038/427695a — Nature 427(6976):695.
+
+### What was actually read
+**[Owen2009]**, full text (Oxford Research Archive PDF, text extracted locally). Quotes are from the PDF text, with table/equation numbers.
+- Flow, App. A.3, Eq. (18): "laminar steady Poiseuille flow", Q = πR⁴ΔP / (8 µ(R, H) L), with µ = µ0·µrel(R, H) "a haematocrit and radius dependent blood viscosity [40]" (= [Pries2001]); µrel given by Eqs. (19)–(21). Nodal pressures from mass conservation at every non-boundary node with "specified inflow and outflow pressures (Pin and Pout)".
+- Table 3: "Pin 25 (mmHg)", "Pout 15 (mmHg)", "Hin 0.45", "µ0 1.2 (g cm min−2)" (units as printed; they are not viscosity units — the plasma value 1.2 is presumably cP; to be checked against [Pries2001] before use), "RMIN 1 (µm)", "RMAX 50 (µm)".
+- Pruning, Sect. 2.1: "if the wall shear stress in a vessel falls below a threshold value, τw^crit, then a timer starts … If the timer remains active for longer than a prescribed period, Tprune … then that branch is removed". The threshold was chosen "an order of magnitude less than the typical WSS seen in our basic simulations". Table 3: "τw^crit 8.3̇ (dynes cm−2)", "Tprune 4,000 (min)". τw = RΔP/L.
+- Sprouting, Sect. 2.2, Eq. (7): P_sprout = Δt · P_sprout^max · V / (V_sprout + V), zero if the cell count at the site exceeds E_m, and zero within "a radius of exclusion, Rex" of another sprout ("lateral inhibition via Delta–Notch signalling"). Table 4 (endothelial): "Psprout^max 0.3̇ × 10−3 (min−1)", "Vsprout 0.001", "Em^max 2"; Table 1: "Rex 5" (lattice sites, Δx = 40 µm).
+- Tip migration, Eq. (8): a lattice random walk biased up VEGF, P_ij ∝ (Δt D / d_ij² Δx²)·(1 + γ (V_j − V_i)/(d_ij Δx)) with crowding weights. Table 4 (endothelial): "D 53.3̇ (µm2 min−1)", "γ 8 × 104 (µm)", "Nm 2", "M 10".
+- Anastomosis: "A tip cell establishes a connection by moving to a lattice site also occupied by a sprout (possibly itself) or by a vessel." Unconnected sprouts are removed after Tprune. No explicit tip branching rule.
+
+**[Stylianopoulos2012]**, full text (PMC3458380). Quotes:
+- "the compressive growth-induced stress in the interior of murine tumors ranged from 2.8 to 60.1 mmHg (0.37–8.01 kPa)"; human tumors "16.4 to 142.4 mmHg (2.2–19.0 kPa)" (upper bounds, conservative material properties).
+- Vessel collapse is stated as a mechanism ("collapsing more fragile structures, such as blood and lymphatic vessels"); **no threshold stress is given**. Decompression gave "a 10% increase in diameter" and "a 47% increase in the fraction of perfused blood vessels".
+
+**[Padera2004]**: abstract/press level only — proliferating cancer cells compress intratumour vessels, which reopen when the cells are killed. No threshold value read.
+
+### Proposed mapping to our parameters (own conversions, needs researcher review)
+
+| our parameter (SPEC §2.4) | proposed | unit | source / derivation | status |
+|---|---|---|---|---|
+| inlet / outlet pressure | 25 / 15 mmHg = 3333 / 2000 | Pa | [Owen2009] Table 3 | sourced |
+| blood viscosity | µ0·µrel(R, H), H = 0.45 | Pa·s | [Owen2009] Eqs. (19)–(21) via [Pries2001]; µ0 units to check | sourced, units to verify |
+| r_min (pruning) | 1 | µm | [Owen2009] Table 3 RMIN | sourced |
+| pruning WSS threshold | 8.33 dyn/cm² = 0.833 | Pa | [Owen2009] Table 3 | sourced (replaces SPEC's "Q = 0" rule with Owen's WSS rule — decision) |
+| T_prune (also unconnected-sprout lifetime) | 4000 min = 66.7 | h | [Owen2009] Table 3 | sourced |
+| p_sprout (max) | 0.333e-3 /min = 0.02 | 1/h | [Owen2009] Table 4 | sourced |
+| K_v (half-saturation) | 0.001 in Owen's VEGF units | — | [Owen2009] Table 4; **not transferable** (our v is normalized differently) | [Assumed — Phase Sweep Range] |
+| d_notch (exclusion radius) | 5 × 40 µm = 200 | µm | [Owen2009] Table 1 Rex × Δx | sourced |
+| tip motility | 53.3 µm²/min = 3.2e-3 | mm²/h | [Owen2009] Table 4 | sourced (a random-walk diffusivity, not SPEC's speed s_tip — decision) |
+| chemotactic sensitivity | 8e4 µm per unit VEGF (Owen units) | — | [Owen2009] Table 4; scale tied to Owen's VEGF units | [Assumed — Phase Sweep Range] |
+| r_anast | 40 (one Owen lattice site) | µm | [Owen2009] anastomosis rule | derived |
+| σ_collapse | 3.3 kPa (= P_in), sweep 2.0–8.0 kPa | Pa | **no literature threshold**. Derivation: a vessel collapses when external compressive stress exceeds its luminal pressure (15–25 mmHg here); [Stylianopoulos2012] interior stresses 0.37–8.0 kPa (murine) span it | [Assumed — Phase Sweep Range], derivation needs review |
+| tip branching (v_branch, T_branch) | — | — | not in [Owen2009]; [Anderson1998] is nondimensional, not yet read | unsourced |
+
+### Caveats
+1. Owen's model is on a 40 µm lattice; ours is off-lattice for tips. Motility and exclusion radius carry over as physical quantities; Owen's lattice probabilities do not.
+2. Our cell stress `cells.sigma` is an ABM contact stress (Pa) calibrated against [Helmlinger1997] (σ_arrest = 6 kPa). Whether it is comparable to Stylianopoulos' continuum solid stress needs checking before σ_collapse is used.
+3. VEGF-dependent constants (K_v, chemotaxis) cannot be copied: Owen's VEGF has its own units and source terms. They need either a dimensional VEGF calibration or a sweep.
+4. Owen also adapts radii (Eqs. 1–4, 22). SPEC §2.4 has no radius adaptation; adding it is a separate decision.
