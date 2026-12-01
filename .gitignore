@@ -8,3 +8,4 @@ results/**/*.csv
 !results/run_log.csv
 *.asv
 tests/coverage.xml
+octave-workspace
