@@ -240,17 +240,19 @@
   - free-boundary lysis no longer drives flow (cleft fix);
   - explicit-step guard;
   - Gate 1 is now a dormant window (`compute_dormant_window`, `params.gate`; SPEC §6 amended).
-- **Evidence** (`compute_dormant_window` with `params.gate`; onset = first snapshot with max_l A_l/R > 0.1, `compute_edge_modes`):
+- **Evidence** (`compute_dormant_window` with `params.gate`; onset = first snapshot with max_l A_l > 0.1, A_l as returned by `compute_edge_modes`, already relative to R; corrected 2026-11-30, see note below):
 
   | run | seed, γ | dormant window | D in window | onset, mode | D at end |
   |---|---|---|---|---|---|
-  | P | 1, 3e-5 | 312 h (300–612) | 1.10 mm | 528 h, l = 4 | 1.80 mm |
-  | Q | 2, 3e-5 | 264 h (300–564) | 1.10 mm | 480 h, l = 3 | 1.87 mm (crash 1135 h) |
-  | R | 3, 3e-5 | 288 h (300–588) | 1.11 mm | 432 h, l = 2 | 1.64 mm |
-  | S | 1, 1e-4 | 504 h (312–816) | 1.10 mm | 576 h, l = 2 | 1.37 mm |
-  | T | 1, 3e-4 | 912 h (288–1200, to the end) | 1.08 mm | none (max A/R 0.04) | 1.02 mm |
+  | P | 1, 3e-5 | 312 h (300–612) | 1.10 mm | 576 h, l = 4 | 1.80 mm |
+  | Q | 2, 3e-5 | 264 h (300–564) | 1.10 mm | 528 h, l = 3 | 1.87 mm (crash 1135 h) |
+  | R | 3, 3e-5 | 288 h (300–588) | 1.11 mm | 528 h, l = 2 | 1.64 mm |
+  | S | 1, 1e-4 | 504 h (312–816) | 1.10 mm | 672 h, l = 2 | 1.37 mm |
+  | T | 1, 3e-4 | 912 h (288–1200, to the end) | 1.08 mm | none (max A 0.013) | 1.02 mm |
 
-  - No step artefact in T: A8/R ≤ 0.04 throughout, near-round to 1200 h. Lattice: A4/R stays 0.03 in T, where nothing else grows. The large late A4 in P and S (0.50, 0.48) comes with the general break-up and with shed cells (below), so it is not a clean lattice test. Mode phase was not checked.
+  - No step artefact in T: A8 ≤ 0.009 throughout, near-round to 1200 h.
+  - **Lattice check (mode-4 phase):** a grid bias would lock mode 4 to the axes, giving |sin 4φ| → 0; random phase gives 0.64. Measured over every snapshot with A4 > 0.02 in P, Q, R, S, U, V: mean 0.63, n = 94, none below 0.2. No grid alignment. Max A4: P 0.35, Q 0.20, R 0.28, S 0.25, T 0.013.
+  - **Correction, 2026-11-30:** the first draft of this entry divided `compute_edge_modes`' A (already A/R) by R again, which inflated the amplitudes by 1/R. The onsets in the table were 528/480/432/576 h and are corrected above. Same metric for the next entry: U 528 h, l = 3; V 384 h, l = 6.
   - **Q crash, proven by replay of the last good state (t = 1135 h):**
     1. `accumarray` failed in `find_neighbor_pairs` because one position was NaN.
     2. The NaN came from `apply_tissue_flow`. κ and P are finite, but `interp2` returned NaN for one cell at y = 0.0075 mm, outside the cell-centre grid (≥ 0.01 mm). That is the domain edge, 2 mm from the tumor body.
@@ -259,7 +261,7 @@
     5. Replayed step: flow moves them 5.1 µm median, 33 µm max, at γ = 3e-5, and 0.000 / 0.3 µm at γ = 0. The main body moves 0.34 µm median, but up to 21.6 µm with γ against 1.8 µm without. So the γ term carries detached cells away; with κ from the smoothed mask, islands feel their neighbours' curvature and get a net push, which a closed body should not.
   - Isolated cells (no neighbour within 2 diameters), first time / count at end: Q 576 h / 261, R 624 h / 89, P 720 h / 42, S 912 h / 6, T never / 0. So shedding *falls* with γ. γ moves shed cells but does not detach them; what detaches them is not yet shown (no γ = 0 run exists at the current settings).
 - **Author:** Claude (draft), 2026-11-30
-- **Takeaway:** (i) supported: every seed has a Gate 1 dormant window, 264–312 h at D ≈ 1.10 mm, followed by an instability (onset 432–528 h, l = 2–4, so the mode varies with seed). (ii) supported: dormancy lengthens with γ (≈ 290 → 504 → 912 h), and T stays round and dormant to the end with no step artefact. Q **crashed** at 1135 h: a shed single cell, carried by surface-tension flow, reached the domain edge, where `interp2` gives NaN. The root cause is in the model, not the edge: lone cells count as tumor islands in the Laplace–Young flow and are pushed by their neighbours' smoothed curvature. Fix is a researcher decision. Open: what sheds cells at small γ.
+- **Takeaway:** (i) supported: every seed has a Gate 1 dormant window, 264–312 h at D ≈ 1.10 mm, followed by an instability (onset 528–576 h, l = 2–4, so the mode varies with seed). (ii) supported: dormancy lengthens with γ (≈ 290 → 504 → 912 h), and T stays round and dormant to the end with no step artefact. Q **crashed** at 1135 h: a shed single cell, carried by surface-tension flow, reached the domain edge, where `interp2` gives NaN. The root cause is in the model, not the edge: lone cells count as tumor islands in the Laplace–Young flow and are pushed by their neighbours' smoothed curvature. Fix is a researcher decision. Open: what sheds cells at small γ.
 
 **Run `20261130T185500Z_5df5b019`** — [report](../../results/runs/20261130T185500Z_5df5b019/REPORT.md)
 ![growth_curves.png](../../results/runs/20261130T185500Z_5df5b019/figures/growth_curves.png)
@@ -319,4 +321,50 @@
 ![radial_profiles.png](../../results/runs/20261130T211903Z_b5e776c2/figures/radial_profiles.png)
 ![shape_metrics.png](../../results/runs/20261130T211903Z_b5e776c2/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261130T211903Z_b5e776c2/figures/spatial_snapshots.png)
+
+## 2026-12-01 — Gamma replicates (runs X, Y: γ = 1e-4; Z, 27: γ = 3e-4; seeds 2, 3)
+
+- **run_id / git_commit:** X `20261201T001634Z_1dbd36fd` (seed 2), Y `20261201T001515Z_49eec00d` (seed 3), Z `20261201T001321Z_1bf9238a` (seed 2), 27 `20261201T001438Z_a807d1f6` (seed 3) / c9696e4 (simulation code clean). All self-recorded.
+- **Hypothesis:** the γ dose response in D2 (S 504 h at 1e-4, T 912 h at 3e-4) is not a seed-1 accident. Each replicate's dormant window lies within 25 % of the seed-1 run at the same γ, and the γ levels do not overlap. Refuted if a replicate falls outside ±25 % or the level ranges overlap.
+- **Change vs. previous run:** none in code; seeds 2 and 3 at `gamma_tension` 1e-4 and 3e-4 (all other parameters as S/T).
+- **Evidence** (`docs/report/decisions/` D2: `DECISIONS.md`, `stats.csv`, `anova.csv`, `figures/D2.png|pdf`):
+
+  | run | seed, γ | dormant window | vs seed 1 | onset, mode | D at end |
+  |---|---|---|---|---|---|
+  | X | 2, 1e-4 | 516 h (300–816) | +2 % | 720 h, l = 2 | 1.38 mm |
+  | Y | 3, 1e-4 | 600 h (300–900) | +19 % | 768 h, l = 2 | 1.32 mm |
+  | Z | 2, 3e-4 | 900 h (300–1200, to the end) | −1 % | none | 1.03 mm |
+  | 27 | 3, 3e-4 | 888 h (312–1200, to the end) | −3 % | none | 1.04 mm |
+
+  - Per level, dormant window, mean ± SD (95 % t-CI), n = 3: γ 3e-5 288 ± 24 h [228, 348]; γ 1e-4 540 ± 52 h [410, 670]; γ 3e-4 ≥ 900 ± 12 h [870, 930], all three censored at 1200 h.
+  - One-way ANOVA over γ = 3e-5, 1e-4, 3e-4: F(2, 6) = 246.4, p = 1.7e-6 (checked by hand: SSB 567 648, SSW 6 912). γ = 0 (V, single run, 12 h) is excluded from the test and named in DECISIONS.md.
+  - Ranges do not overlap: 264–312 h, 504–600 h, 888–912 h.
+  - D in window is γ-independent: 1.10, 1.09, 1.08 mm. γ sets how long the plateau holds, not where it sits.
+  - Onset follows the window: 544 ± 28 h, 720 ± 48 h, none by 1200 h at 3e-4 (max A_l stays below 0.1).
+- **Author:** Claude (draft), 2026-12-01
+- **Takeaway:** supported. Dormancy length rises with γ well beyond seed spread (p ≈ 2e-6), with the plateau diameter fixed at ≈ 1.1 mm. Caveat: γ = 3e-4 is fully right-censored, so its mean is a lower bound and the true effect is larger; resolving it needs runs longer than 1200 h at that level. Next: grid check W (D5), then the shed-cell and mode-phase metrics.
+
+**Run `20261201T001321Z_1bf9238a`** — [report](../../results/runs/20261201T001321Z_1bf9238a/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T001321Z_1bf9238a/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T001321Z_1bf9238a/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T001321Z_1bf9238a/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T001321Z_1bf9238a/figures/spatial_snapshots.png)
+
+**Run `20261201T001438Z_a807d1f6`** — [report](../../results/runs/20261201T001438Z_a807d1f6/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T001438Z_a807d1f6/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T001438Z_a807d1f6/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T001438Z_a807d1f6/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T001438Z_a807d1f6/figures/spatial_snapshots.png)
+
+**Run `20261201T001515Z_49eec00d`** — [report](../../results/runs/20261201T001515Z_49eec00d/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T001515Z_49eec00d/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T001515Z_49eec00d/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T001515Z_49eec00d/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T001515Z_49eec00d/figures/spatial_snapshots.png)
+
+**Run `20261201T001634Z_1dbd36fd`** — [report](../../results/runs/20261201T001634Z_1dbd36fd/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T001634Z_1dbd36fd/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T001634Z_1dbd36fd/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T001634Z_1dbd36fd/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T001634Z_1dbd36fd/figures/spatial_snapshots.png)
 

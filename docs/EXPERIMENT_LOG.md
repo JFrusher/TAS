@@ -16,6 +16,27 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-12-01 — Gamma replicates (runs X, Y: γ = 1e-4; Z, 27: γ = 3e-4; seeds 2, 3)
+- **run_id / git_commit:** X `20261201T001634Z_1dbd36fd` (seed 2), Y `20261201T001515Z_49eec00d` (seed 3), Z `20261201T001321Z_1bf9238a` (seed 2), 27 `20261201T001438Z_a807d1f6` (seed 3) / c9696e4 (simulation code clean). All self-recorded.
+- **Hypothesis:** the γ dose response in D2 (S 504 h at 1e-4, T 912 h at 3e-4) is not a seed-1 accident. Each replicate's dormant window lies within 25 % of the seed-1 run at the same γ, and the γ levels do not overlap. Refuted if a replicate falls outside ±25 % or the level ranges overlap.
+- **Change vs. previous run:** none in code; seeds 2 and 3 at `gamma_tension` 1e-4 and 3e-4 (all other parameters as S/T).
+- **Evidence** (`docs/report/decisions/` D2: `DECISIONS.md`, `stats.csv`, `anova.csv`, `figures/D2.png|pdf`):
+
+  | run | seed, γ | dormant window | vs seed 1 | onset, mode | D at end |
+  |---|---|---|---|---|---|
+  | X | 2, 1e-4 | 516 h (300–816) | +2 % | 720 h, l = 2 | 1.38 mm |
+  | Y | 3, 1e-4 | 600 h (300–900) | +19 % | 768 h, l = 2 | 1.32 mm |
+  | Z | 2, 3e-4 | 900 h (300–1200, to the end) | −1 % | none | 1.03 mm |
+  | 27 | 3, 3e-4 | 888 h (312–1200, to the end) | −3 % | none | 1.04 mm |
+
+  - Per level, dormant window, mean ± SD (95 % t-CI), n = 3: γ 3e-5 288 ± 24 h [228, 348]; γ 1e-4 540 ± 52 h [410, 670]; γ 3e-4 ≥ 900 ± 12 h [870, 930], all three censored at 1200 h.
+  - One-way ANOVA over γ = 3e-5, 1e-4, 3e-4: F(2, 6) = 246.4, p = 1.7e-6 (checked by hand: SSB 567 648, SSW 6 912). γ = 0 (V, single run, 12 h) is excluded from the test and named in DECISIONS.md.
+  - Ranges do not overlap: 264–312 h, 504–600 h, 888–912 h.
+  - D in window is γ-independent: 1.10, 1.09, 1.08 mm. γ sets how long the plateau holds, not where it sits.
+  - Onset follows the window: 544 ± 28 h, 720 ± 48 h, none by 1200 h at 3e-4 (max A_l stays below 0.1).
+- **Author:** Claude (draft), 2026-12-01
+- **Takeaway:** supported. Dormancy length rises with γ well beyond seed spread (p ≈ 2e-6), with the plateau diameter fixed at ≈ 1.1 mm. Caveat: γ = 3e-4 is fully right-censored, so its mean is a lower bound and the true effect is larger; resolving it needs runs longer than 1200 h at that level. Next: grid check W (D5), then the shed-cell and mode-phase metrics.
+
 ### 2026-11-30 — Main-body-only tissue flow (run U = Q re-run) and γ = 0 shedding diagnostic (run V)
 - **run_id / git_commit:** U `20261130T211319Z_5df5b019`, V `20261130T211903Z_b5e776c2` / 58bc3a4 (simulation code clean). Both self-recorded. A first attempt of both (commit 209644e) simulated fully but stopped recording at the DVC step (`dvc` not on PATH). Its partial folders were deleted unregistered and both runs repeated, with the same final D (1.944 / 2.074 mm), as expected for deterministic runs.
 - **Hypothesis:**
