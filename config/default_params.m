@@ -87,6 +87,9 @@ params.vasc.r_sprout  = 4e-3;           % radius of a new sprout [mm] (4 um) [As
 params.vasc.D_tip     = 3.2e-3;         % tip random motility [mm^2/h] (53.3 um^2/min) [Owen2009] Table 4
 params.vasc.chi_tip   = 0.256;          % chemotactic coefficient [mm^2/h per unit v] [Assumed — Phase Sweep Range]: scale D_tip x gamma from [Owen2009] Table 4 (gamma = 8e4 um per Owen VEGF unit; units do not transfer)
 params.vasc.r_anast   = 0.02;           % anastomosis capture radius [mm] (half of Owen's 40 um lattice site) [Owen2009]
+params.vasc.P_in      = 25 * 133.322;   % artery pressure (left parent, both ends) [Pa] (25 mmHg) [Owen2009] Table 3
+params.vasc.P_out     = 15 * 133.322;   % vein pressure (right parent, both ends) [Pa] (15 mmHg) [Owen2009] Table 3
+params.vasc.Q_perfused = 1e-12;         % numerical floor for 'carries flow' [mm^3/s]: blind sprouts ~1e-19 (round-off), a capillary loop ~1e-5 (not a physical parameter)
 params.vasc.H_in      = 0.45;           % inflow (discharge) haematocrit [-] [Owen2009] Table 3
 params.vasc.mu_plasma = 1.2e-3;         % plasma viscosity [Pa s] (1.2 cP) [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; to verify against Pries2001]
 params.vasc.r_min     = 1e-3;           % smallest radius that carries flow [mm] (1 um) [Owen2009] Table 3 R_MIN

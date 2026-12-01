@@ -39,11 +39,13 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 ## 2.8 Anastomosis (`resolve_anastomosis`)
 - [x] A tip fuses with the nearest other node within r_anast = 20 µm ([Owen2009]: moving onto an occupied site, "possibly itself"); tip–tip fusion stops both. **Added rule (my interpretation, measured):** no fusion while the tip is within d_notch of its own base node — off-lattice, the first random steps otherwise re-fused 4/20 sprouts straight back onto their origin vessel (20 seeds: origin 4 → 0, reaching the opposite vessel 10 → 13). Nodes carry `base` for this. Unit test `test_resolve_anastomosis.m`; integration test `tests/science/test_anastomosis_perfusion.m`: a sprout reaches the vein in 6.5 h, carries no flow while blind (5e-19 mm³/s) and 1.2e-5 mm³/s once fused, Kirchhoff 6e-12.
 
-## 2.9 Coupling
-- [ ] Perfused neo-vessels (Q > 0) enter `compute_vessel_source_map`; VEGF uptake by tip cells; wire the order in `step_simulation`. Unit tests.
+## 2.9 Coupling (`src/engine/step_vasculature.m`)
+- [x] Each step, before the fields: stress collapse (pixel mean cell stress), Poiseuille flow with the left parent as artery (both ends 25 mmHg) and the right as vein (both ends 15 mmHg) (researcher decision 2026-12-01), WSS, pruning, sprout initiation, tip migration, anastomosis, segment ageing. Perfused new vessels (|Q| > Q_perfused) supply O2 (`compute_vessel_source_map`). Snapshots store the vessel graph; histories record sprout and perfused-sprout segment counts.
+- With p_sprout = 0 no random numbers are drawn: the staged code reproduces the live avascular trajectory bitwise (cells, O2, VEGF after 60 steps).
+- Deferred: VEGF uptake by tip cells (SPEC lists it; needs a second vessel map in `step_vegf_pde`).
 
 ## 2.10 Gate 2 verification
-- [ ] Kirchhoff at every junction, collapse above σ_collapse, and bitwise seed determinism with angiogenesis on (`test_seed_determinism.m`).
+- [x] Kirchhoff at every junction (`test_poiseuille_network`: 4.9e-14 of max flow); collapse above σ_collapse with flow diverting (`test_vessel_collapse`); bitwise seed determinism with angiogenesis on (`test_seed_determinism`: 162 sprout nodes after 20 h, identical; a different seed grows a different network).
 
 ## 2.11 First recorded angiogenesis runs
 - [ ] p_sprout > 0 with a stated hypothesis (dormancy → vascular growth switch); evidence decisions D7+.

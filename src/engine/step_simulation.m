@@ -7,7 +7,7 @@ function state = step_simulation(state, params)
 %   - None — orchestration (SPEC 2.1 operator splitting)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   src/abm/project_cells_to_grid.m, src/vasculature/compute_vessel_source_map.m,
+%   - Upstream Inputs:   src/abm/project_cells_to_grid.m, src/engine/step_vasculature.m, src/vasculature/compute_vessel_source_map.m,
 %                        src/vasculature/update_host_bed.m,
 %                        src/pde/step_oxygen_pde.m, src/pde/step_vegf_pde.m, src/abm/update_cell_states.m,
 %                        src/abm/divide_cells.m, src/abm/lyse_necrotic_cells.m, src/abm/apply_tissue_flow.m,
@@ -18,11 +18,13 @@ function state = step_simulation(state, params)
 %
 % INPUTS:       state at t; params
 % OUTPUTS:      state at t + dt_bio
-% ASSUMPTIONS:  Order: fields from current cells -> phenotypes -> division -> lysis -> tissue flow (lysis losses +
-%               enclosed voids) -> mechanics.
+% ASSUMPTIONS:  Order: vasculature (collapse, flow, pruning, sprouting, migration, anastomosis; uses the previous
+%               step's VEGF) -> fields from current cells and perfused vessels -> phenotypes -> division -> lysis ->
+%               tissue flow (lysis losses + rate-limited voids) -> mechanics.
 %               fields.sigma lags mechanics by one step (deposited at step start).
 % ========================================================================
 grid = project_cells_to_grid(state.cells, params);
+state.vessels = step_vasculature(state.vessels, state.fields.v, grid, params);   % VEGF from the previous step
 vmap = compute_vessel_source_map(state.vessels, params);
 state.fields.sigma = grid.sigma;
 state.fields.host_bed = update_host_bed(state.fields.host_bed, grid, params);

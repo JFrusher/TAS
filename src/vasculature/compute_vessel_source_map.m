@@ -13,13 +13,19 @@ function vmap = compute_vessel_source_map(vessels, params)
 %   - Coupled Modules:   src/pde/step_oxygen_pde.m, src/pde/step_vegf_pde.m
 %   - Verification Test: tests/test_krogh_diffusion_limit.m
 %
-% INPUTS:       vessels.nodes (pos [mm], is_parent); params.domain
+% INPUTS:       vessels.nodes (pos [mm], is_parent), vessels.edges (node_a, node_b, Q [mm^3/s]); params.domain,
+%               params.vasc.Q_perfused [mm^3/s]
 % OUTPUTS:      vmap [Ny x Nx] in {0,1} — grid cell holds a perfused vessel node
-% ASSUMPTIONS:  Phase 1: only parent vessels are perfused (psi(Q) = 1). Phase 2 extends the
-%               perfused set with anastomosed neo-vessels (Q > 0).
+% ASSUMPTIONS:  Parent vessels always supply (they carry the boundary pressures); any other node supplies while a
+%               segment touching it carries flow (|Q| > Q_perfused, a numerical floor:
+%               blind sprouts carry round-off ~1e-19 mm^3/s, a perfused capillary loop ~1e-5 mm^3/s). Blind sprouts and collapsed segments carry none, so they
+%               do not supply oxygen ([Owen2009]: a vessel with zero flow delivers no oxygen).
 % ========================================================================
 d = params.domain;
-p = vessels.nodes.pos(vessels.nodes.is_parent, :);
+e = vessels.edges; on = abs(e.Q) > params.vasc.Q_perfused;   % segments that carry flow (NaN Q: not yet solved)
+perf = vessels.nodes.is_parent;
+perf([e.node_a(on); e.node_b(on)]) = true;
+p = vessels.nodes.pos(perf, :);
 idx = sub2ind([d.Ny, d.Nx], floor(p(:, 2) / d.dy) + 1, floor(p(:, 1) / d.dx) + 1);
 vmap = zeros(d.Ny, d.Nx);
 vmap(idx) = 1;

@@ -13,11 +13,13 @@ function m = compute_growth_metrics(state, params)
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_compute_growth_metrics.m, tests/science/test_krogh_diffusion_limit.m
 %
-% INPUTS:       state (cells, fields.c); params.domain, params.abm.c_nec, params.metrics.envelope_radius
+% INPUTS:       state (cells, fields.c, vessels); params.domain, params.abm.c_nec, params.metrics.envelope_radius,
+%               params.vasc.Q_perfused
 % OUTPUTS:      m.t [h], N_prolif, N_hyp, N_nec, N_anoxic [-], R_eff [mm], A_closed, A_enclosed [mm^2],
 %               hypoxic_fraction [-]. A_enclosed - A_closed = enclosed void area (run 28: void collapse);
 %               N_anoxic = live cells with O2 below c_nec (the necrosis timer is running);
-%               A_cavity_open [mm^2] = cavity open to the exterior inside the envelope (decision 2.0d).
+%               A_cavity_open [mm^2] = cavity open to the exterior inside the envelope (decision 2.0d);
+%               N_sprout_segments, N_perfused_sprout_segments [-] = non-parent vessel segments, and those carrying flow.
 % ASSUMPTIONS:  R_eff = sqrt(A/pi), A = enclosed tumor area from compute_tumor_masks
 %               (packing gaps bridged, interior holes filled), so a hollow tumor reports
 %               its outer size.
@@ -37,4 +39,7 @@ m.A_cavity_open = compute_open_cavity_area(closed, enclosed, params);
 cx = state.fields.c(sub2ind([d.Ny, d.Nx], floor(state.cells.pos(:, 2) / d.dy) + 1, floor(state.cells.pos(:, 1) / d.dx) + 1));
 m.N_anoxic = nnz(s ~= 3 & cx < params.abm.c_nec);
 m.hypoxic_fraction = m.N_hyp / max(m.N_prolif + m.N_hyp, 1);
+e = state.vessels.edges; sprout = ~(state.vessels.nodes.is_parent(e.node_a) & state.vessels.nodes.is_parent(e.node_b));
+m.N_sprout_segments = nnz(sprout);
+m.N_perfused_sprout_segments = nnz(sprout & abs(e.Q) > params.vasc.Q_perfused);
 end

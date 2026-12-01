@@ -31,6 +31,7 @@ function vessels = initiate_sprouts(vessels, v_field, sigma_map, params)
 %   - d_notch: exclusion radius [mm]; r_sprout: radius of a new sprout [mm]
 % ========================================================================
 q = params.vasc; d = params.domain; nodes = vessels.nodes;
+if q.p_sprout == 0, return; end                                          % off: draw no random numbers (Gate 1 bitwise)
 px = sub2ind([d.Ny, d.Nx], floor(nodes.pos(:, 2) / d.dy) + 1, floor(nodes.pos(:, 1) / d.dx) + 1);
 v = v_field(px);
 cand = find(isfinite(nodes.pressure) & ~nodes.is_tip & v > q.v_thresh & sigma_map(px) < q.sigma_collapse);

@@ -44,6 +44,9 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | N_0 | (derived) | 199 | – | hex packing inside R_0 (SPEC: ~150–200) | derived |
 | r_cell | `params.abm.r_cell` | 0.01 | mm | cell radius (20 µm diameter) | [Assumed] |
 | τ_void | `params.abm.tau_void` | 1/k_lys ≈ 33 | h | enclosed-void closing time: each step removes dt/τ_void of the void area | [Assumed — Phase Sweep Range]; gradual necrotic volume loss per [Bull2020]; default ties it to the necrotic dissolution rate k_lys (Phase 2 step 2.0b, D6/D7) |
+| P_in | `params.vasc.P_in` | 3333 | Pa | artery pressure: left parent vessel, both ends (25 mmHg) | [Owen2009] Table 3; arrangement: researcher decision 2026-12-01 |
+| P_out | `params.vasc.P_out` | 2000 | Pa | vein pressure: right parent vessel, both ends (15 mmHg) | [Owen2009] Table 3 |
+| Q_perfused | `params.vasc.Q_perfused` | 1e-12 | mm³/s | numerical floor for 'carries flow' (O2 source, perfused count): blind sprouts ~1e-19 (round-off), capillary loop ~1e-5 | numerical tolerance, not a physical parameter |
 | H_in | `params.vasc.H_in` | 0.45 | – | inflow discharge haematocrit (uniform under symmetric splitting) | [Owen2009] Table 3 |
 | µ_plasma | `params.vasc.mu_plasma` | 1.2e-3 | Pa·s | plasma viscosity; blood viscosity = µ_plasma·µ_rel(R, H) ([Owen2009] Eqs. 19–21, from [Pries2001]) | [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; read as 1.2 cP; to verify against Pries2001] |
 | r_min | `params.vasc.r_min` | 1e-3 | mm | smallest radius that carries flow; collapsed radii below it snap to 0 | [Owen2009] Table 3 R_MIN |
