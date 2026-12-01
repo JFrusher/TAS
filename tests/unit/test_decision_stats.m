@@ -13,7 +13,7 @@
 %   - Verification Test: (this file)
 % ========================================================================
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'analysis'));
+addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'analysis'), fullfile(root, 'tests', 'helpers'));
 
 %% seed_stats: n = 1 has no spread; n = 3 matches hand values (t_{0.975,2} = 4.303)
 s = seed_stats(5);
@@ -44,7 +44,7 @@ end
 %% decision_registry: ids unique, kinds known, every run_id is a recorded run
 d = decision_registry();
 assert(numel(unique({d.id})) == numel(d));
-assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range'})));
+assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace'})));
 ids = unique([d.runs]);
 assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
 
@@ -61,7 +61,14 @@ plot_gamma_dose_response(o, {'a', 'b', 'c'}, fullfile(out, 'g.png'));
 o2 = o(2); o2.D(30:end) = o2.D(30:end) + 0.01;
 plot_fix_identity(o(1), o2, {'a', 'b'}, 348, fullfile(out, 'f.png'));
 plot_gamma_literature_range([3e-5 1e-4], 3e-5, 3.7e-4, struct('name', {'x'}, 'gamma', {1.8e-4}), fullfile(out, 'l.png'));
-for f = {'s', 'g', 'f', 'l'}
+tt = 0:0.5:20; n = numel(tt); A = ones(1, n); A(tt > 5) = 0.9; v = zeros(1, n); v(tt == 5) = 1;
+an = 10 * ones(1, n); an(tt > 5 & tt <= 8) = 100; nc = zeros(1, n); nc(tt >= 11) = 50;
+h = struct('t', num2cell(tt), 'A_closed', num2cell(A), 'A_enclosed', num2cell(A + v), 'N_anoxic', num2cell(an), 'N_nec', num2cell(nc));
+ps = small_test_params(); cl = struct('pos', [0.5 0.5; 0.52 0.5], 'state', uint8([1; 2]), 'radius', 0.01 * [1; 1], 'sigma', [0; 0]);
+ev = plot_void_collapse(h, struct('t', {0, 12}, 'cells', {cl, cl}), ps, fullfile(out, 'v.png'));
+assert(ev.t_void == 5 && ev.void_mm2 == 1 && ev.void_next_mm2 == 0 && abs(ev.dA_closed + 0.1) < 1e-12);
+assert(ev.anoxic_before == 10 && ev.anoxic_peak == 100 && ev.t_anoxic_peak == 5.5 && ev.dN_nec == 50);
+for f = {'s', 'g', 'f', 'l', 'v'}
     assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
 end
 rmdir(out, 's');
