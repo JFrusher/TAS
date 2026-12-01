@@ -43,6 +43,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | R_0 | `params.abm.R0` | 0.15 | mm | initial spheroid radius | SPEC.md §2.3 |
 | N_0 | (derived) | 199 | – | hex packing inside R_0 (SPEC: ~150–200) | derived |
 | r_cell | `params.abm.r_cell` | 0.01 | mm | cell radius (20 µm diameter) | [Assumed] |
+| τ_void | `params.abm.tau_void` | 1/k_lys ≈ 33 | h | enclosed-void closing time: each step removes dt/τ_void of the void area | [Assumed — Phase Sweep Range]; gradual necrotic volume loss per [Bull2020]; default ties it to the necrotic dissolution rate k_lys (Phase 2 step 2.0b, D6/D7) |
 | mask closing half-width | derived: 2·`r_cell` (`compute_tumor_masks`) | 0.02 | mm | bridges gaps between cell centres up to ~two cell diameters; 3×3 pixels at dx 20 µm, 5×5 at 10 µm | [Assumed — derived from r_cell] (Phase 2 step 2.0a; evidence in `tests/science/test_mask_grid_independence.m`) |
 | T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
 | c_hyp | `params.abm.c_hyp` | 0.25 | – | hypoxic threshold (~10 mmHg) | [HockelVaupel2001] |
@@ -83,4 +84,4 @@ Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r
 | seed | `params.seed` | uint32(1) | – | `rng(seed, 'twister')` | CLAUDE.md §4 |
 
 ## Citation keys
-All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007.
+All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007, Bull2020 (void closing time).

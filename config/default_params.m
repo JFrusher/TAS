@@ -68,6 +68,7 @@ params.abm.c_nec        = 0.05;         % necrotic threshold [-] (~2 mmHg) [Assu
 params.abm.T_nec        = 6;            % anoxia duration before necrosis [h] [Assumed]
 params.abm.k_lys        = 0.03;         % necrotic area dissolution rate [1/h] [Assumed — calibrated]
 params.abm.r_min_frac   = 0.3;          % necrotic cell removed below this radius fraction [-] [Assumed]
+params.abm.tau_void     = 1 / params.abm.k_lys; % enclosed-void closing time = necrotic dissolution time, ~33 h [h] [Assumed — Phase Sweep Range]
 params.abm.k_repulsion  = 0.25;         % overlap relaxed per mechanics iteration (mu*k*dt) [-] [Drasdo2005 form, Assumed value]
 params.abm.beta_adh     = 0.2;          % adhesion / repulsion stiffness ratio [-] [Drasdo2005 form, Assumed value]
 params.abm.eps_adh      = 0.1;          % adhesion range as fraction of contact distance [-] [Assumed]

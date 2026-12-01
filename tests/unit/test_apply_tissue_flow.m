@@ -40,14 +40,13 @@ assert(max(abs(-ur - A / (2 * pi * rr))) < 0.15 * A / (2 * pi * rr));
 assert(max(abs(sum(d .* [-sin(th), cos(th)], 2))) < 0.1 * max(abs(ur)));   % nearly radial
 
 %% Enclosed void is refilled: ring footprint, cells on the ring move inward
-ring = double(r > 0.1 & r < 0.3);                        % a sealed cavity is a free boundary, not a sink (run 28)
+ring = double(r > 0.1 & r < 0.3);                        % enclosed void: rate-limited sink, closes over tau_void (run 28, D6)
 pos = 0.51 + 0.2 * [cos(th), sin(th)];
-assert(isequal(apply_tissue_flow(pos, none, ring, p), pos));   % gamma = 0: nothing drives flow
-q = p; q.pde.gamma_tension = 3e-5; q.pde.curv_smooth = 0.06;
-o = apply_tissue_flow(0.51 + 0.2 * [cos(th), sin(th)], none, ring, q);
-ur = hypot(o(:, 1) - 0.51, o(:, 2) - 0.51) - 0.2;
-ua = -q.pde.gamma_tension * q.time.dt_bio * (1 / 0.1 + 1 / 0.3) / (0.2 * log(3));   % annulus: P = gamma dt kappa on both edges
-assert(all(ur < 0) && abs(mean(ur) / ua - 1) < 0.1);   % surface tension pulls the ring inward: the hole closes
+step = @(tau) mean(0.2 - hypot(subsref(apply_tissue_flow(pos, none, ring, setfield(p, 'abm', setfield(p.abm, 'tau_void', tau))), substruct('()', {':', 1})) - 0.51, ...
+                              subsref(apply_tissue_flow(pos, none, ring, setfield(p, 'abm', setfield(p.abm, 'tau_void', tau))), substruct('()', {':', 2})) - 0.51));
+s1 = step(10 * p.time.dt_bio); s2 = step(20 * p.time.dt_bio); s0 = step(p.time.dt_bio);
+assert(s1 > 0 && abs(s1 / s2 - 2) < 1e-6);               % inward, and linear in dt/tau_void
+assert(abs(s0 / s1 - 10) < 1e-3 && abs(step(0.1 * p.time.dt_bio) / s0 - 1) < 1e-12);   % tau <= dt: the full void in one step (1e-3: radial distance is linear in the step only to first order)
 
 %% Non-circular tumor (two lobes): flow is toward the local sink, not a global centroid
 lobes = double(hypot(X - 0.3, Y - 0.5) < 0.15 | hypot(X - 0.7, Y - 0.5) < 0.15 | (abs(Y - 0.5) < 0.05 & X > 0.3 & X < 0.7));

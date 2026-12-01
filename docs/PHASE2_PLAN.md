@@ -9,7 +9,7 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 
 ## 2.0 Carry-over fixes (long runs need them; see EXPERIMENT_LOG run 28, decisions D5, D6)
 - [x] 2.0a Closing in physical units in `compute_tumor_masks`: square half-width 2·r_cell (`[Assumed]`, derived from r_cell; unchanged 3×3 at dx 20 µm). A radius-r_cell closing was measured first and rejected (175 spurious voids at dx 10 µm). Science test `test_mask_grid_independence.m` (fails on the old fixed 3×3). Residual: one-pixel quantization of the footprint rim and of the seal threshold.
-- [~] 2.0b Holes in the tissue (open or sealed) are free boundaries with Laplace–Young pressure γκ, like the outer edge; no void sink. Surface tension closes them at the rate γ sets (researcher decision 2026-12-01; literature: [Mombach2005], visco-capillary speed σ/η; no tumor-specific hole-closure data found). Unit test: annulus flow matches the analytic solution (−2 %). Pending: recorded run showing no one-step dump.
+- [~] 2.0b Rate-limited void sink (A′, researcher decision 2026-12-01): enclosed voids close by dt/τ_void of their area per step, τ_void = 1/k_lys ≈ 33 h `[Assumed — Phase Sweep Range]` ([Bull2020]: gradual necrotic volume loss). The first attempt (holes as free boundaries, 2e6a6b9) removed the dump but hollowed the tumour out and lost dormancy (runs 29–32, D7) and was reverted. Unit test: void flow linear in dt/τ_void. Pending: runs 34–38.
 - [ ] 2.0c Re-verify Gate 1 on the fixed model: recorded seeds 1–3 and dx 10 µm; update D1/D5.
 
 ## 2.1 VEGF verification
