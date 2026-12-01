@@ -13,7 +13,7 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - [ ] 2.0c Re-verify Gate 1 on the fixed model: recorded seeds 1–3 and dx 10 µm; update D1/D5.
 
 ## 2.1 VEGF verification
-- [ ] Science test: 1D steady VEGF profile from a line source matches v ∝ exp(−x/√(D_v/λ_v)) (SPEC §5 "steady-state VEGF gradients").
+- [x] Science test `test_vegf_steady_profile.m`: line source vs v = s/(2√(D_v λ_v))·exp(−|x|/L); decay length 0.2280 vs 0.2279 mm, peak −0.2 %, exact FV conservation.
 
 ## 2.2 Vessel graph contract
 - [ ] Add the SPEC §2.4 edge fields (`is_tip`, `age`, `stress_load`) in `init_host_vessels`; add-node/add-edge helper. Unit tests.
