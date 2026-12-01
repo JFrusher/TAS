@@ -80,6 +80,12 @@ params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation a
 params.vasc.x_parent  = [0.8, 5.2];     % parent host vessel x-positions [mm] (SPEC 2.3)
 params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
 params.vasc.p_sprout  = 0;              % sprouting probability [1/h]; 0 = angiogenesis off (Gate 1)
+params.vasc.H_in      = 0.45;           % inflow (discharge) haematocrit [-] [Owen2009] Table 3
+params.vasc.mu_plasma = 1.2e-3;         % plasma viscosity [Pa s] (1.2 cP) [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; to verify against Pries2001]
+params.vasc.r_min     = 1e-3;           % smallest radius that carries flow [mm] (1 um) [Owen2009] Table 3 R_MIN
+params.vasc.sigma_collapse = 3.3e3;     % stress at which a vessel closes [Pa] [Assumed — Phase Sweep Range 2-8 kPa]: luminal pressure 25 mmHg [Owen2009]; tumour stresses 0.37-8 kPa [Stylianopoulos2012]
+params.vasc.wss_crit  = 0.833;          % wall shear stress below which the pruning timer runs [Pa] (8.33 dyn/cm^2) [Owen2009] Table 3
+params.vasc.T_prune   = 4000 / 60;      % time a segment survives with low flow or collapsed [h] (4000 min) [Owen2009] Table 3
 
 % --- Gate 1 (avascular dormancy) criteria — SPEC section 6, redefined 2026-11-30 ----
 params.gate.D_band_mm         = [1 2];  % dormant diameter band [mm] [Folkman1971]

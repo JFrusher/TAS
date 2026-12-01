@@ -44,6 +44,12 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | N_0 | (derived) | 199 | – | hex packing inside R_0 (SPEC: ~150–200) | derived |
 | r_cell | `params.abm.r_cell` | 0.01 | mm | cell radius (20 µm diameter) | [Assumed] |
 | τ_void | `params.abm.tau_void` | 1/k_lys ≈ 33 | h | enclosed-void closing time: each step removes dt/τ_void of the void area | [Assumed — Phase Sweep Range]; gradual necrotic volume loss per [Bull2020]; default ties it to the necrotic dissolution rate k_lys (Phase 2 step 2.0b, D6/D7) |
+| H_in | `params.vasc.H_in` | 0.45 | – | inflow discharge haematocrit (uniform under symmetric splitting) | [Owen2009] Table 3 |
+| µ_plasma | `params.vasc.mu_plasma` | 1.2e-3 | Pa·s | plasma viscosity; blood viscosity = µ_plasma·µ_rel(R, H) ([Owen2009] Eqs. 19–21, from [Pries2001]) | [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; read as 1.2 cP; to verify against Pries2001] |
+| r_min | `params.vasc.r_min` | 1e-3 | mm | smallest radius that carries flow; collapsed radii below it snap to 0 | [Owen2009] Table 3 R_MIN |
+| σ_collapse | `params.vasc.sigma_collapse` | 3.3e3 | Pa | stress at which a vessel closes: r_eff = r0·max(0, 1 − σ/σ_collapse) (SPEC 2.4) | [Assumed — Phase Sweep Range 2–8 kPa]: no literature threshold; luminal pressure 25 mmHg [Owen2009], tumour stresses 0.37–8 kPa [Stylianopoulos2012] |
+| τ_crit | `params.vasc.wss_crit` | 0.833 | Pa | wall shear stress below which the pruning timer runs (8.33 dyn/cm²) | [Owen2009] Table 3 (Owen's τ_w = RΔP/L vs Poiseuille rΔP/(2L): factor-2 notation to confirm) |
+| T_prune | `params.vasc.T_prune` | 66.7 | h | time a segment survives under-perfused or collapsed (4000 min) | [Owen2009] Table 3 |
 | envelope radius | `params.metrics.envelope_radius` | 0.2 | mm | closing radius defining the tumour envelope; open-cavity area = envelope minus enclosed mask (observable only) | [Assumed — measurement scale] (decision 2.0d) |
 | mask closing half-width | derived: 2·`r_cell` (`compute_tumor_masks`) | 0.02 | mm | bridges gaps between cell centres up to ~two cell diameters; 3×3 pixels at dx 20 µm, 5×5 at 10 µm | [Assumed — derived from r_cell] (Phase 2 step 2.0a; evidence in `tests/science/test_mask_grid_independence.m`) |
 | T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
@@ -85,4 +91,4 @@ Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r
 | seed | `params.seed` | uint32(1) | – | `rng(seed, 'twister')` | CLAUDE.md §4 |
 
 ## Citation keys
-All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007, Bull2020 (void closing time).
+All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007, Bull2020 (void closing time), Pries2001 (in vivo blood viscosity law, via Owen2009).
