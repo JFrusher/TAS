@@ -26,7 +26,7 @@ m.t = state.t;
 m.N_prolif = nnz(s == 1);
 m.N_hyp = nnz(s == 2);
 m.N_nec = nnz(s == 3);
-[closed, enclosed] = compute_tumor_masks(grid.phi_total);
+[closed, enclosed] = compute_tumor_masks(grid.phi_total, params);
 d = params.domain;
 m.R_eff = sqrt(nnz(enclosed) * d.dx * d.dy / pi);
 m.A_closed = nnz(closed) * d.dx * d.dy;

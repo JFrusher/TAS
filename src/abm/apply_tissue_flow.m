@@ -17,7 +17,7 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
 %   - Verification Test: tests/unit/test_apply_tissue_flow.m, tests/science/test_krogh_diffusion_limit.m
 %
-% INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step);
+% INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step); params.abm.r_cell (mask);
 %               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain, params.pde.gamma_tension,
 %               params.pde.curv_smooth, params.time.dt_bio
 % OUTPUTS:      pos [N x 2] mm moved by one step of the flow
@@ -36,7 +36,7 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %               the grid (run Q crash). Cells off the main body move by mechanics only.
 % ========================================================================
 dom = params.domain;
-[closed, enclosed] = compute_tumor_masks(phi_total);
+[closed, enclosed] = compute_tumor_masks(phi_total, params);
 enclosed = largest_component(enclosed);               % main body only (run Q: shed cells drifted off the grid)
 q = double(enclosed & ~closed);                       % empty void cells: whole cell area missing
 if ~isempty(lost.area)

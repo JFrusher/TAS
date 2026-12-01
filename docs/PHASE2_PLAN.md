@@ -8,7 +8,7 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 (`init_host_vessels.m`), `compute_vessel_source_map.m` (parent vessels only), `params.vasc.p_sprout = 0`.
 
 ## 2.0 Carry-over fixes (long runs need them; see EXPERIMENT_LOG run 28, decisions D5, D6)
-- [ ] 2.0a Closing radius in mm in `compute_tumor_masks` (one cell diameter, `[Assumed]`, derived from r_cell). Science test: same cells give the same mask at dx 10 and 20 µm.
+- [x] 2.0a Closing in physical units in `compute_tumor_masks`: square half-width 2·r_cell (`[Assumed]`, derived from r_cell; unchanged 3×3 at dx 20 µm). A radius-r_cell closing was measured first and rejected (175 spurious voids at dx 10 µm). Science test `test_mask_grid_independence.m` (fails on the old fixed 3×3). Residual: one-pixel quantization of the footprint rim and of the seal threshold.
 - [ ] 2.0b Void-collapse rule (researcher decision, literature first): open cavities accumulate without flow and sealed voids collapse in one step. Test: the run-28 setup shows no one-step dump.
 - [ ] 2.0c Re-verify Gate 1 on the fixed model: recorded seeds 1–3 and dx 10 µm; update D1/D5.
 

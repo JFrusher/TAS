@@ -25,7 +25,7 @@ function state = step_simulation(state, params)
 grid = project_cells_to_grid(state.cells, params);
 vmap = compute_vessel_source_map(state.vessels, params);
 state.fields.sigma = grid.sigma;
-state.fields.host_bed = update_host_bed(state.fields.host_bed, grid);
+state.fields.host_bed = update_host_bed(state.fields.host_bed, grid, params);
 state.fields.c = step_oxygen_pde(grid, vmap, state.fields.host_bed, params);
 state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vmap, params);
 
