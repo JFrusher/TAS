@@ -213,5 +213,31 @@ Consequence: [Bull2020]'s necrosis duration is itself an assumption, not a measu
 - **Plasma viscosity µ0:** unresolved. [Owen2009] Table 3 prints "1.2 (g cm min−2)" (not viscosity units); Perfahl et al. give no value.
 
 ### Blocked (publisher access needed; researcher can supply PDFs)
-- [Anderson1998] (Springer, sign-in): tip branching rules and dimensional scales.
-- [Pries2001] and Pries et al. 1994 Circ Res 75:904 (publisher HTTP 403): the µrel(D, H) law as published, plasma viscosity value and units, validity range in D.
+- ~~[Anderson1998]~~, ~~[Pries2001]~~, ~~[Pries1994]~~: PDFs supplied by the researcher 2026-12-01; see the next two entries.
+
+## 2026-12-01 — [Pries1994] and [Pries2001] read (PDFs from the researcher): viscosity law checked
+
+- **[Pries1994]** Circ Res 75(5):904–915, DOI 10.1161/01.RES.75.5.904 (Crossref checked). The combined in vivo law, D in µm:
+  Eq. (9) "η_vivo = [1 + (η*0.45 − 1)·((1−H_D)^C − 1)/((1−0.45)^C − 1)·(D/(D−1.1))²]·(D/(D−1.1))²";
+  Eq. (10) η*0.45 = 6e^(−0.085D) + 3.2 − 2.44e^(−0.06D^0.645);
+  Eq. (5) C = (0.8 + e^(−0.075D))·(−1 + 1/(1 + 10⁻¹¹D¹²)) + 1/(1 + 10⁻¹¹D¹²).
+  Derived with "constant values for A and W … (A=0.5, W=1.1 µm)"; it is the in vivo fit below ~20 µm blended into the in vitro law above ~50 µm.
+- **Check against our code:** [Owen2009] Eqs. (19)–(21) are the same law written in radius (0.17R = 0.085D, 0.15R = 0.075D). `compute_blood_viscosity.m` matches it term by term, including the singularity at D = 1.1 µm (our error at R ≤ 0.55 µm).
+- **Plasma viscosity:** neither paper gives a value (η is relative to plasma throughout). µ_plasma = 1.2 cP stays `[Assumed]`.
+- **[Pries2001]** Am J Physiol 281:H1015–H1025: structural adaptation of radii to wall shear, pressure and metabolic stimuli (Table 1: k_p 0.68, k_m 0.70, k_c 2.45, k_s 1.72, τ_ref 0.103 dyn/cm², …). It does **not** contain the viscosity law; [Owen2009] ref. 40 points to it for that. Our model has no radius adaptation (radii are fixed apart from stress collapse). [Owen2009] does adapt radii, so this is a known gap against Owen's model. Not proposed now; a possible later step if perfused networks form but cannot carry flow.
+
+## 2026-12-01 — [Anderson1998] read (PDF from the researcher): branching and anastomosis rules
+
+Bull Math Biol 60:857–900. Scales (§3): L = 2 mm, τ = L²/D_c = 1.5 days; D_n = 1e-10 cm² s⁻¹ (= 3.6e-5 mm²/h), χ0 = 2600 cm² s⁻¹ M⁻¹, c0 = 1e-10 M, D_c = 2.9e-7 cm² s⁻¹. Discrete grid 200×200 on [0, 1]², h = 0.005 = 10 µm.
+
+**Branching (§4.1)**, quoted: a tip branches only if "1. The age of the current sprout is greater than some threshold branching age ψ", "2. There is sufficient space locally for a new sprout to form, i.e., branching into a space occupied by another sprout is not possible", "3. The endothelial-cell density is greater than a threshold level n_b, where n_b ∝ 1/c_l,m". Then "each sprout tip has a probability, P_b, of generating a new sprout … dependent on the local TAF concentration". "The branching probabilities have been chosen on a qualitative basis". ψ: "Through trial and error … ψ = 0.5 (equivalent to a dimensional time of 0.75 days)" = 18 h. Fig. 10 (read off the plot): P_b = 0, 0.2, 0.3, 0.4, 1 in bands of x with breakpoints 0.25, 0.445, 0.60, 0.685, i.e. normalised TAF c ≈ 0.28, 0.48, 0.69, 0.80.
+
+**What does not transfer:**
+1. P_b is a probability **per time step**, and the time step k is **never given**: the Appendix leaves k symbolic ("t = pk") and §4.2 gives only h. P_b therefore has no rate in h⁻¹.
+2. The P_b bands are in TAF normalised to its maximum at the tumour; our v is dimensional and set by our secretion/decay, so the bands need an assumed v_max.
+3. Condition 3 has no value for the proportionality constant of n_b.
+4. "chosen on a qualitative basis" and "trial and error": all branching values are fitted for morphology, not measured.
+
+**Anastomosis (§4.1)**: "only one of the original sprouts continues to grow (the choice of which is purely random)". Ours stops both tips on tip–tip fusion, so the rules differ.
+
+**Tip motility:** D_n = 3.6e-5 mm²/h is ~90× smaller than the [Owen2009] D_tip = 3.2e-3 mm²/h that we use. This bears on the self/origin re-fusion we measured (a smaller random step makes a tip less likely to wander back onto its own base), but the two models use different discretisations, so the values are not directly comparable.

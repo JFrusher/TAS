@@ -6,8 +6,9 @@ function mu = compute_blood_viscosity(r, H, params)
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - [Owen2009] Owen et al. (2009). J Math Biol 58(4-5):689-721. DOI: 10.1007/s00285-008-0213-z
 %                | Used for: mu = mu0 * mu_rel(R, H), Eqs. (19)-(21), App. A.3 (R in um)
-%   - [Pries2001] Pries, Reglin, Secomb (2001). Am J Physiol Heart Circ Physiol 281(3):H1015-H1025.
-%                DOI: 10.1152/ajpheart.2001.281.3.H1015 | Used for: source of the in vivo viscosity law cited by [Owen2009] (not read directly)
+%   - [Pries1994] Pries, Secomb, Gessner, Sperandio, Gross, Gaehtgens (1994). "Resistance to blood flow in
+%                microvessels in vivo." Circ Res 75(5):904-915. DOI: 10.1161/01.RES.75.5.904
+%                | Used for: original in vivo viscosity law, Eqs. (5), (9), (10) in D [um]; checked term by term
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   config/default_params.m (vasc.mu_plasma)
