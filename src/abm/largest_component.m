@@ -7,7 +7,7 @@ function main = largest_component(mask)
 %   - None — pure numerical utility (connected-component labelling by label propagation)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   src/abm/compute_tumor_masks.m (enclosed mask)
+%   - Upstream Inputs:   src/abm/compute_tumor_masks.m (closed mask)
 %   - Downstream Callers:src/abm/apply_tissue_flow.m
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_largest_component.m
