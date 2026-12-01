@@ -1,6 +1,6 @@
 %% ========================================================================
 % FILE:         tests/unit/test_step_vasculature.m
-% ROLE:         Unit test: one vascular step — artery/vein pressures, ageing, no RNG use when sprouting is off, sprouting when on.
+% ROLE:         Unit test: one vascular step — pressure falling from inlet to outlet along each parent, ageing, no RNG use when sprouting is off, sprouting when on.
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - None — orchestration test
@@ -21,7 +21,8 @@ V = zeros(d.Ny, d.Nx);
 rng(5, 'twister'); r0 = rand(1, 3); rng(5, 'twister');
 v = step_vasculature(v0, V, grid, p);
 assert(isequal(rand(1, 3), r0));                          % sprouting off, no tips: no random numbers drawn
-assert(max(abs(v.nodes.pressure(1:ny) - p.vasc.P_in)) < 1e-9 && max(abs(v.nodes.pressure(ny + 1:end) - p.vasc.P_out)) < 1e-9);
+P_lin = p.vasc.P_in + (p.vasc.P_out - p.vasc.P_in) * (0:ny - 1)' / (ny - 1);   % uniform segments: linear drop, y = 0 inlet
+assert(max(abs(v.nodes.pressure - repmat(P_lin, numel(p.vasc.x_parent), 1))) < 1e-9);
 assert(all(v.edges.age == p.time.dt_bio) && numel(v.edges.node_a) == numel(v0.edges.node_a));
 p.vasc.p_sprout = 1e6; [X, ~] = meshgrid(((1:d.Nx) - 0.5) * d.dx); V = 0.1 + 0.2 * X;
 rng(6, 'twister'); w = step_vasculature(v0, V, grid, p);

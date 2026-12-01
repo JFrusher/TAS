@@ -16,8 +16,9 @@ function vessels = step_vasculature(vessels, v_field, grid, params)
 %
 % INPUTS:       vessels graph; v_field [Ny x Nx] VEGF [-]; grid (sigma, phi_total from project_cells_to_grid); params
 % OUTPUTS:      vessels after one step
-% ASSUMPTIONS:  Boundary pressures (researcher decision 2026-12-01): the parent vessel at x_parent(1) is an artery with
-%               both ends at P_in, the one at x_parent(2) a vein with both ends at P_out. Local stress per pixel is the
+% ASSUMPTIONS:  Boundary pressures (researcher decision 2026-12-01, revised the same day after the coupled smoke test):
+%               each parent vessel has its inlet (y = 0 end) at P_in and its outlet (y = Ly end) at P_out, so pressure
+%               falls along it and a loop joining two points of one parent carries flow. Local stress per pixel is the
 %               area-weighted mean cell stress, grid.sigma / phi_total (0 where there are no cells). With p_sprout = 0
 %               and no sprouts, no random numbers are drawn, so avascular (Gate 1) runs stay bitwise reproducible.
 % ========================================================================
@@ -26,11 +27,9 @@ S = zeros(size(grid.sigma));
 occ = grid.phi_total > 0;
 S(occ) = grid.sigma(occ) ./ grid.phi_total(occ);                     % mean compressive stress of the cells in each pixel [Pa]
 vessels = apply_stress_collapse(vessels, S, params);
-par = find(vessels.nodes.is_parent); x = vessels.nodes.pos(par, 1); y = vessels.nodes.pos(par, 2);
-art = par(abs(x - q.x_parent(1)) < 1e-12); vein = par(abs(x - q.x_parent(2)) < 1e-12);
-ya = y(abs(x - q.x_parent(1)) < 1e-12); yv = y(abs(x - q.x_parent(2)) < 1e-12);
-bc = [art(ya == min(ya)); art(ya == max(ya)); vein(yv == min(yv)); vein(yv == max(yv))];
-vessels = solve_vessel_flow(vessels, bc, [q.P_in; q.P_in; q.P_out; q.P_out], params);
+par = find(vessels.nodes.is_parent); y = vessels.nodes.pos(par, 2);
+bc = [par(y == min(y)); par(y == max(y))];                          % inlet and outlet ends of every parent vessel
+vessels = solve_vessel_flow(vessels, bc, [repmat(q.P_in, nnz(y == min(y)), 1); repmat(q.P_out, nnz(y == max(y)), 1)], params);
 vessels = prune_vessels(vessels, compute_wall_shear_stress(vessels), params);
 vessels = initiate_sprouts(vessels, v_field, S, params);
 vessels = migrate_tips(vessels, v_field, params);
