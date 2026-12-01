@@ -108,3 +108,21 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D5](figures/D5.png) ([PDF](figures/D5.pdf))
 
+## D6 — The late necrosis wave is a one-step collapse of a sealed cavity by tissue flow
+
+**Question:** Does an enclosed void appear and vanish in one flow step just before the synchronous anoxia and necrosis?
+
+**Runs:** 28 (`20261201T080218Z_64d07bf7`)
+
+**Log entry:** "2026-12-01 — Void-collapse diagnostic…" in `docs/EXPERIMENT_LOG.md`
+
+| event (per-step history) | value |
+|---|---|
+| largest void jump | 1 mm^2 at t = 1060 h |
+| void one step later | 0.11 mm^2 |
+| closed footprint over that step | -7.2 % |
+| live anoxic cells | 467 -> 2567 (peak at 1061 h) |
+| necrotic gain within 12 h | 1811 |
+
+![D6](figures/D6.png) ([PDF](figures/D6.pdf))
+

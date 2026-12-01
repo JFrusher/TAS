@@ -16,6 +16,31 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-12-01 — Void-collapse diagnostic: cause of the late necrosis wave (run 28)
+- **run_id / git_commit:** 28 `20261201T080218Z_64d07bf7` / 19078d5 (simulation code clean). Self-recorded. Defaults, seed 1, dx 20 µm, `save_interval` 0.5 h (per-step history), snapshots every 24 h, `t_end` 1128 h.
+- **Hypothesis:** the synchronous necrosis wave seen late in P and W is caused by the tissue flow closing a large enclosed void in one step. A lysis cavity open to the exterior through a channel drives no flow and grows; when the channel narrows below the 3×3 closing width, the cavity becomes enclosed void, the flow removes it in one 0.5 h step, cells pack inward, O2 at the cells drops and thousands of cells go anoxic together, dying T_nec = 6 h later. Refuted if the void does not jump and collapse before the anoxic jump, or if anoxia rises without it.
+- **Change vs. previous run:** observables only: `compute_growth_metrics` adds `A_closed`, `A_enclosed`, `N_anoxic` (19078d5; no effect on dynamics). Same params as P.
+- **How it was found (scratch, then recorded):**
+  - Ruled out, with data from W and P snapshots: a grid-mask artefact (drop present on both grids, cell-covered area falls too); stress arrest (0 cells at σ ≥ σ_arrest); a pile of cells just above c_nec (alive cells spread over c = 0.05–0.25; ~3000 deaths need cells up to c ≈ 0.12 to go anoxic); host-bed loss (scratch replay: host-bed area −0.26 % across the event).
+  - A scratch replay with per-step logging found the void jump at 1060 h; run 28 records the same trajectory through the normal runner.
+- **Evidence** (`docs/report/decisions/` D6: `figures/D6.png|pdf`, `events.csv`):
+
+  | t [h] | enclosed void [mm²] | closed footprint [mm²] | live anoxic | necrotic | proliferating |
+  |---|---|---|---|---|---|
+  | 1059.5 | 0.000 | 2.667 | 464 | 2649 | 1171 |
+  | 1060.0 | **1.003** | 2.671 | 467 | 2647 | 1169 |
+  | 1060.5 | 0.110 | **2.478** (−7.2 %) | 828 | 2646 | 1169 |
+  | 1061.0 | 0.010 | 2.496 | **2567** | 2647 | 559 |
+  | 1066.0 | 0.000 | 2.505 | 1810 | 2785 | 617 |
+  | 1066.5 | 0.000 | 2.496 | 156 | **4458** | 615 |
+
+  - 89 % of the 1.0 mm² void is removed in the first step, the rest in the next. No cells are lost in the collapse step, so the footprint shrinks only by compaction.
+  - Necrosis follows exactly T_nec = 6 h after the anoxic jump (1060.5 → 1066.5 h): +1673 necrotic cells in one step.
+  - Maps (snapshots at 1056 and 1080 h): a ring around a ~1 mm² central cavity open to the exterior through a narrow channel becomes a four-armed star with a dense centre; anoxic cells line the centre and the arm cores.
+  - Code: `apply_tissue_flow` puts every enclosed-void pixel in as a full sink (`q = enclosed & ~closed`), so one explicit step removes the whole void; lysis on pixels open to the exterior drives no flow (the run H–N cleft fix), so an open cavity accumulates until it seals.
+- **Author:** Claude (draft), 2026-12-01
+- **Takeaway:** supported. The late wave is a numerical/model artefact of two rules together: open cavities accumulate without flow, and sealed voids collapse without a rate limit. The seal moment depends on the 3×3 grid closing, which explains why the timing differs between P and W. The Gate 1 dormant window (ends ≈ 600 h) is before any such event and is unaffected. Fix decisions for the researcher: (1) closing radius in physical units (fixes grid dependence, not the dump); (2) how open cavities and void collapse should behave (needs a literature basis). Not fixed yet.
+
 ### 2026-12-01 — Grid refinement at the current defaults (run W: dx 10 µm, seed 1)
 - **run_id / git_commit:** W `20261201T050448Z_93eabbce` / ef8c56d (simulation code clean; same simulation code as c9696e4). Self-recorded. A first launch (same script, commit c9696e4) was killed at 960 h by a container restart, before recording; it left no files and was relaunched from scratch.
 - **Hypothesis:** the Gate 1 dormant window, its diameter and the instability onset/mode are physical, so W matches P within seed-to-seed spread (P/Q/R: window 264–312 h at D 1.10–1.11 mm, onset 528–576 h, l = 2–4). Refuted if W has no dormant window, a window or D outside that spread, or a different instability (onset outside 528–576 h or l > 4).
