@@ -21,7 +21,18 @@ Z = zeros(d.Ny, d.Nx);
 p.vasc.p_sprout = 0;
 assert(isequaln(initiate_sprouts(vp, V, Z, p), vp));      % off switch
 p.vasc.p_sprout = 1e6;                                     % P >= 1: every candidate fires
-assert(isequaln(initiate_sprouts(v0, V, Z, p), v0));       % unperfused (NaN pressure): nothing
+% a 0.6 mm neo-vessel from the left parent's mid-node, ending in a tip; candidates on it need flow and Notch room
+mid = round(d.Ny / 2); c = vp;
+for k = 1:30, c = add_vessel_segment(c, numel(c.nodes.id) * (k > 1) + mid * (k == 1), v0.nodes.pos(mid, :) + [k * d.dx 0], p.vasc.r_sprout); end
+chain = (n0 + 1:numel(c.nodes.id))'; ec = numel(c.edges.node_a);
+xs = c.nodes.pos(chain, 1) - v0.nodes.pos(mid, 1);         % distance along the neo-vessel from its base [mm]
+S0 = Z; S0(:, floor(p.vasc.x_parent / d.dx) + 1) = 2 * p.vasc.sigma_collapse;   % parents compressed: only the neo-vessel can sprout
+c.edges.Q(e0 + 1:ec) = 0; rng(7, 'twister'); w = initiate_sprouts(c, V, S0, p);
+assert(numel(w.nodes.id) == numel(c.nodes.id));            % blind (Q = 0): no sprouts
+c.edges.Q(e0 + 1:ec) = 1e-6; rng(7, 'twister'); w = initiate_sprouts(c, V, S0, p);
+from = w.edges.node_a(ec + 1:end); i = from - n0;
+assert(~isempty(from) && all(ismember(from, chain)));     % perfused neo-vessel sprouts
+assert(all(xs(i) >= p.vasc.d_notch - 1e-12 & xs(end) - xs(i) >= p.vasc.d_notch - 1e-12));   % not within d_notch of its base or tip
 rng(1, 'twister'); v = initiate_sprouts(vp, V, Z, p);
 ns = numel(v.nodes.id) - n0; base = v.edges.node_a(e0 + 1:end); tip = v.edges.node_b(e0 + 1:end);
 assert(ns > 0 && ns == numel(base) && all(v.nodes.is_tip(tip)) && all(v.nodes.is_parent(base)));
