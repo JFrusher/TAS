@@ -191,3 +191,12 @@ Context: after 2.0b (holes = free boundaries, no void sink), Gate 1 re-runs 30�
 - **A′. Restore the Phase 1 sink, rate-limited:** a hole not connected to the exterior is a sink again (keeps the Greenspan pull), but at most its area × dt/τ_void per step, so a sealed cavity closes over τ_void instead of one step. τ_void from [Bull2020] τ̄ (S7 Appendix still to be read) or `[Assumed — Phase Sweep Range]`.
 - **B′. Gradual necrotic shrinkage:** necrotic cells shrink over τ̄ before removal ([Bull2020]), so lysis never frees a large area at once; keep the Phase 1 void sink. Changes the lysis module, not the flow.
 - Both keep 2.0a. Either reverts the 2.0b flow rule.
+
+## 2026-12-01 — [Bull2020] S7 Appendix read: necrosis duration (backs τ_void)
+
+S7 Appendix, Table A (PDF from the publisher, text extracted locally), quoted:
+- "τ̄ Average necrosis duration 48 Assumed (hours)"; "τ̄i Necrosis duration for cell i 0.75τ̄ - 1.25τ̄" (i.e. 36–60 h).
+- "τ̃ Average critical hypoxic duration 8 - 16 Assumed (hours)" (our T_nec = 6 h is just below).
+- Footnote: "Estimated to maintain realistic model behaviour." Time step "1/120" dimensionless = "1/200 - 1/100 (hours)", so one dimensionless time unit is one hour.
+
+Consequence: [Bull2020]'s necrosis duration is itself an assumption, not a measurement, so it supports only the order of magnitude. Our τ_void = 1/k_lys ≈ 33 h lies within ~30 % of their τ̄ = 48 h and inside their per-cell range 36–60 h ± a few hours. Suggested τ_void sweep range: 24–72 h (½× to 1.5× of [Bull2020]'s τ̄), still `[Assumed — Phase Sweep Range]`.
