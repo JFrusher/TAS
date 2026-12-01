@@ -1,0 +1,49 @@
+# Phase 2 plan — Dynamic vascular network & mechano-perfusion coupling
+
+Atomic steps, in order. Each step: literature basis first (CITATION.bib + PARAMETER_TABLE row, or
+`[Assumed — Phase Sweep Range]`), then code, unit test, and a science test where physics changes.
+A step is done when its test passes and the change is committed. Recorded runs only through `experiments/`.
+
+Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph with parent vessels
+(`init_host_vessels.m`), `compute_vessel_source_map.m` (parent vessels only), `params.vasc.p_sprout = 0`.
+
+## 2.0 Carry-over fixes (long runs need them; see EXPERIMENT_LOG run 28, decisions D5, D6)
+- [ ] 2.0a Closing radius in mm in `compute_tumor_masks` (one cell diameter, `[Assumed]`, derived from r_cell). Science test: same cells give the same mask at dx 10 and 20 µm.
+- [ ] 2.0b Void-collapse rule (researcher decision, literature first): open cavities accumulate without flow and sealed voids collapse in one step. Test: the run-28 setup shows no one-step dump.
+- [ ] 2.0c Re-verify Gate 1 on the fixed model: recorded seeds 1–3 and dx 10 µm; update D1/D5.
+
+## 2.1 VEGF verification
+- [ ] Science test: 1D steady VEGF profile from a line source matches v ∝ exp(−x/√(D_v/λ_v)) (SPEC §5 "steady-state VEGF gradients").
+
+## 2.2 Vessel graph contract
+- [ ] Add the SPEC §2.4 edge fields (`is_tip`, `age`, `stress_load`) in `init_host_vessels`; add-node/add-edge helper. Unit tests.
+
+## 2.3 Poiseuille flow (`update_vessel_perfusion`, part 1)
+- [ ] Pressures and flows on the graph, R_hyd = 8μL/(πr⁴), pressure boundary conditions on the parent inlet/outlet. Science test `tests/science/test_poiseuille_network.m`: Kirchhoff conservation at every junction; series/parallel networks against the analytical solution.
+
+## 2.4 Stress-induced collapse
+- [ ] r_eff = r0·max(0, 1 − σ/σ_collapse) [Jain2014, Stylianopoulos2012]. Gate 2 test: collapse when σ > σ_collapse.
+
+## 2.5 Pruning
+- [ ] Remove segments with Q = 0 or r_eff ≤ r_min for longer than T_prune. Unit tests (timer, removal, graph integrity).
+
+## 2.6 Sprout initiation (`step_sprouting`, part 1)
+- [ ] v > v_thresh, σ < σ_sprout_max, probability p_sprout·dt·v/(v + K_v), Delta–Notch spacing d_notch. Seeded unit tests.
+
+## 2.7 Tip migration and branching (`step_sprouting`, part 2)
+- [ ] Chemotaxis up ∇v with a persistent random walk [Anderson1998]; branching when v > v_branch and age > T_branch. Unit tests.
+
+## 2.8 Anastomosis (`resolve_anastomosis`)
+- [ ] Capture radius r_anast to node or segment; fuse; the connected path becomes perfusable. Unit tests including loop formation.
+
+## 2.9 Coupling
+- [ ] Perfused neo-vessels (Q > 0) enter `compute_vessel_source_map`; VEGF uptake by tip cells; wire the order in `step_simulation`. Unit tests.
+
+## 2.10 Gate 2 verification
+- [ ] Kirchhoff at every junction, collapse above σ_collapse, and bitwise seed determinism with angiogenesis on (`test_seed_determinism.m`).
+
+## 2.11 First recorded angiogenesis runs
+- [ ] p_sprout > 0 with a stated hypothesis (dormancy → vascular growth switch); evidence decisions D7+.
+
+## 2.12 Phase close
+- [ ] Full suite with coverage; EXPERIMENT_LOG entries approved; `dvc push`.
