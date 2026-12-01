@@ -200,3 +200,18 @@ S7 Appendix, Table A (PDF from the publisher, text extracted locally), quoted:
 - Footnote: "Estimated to maintain realistic model behaviour." Time step "1/120" dimensionless = "1/200 - 1/100 (hours)", so one dimensionless time unit is one hour.
 
 Consequence: [Bull2020]'s necrosis duration is itself an assumption, not a measurement, so it supports only the order of magnitude. Our τ_void = 1/k_lys ≈ 33 h lies within ~30 % of their τ̄ = 48 h and inside their per-cell range 36–60 h ± a few hours. Suggested τ_void sweep range: 24–72 h (½× to 1.5× of [Bull2020]'s τ̄), still `[Assumed — Phase Sweep Range]`.
+
+## 2026-12-01 — Phase 2 gaps: what is sourced, what is blocked
+
+### Read
+- **[Stylianopoulos2013]** Cancer Res 73(13):3833–3841, DOI 10.1158/0008-5472.CAN-12-4521 (PMC3702668, ~40k of 73k characters verbatim). Abstract: growth-induced solid stress "is on the order of 1.3–13.0 kPa (10–100 mmHg) - high enough to cause compression of fragile blood vessels"; "Elevated compressive solid stress in the interior of the tumor is sufficient to cause the collapse of blood vessels." Methods: "the vascular pressure was taken to be 30 mmHg"; tumour shear modulus 20.0 kPa, normal tissue 10.0 kPa. **No explicit collapse threshold or collapse condition** in the verbatim text. (A 2026 review summarises this line of work as "~10 kPa is sufficient"; secondary, not citable for a value.) DOI not yet checked on Crossref.
+- **Perfahl et al.** (3D multiscale angiogenesis chapter, same group as [Owen2009]; full text extracted locally): Poiseuille flow with µ(R, H) = µ0·µrel(R, H), Eq. (3.17), "where m0 [µ0] is a positive constant" — **no value given**; network boundary pressures "inflow (pressures 35...45mmHg)", "outflow (pressures 15...25mmHg)". Bibliographic details not yet confirmed, so not citable yet.
+
+### Consequences for the proposals (2026-12-01 table above)
+- **σ_collapse:** still no literature threshold. The derivation (collapse when compressive stress exceeds luminal pressure) now has two pressure anchors: 15–25 mmHg ([Owen2009]) and 30 mmHg ([Stylianopoulos2013]) → 2.0–4.0 kPa, inside the measured 1.3–13 kPa band that "is high enough to cause compression". Proposed default 3.3 kPa, sweep 2.0–8.0 kPa, `[Assumed — Phase Sweep Range]` (unchanged).
+- **Inlet/outlet pressures:** [Owen2009] 25/15 mmHg; Perfahl et al. 35–45/15–25 mmHg. Proposed default 25/15, sweep the drop 10–30 mmHg.
+- **Plasma viscosity µ0:** unresolved. [Owen2009] Table 3 prints "1.2 (g cm min−2)" (not viscosity units); Perfahl et al. give no value.
+
+### Blocked (publisher access needed; researcher can supply PDFs)
+- [Anderson1998] (Springer, sign-in): tip branching rules and dimensional scales.
+- [Pries2001] and Pries et al. 1994 Circ Res 75:904 (publisher HTTP 403): the µrel(D, H) law as published, plasma viscosity value and units, validity range in D.
