@@ -177,3 +177,29 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D9](figures/D9.png) ([PDF](figures/D9.pdf))
 
+## D10 — Grid refinement with A-prime: dormant phase converged; late D inflated by a sealed bay
+
+**Question:** Does run 39 at dx 10 um reproduce the dx 20 um seed spread (runs 35-37) in window, D in window, onset and D at 1200 h?
+
+**Runs:** 35 (`20261201T124619Z_cc03351c`), 36 (`20261201T124446Z_e3793d6f`), 37 (`20261201T124422Z_bc7d7d52`), 39 (`20261201T183355Z_d2d52d56`)
+
+**Log entry:** "2026-12-01 — Grid refinement with the rate-limited void sink…" in `docs/EXPERIMENT_LOG.md`
+
+| dx=0.01 | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 1 | 204 | NaN | [NaN, NaN] | 0 |
+| D in window [mm] | 1 | 1.12 | NaN | [NaN, NaN] | 0 |
+| onset [h] | 1 | 528 | NaN | [NaN, NaN] | 0 |
+| D at end [mm] | 1 | 2.35 | NaN | [NaN, NaN] | 0 |
+
+| dx=0.02 | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 260 | 18.3 | [214, 306] | 0 |
+| D in window [mm] | 3 | 1.12 | 0.000418 | [1.12, 1.12] | 0 |
+| onset [h] | 3 | 560 | 27.7 | [491, 629] | 0 |
+| D at end [mm] | 3 | 1.81 | 0.0521 | [1.68, 1.93] | 0 |
+
+Onset is sampled every 48 h (snapshot interval).
+
+![D10](figures/D10.png) ([PDF](figures/D10.pdf))
+
