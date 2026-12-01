@@ -82,15 +82,51 @@ cell's compressive stress is its summed overlap strain times a cell modulus of \
 
 \section{Tissue flow and surface tension}
 \label{sec:tissue-flow}
-Area freed by necrotic lysis is closed by an incompressible Darcy flow \parencite{Greenspan1976}
-with Laplace--Young pressure on the free boundary (\repofile{src/abm/apply_tissue_flow.m}):
+Necrotic lysis frees area inside the tumour. Following the continuum picture of
+\textcite{Greenspan1972, Greenspan1976}, this volume loss draws the surrounding tissue inward through an
+incompressible Darcy flow, and the balance between rim proliferation and this inward flow is what holds
+the tumour at a steady size \parencite[see also][]{Bull2020}. Each step solves
+(\repofile{src/abm/apply_tissue_flow.m})
 \begin{equation}
   \vect{u}\,\dtbio = -\grad \Phi, \qquad \lap \Phi = q \ \text{in the tumour}, \qquad \Phi = \gammat\,\dtbio\,\kappa \ \text{on its boundary},
   \label{eq:darcy}
 \end{equation}
-with $\Phi$ a displacement potential, $q$ the sink density and $\kappa$ the smoothed boundary curvature (discrete form: \cref{eq:code-flow}).
-\TODO{Treatment of interior voids and open cavities: update after the Phase~2 step 2.0b decision (\decision{D6}).}
-\TODO{Explicit-step stability bound for $\gammat$; mapping of $\gammat$ to measured tissue $\sigma/\eta$ \parencite{Mombach2005}.}
+with $\Phi$ a displacement potential and $\kappa$ the smoothed boundary curvature (discrete form:
+\cref{eq:code-flow}). The sink density $q$ has two parts: the area freed by lysis in each pixel, and
+enclosed voids (tumour area not covered by cells and not connected to the exterior), which close at a
+finite rate,
+\begin{equation}
+  q = \frac{1}{\dx^{2}}\sum_{i \in \text{pixel}} \Delta A_{i} \; + \; \min\!\Bigl(1, \frac{\dtbio}{\tau_{\mathrm{void}}}\Bigr)\,[\text{void}],
+  \qquad \tau_{\mathrm{void}} = 1/k_{\mathrm{lys}} \approx \SI{33}{\hour}.
+  \label{eq:void-sink}
+\end{equation}
+Necrotic volume is lost gradually rather than instantly: in the spheroid model of \textcite{Bull2020} a
+necrotic cell keeps occupying space while it shrinks over an assumed \SI{48}{\hour}. Here voids close on
+the same time scale as necrotic debris dissolves; $\tau_{\mathrm{void}}$ is a sweep parameter
+(\SIrange{24}{72}{\hour}). Lysis on a pixel open to the exterior frees area at the free boundary, which
+recedes by itself and drives no interior flow.
+
+The boundary pressure is the Laplace--Young term $\gammat\kappa$: tissue behaves as a liquid with a
+surface tension on long time scales \parencite{Mombach2005}. Since $\gammat$ multiplies a tissue mobility,
+it is mapped to measured aggregate rounding through $\gammat = (\sigma/\eta)R^{2}/6$ at the dormant radius,
+which places the neural-retina value at \SI{1.8e-4}{\milli\metre\cubed\per\hour}; the default
+\SI{3e-5}{\milli\metre\cubed\per\hour} is the smallest value that gives a Gate~1 window, and the explicit
+step is stable below $\gammat_{\max} = \ell_{s}^{3}\e^{3/2}/(3^{3/2}\dtbio) \approx \SI{3.7e-4}{\milli\metre\cubed\per\hour}$
+(\cref{eq:code-gamma-max}). The flow acts on the main body only, so a shed cell moves by mechanics alone.
+
+\subsection{Development of the void rule}
+\label{sec:void-rule-history}
+The void rule was settled by recorded experiments rather than chosen up front:
+\begin{enumerate}[label=(\roman*)]
+  \item An instant sink (each void closed in one step) held dormancy, but late in the run a cavity open to
+        the exterior would seal and collapse in a single step, packing cells inward and causing a
+        synchronous necrosis wave six hours later (\decision{D6}, run~28).
+  \item Treating every hole as a free boundary removed the collapse but also the inward pull of core lysis:
+        the core hollowed out and no seed showed a dormant window (\decision{D7}, runs~29--32).
+  \item The rate-limited sink of \cref{eq:void-sink} removed the collapse and restored Gate~1 on all seeds:
+        window \SI{260 \pm 18}{\hour} at $D = \SI{1.117}{\milli\metre}$ (\decision{D8}, \decision{D9}, runs~34--37).
+\end{enumerate}
+\TODO{Include figures D7--D9 once the Phase~2 branch is merged (they live in docs/report/decisions/figures there). Open item: cavities that open to the exterior after dormancy still grow (Phase~2 decision 2.0d).}
 
 \section{Vascular network}
 \label{sec:vasculature}

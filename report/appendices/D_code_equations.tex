@@ -170,7 +170,7 @@ The explicit step is refused above
   \label{eq:code-gamma-max}
 \end{equation}
 where no boundary mode relaxes past zero in one step. Cells off $\Omega$ (shed cells) move by
-mechanics only. The treatment of voids is under revision in Phase~2 (\decision{D6}).
+mechanics only. Phase~2 (pending merge) scales the void term by $\min(1, \dtbio/\tau_{\mathrm{void}})$, \cref{eq:void-sink}.
 
 \codefile{src/abm/compute_solid_stress.m}
 Contact mechanics after \textcite{Drasdo2005}, relaxed in $n_{\mathrm{mech}}$ iterations per step. For a
