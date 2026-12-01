@@ -126,3 +126,20 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D6](figures/D6.png) ([PDF](figures/D6.pdf))
 
+## D7 — Holes as free boundaries (2.0b) remove the one-step dump but hollow the tumour out
+
+**Question:** With every hole a free boundary under surface tension, does the run-28 dump disappear, and does dormancy survive?
+
+**Runs:** 28 (`20261201T080218Z_64d07bf7`), 29 (`20261201T104852Z_5a9c6364`)
+
+**Log entry:** "2026-12-01 — Holes as free boundaries…" in `docs/EXPERIMENT_LOG.md`
+
+| per-step history | 28 | 29 |
+|---|---|---|
+| largest one-step hole loss [mm^2] | 0.894 | 0.0076 |
+| largest 12 h necrotic gain | 2076 | 625 |
+| hole area at end [mm^2] | 0 | 4.87 |
+| D at end [mm] | 1.7 | 3.19 |
+
+![D7](figures/D7.png) ([PDF](figures/D7.pdf))
+

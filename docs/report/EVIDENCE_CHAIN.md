@@ -425,3 +425,42 @@
 ![shape_metrics.png](../../results/runs/20261201T080218Z_64d07bf7/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261201T080218Z_64d07bf7/figures/spatial_snapshots.png)
 
+## 2026-12-01 — Holes as free boundaries (Phase 2 step 2.0b): runs 29–32, refuted for dormancy
+
+- **run_id / git_commit:** 29 `20261201T104852Z_5a9c6364` (seed 1, per-step history), 30 `20261201T104250Z_8115acdb` (seed 1), 31 `20261201T104244Z_5df5b019` (seed 2), 32 `20261201T104202Z_137120d3` (seed 3) / 2e6a6b9 (simulation code clean; branch `claude/phase2-vasculature`). All four simulated to 1200 h. Run 32 recorded fully. Runs 29–31 wrote every per-run record (manifest, data, DVC, run-log row, report, notebook) and then failed in the global report pack: `plot_run_comparison` only had line styles for 32 runs and these were runs 33–35. That was fixed in `analysis/` (styles now cycle), and the report pack and browser were rebuilt. Run 33 (dx 10 µm) was stopped by the researcher before recording; its label is retired.
+- **Hypothesis:**
+  - 29: with every hole a free boundary under Laplace–Young pressure (no void sink), sealing a cavity changes nothing, so the run-28 dump does not occur. No step removes more than 0.1 mm² of void, and no 12 h window gains more than 1000 necrotic cells.
+  - 30–32: dormancy survives. Each has a Gate 1 window at D within 5 % of 1.10 mm and length within 25 % of 288 h.
+- **Change vs. previous run:** `apply_tissue_flow` acts on the main body of the closed footprint; holes get Φ = γ·dt·κ like the outer edge; the enclosed-void sink is removed (2e6a6b9). The mask closing is in physical units (half-width 2·r_cell; unchanged at dx 20 µm, 7fccd58).
+- **Evidence** (`docs/report/decisions/` D7):
+  - 29: largest one-step hole loss 0.0076 mm² (run 28: 0.89); largest gain over any 12 h window 625 (run 28: 2076 over any 12 h window; 1811 in the 12 h after its void jump). **Dump removed.**
+  - 30–32: **no dormant window on any seed** (0 h); D at 1200 h 3.194 / 3.202 / 3.199 mm; no edge-mode onset (the tumour stays round).
+  - Why (run 29, per step): hole area 0.000 mm² up to 288 h, 0.014 at 336 h, then 0.210 (432 h), 1.264 (720 h), 4.868 mm² (1200 h). D leaves the plateau at 336 h, exactly when the hole opens. Core lysis empties pixels into a hole; a hole is now off the body, so its lysis drives no inward flow, and the rim keeps proliferating outward around a growing central cavity. The Greenspan balance (rim proliferation vs. necrotic volume loss pulling inward) is gone.
+  - Literature (`docs/LITERATURE_NOTES.md`, 2026-12-01): [Bull2020] — equilibrium size is where rim proliferation "balances the degradation rate of necrotic material at the spheroid centre", with "a cellular flow … from the spheroid rim towards its core"; necrotic cells "continue to occupy space, but [reduce] in size" over τ̄ h.
+- **Author:** Claude (draft), 2026-12-01
+- **Takeaway:** refuted for dormancy; the dump fix itself worked. 2.0b removed the physics that holds dormancy, and it was my proposal (Claude). The Phase 1 void sink was right in kind (necrotic volume loss pulls tissue inward); only its one-step collapse of a sealed open cavity was wrong. Next (researcher decision, options in LITERATURE_NOTES): A′ restore the sink with a rate limit (closure over τ_void), or B′ gradual necrotic shrinkage per [Bull2020] with the Phase 1 sink. 2.0a (physical closing) stays.
+
+**Run `20261201T104202Z_137120d3`** — [report](../../results/runs/20261201T104202Z_137120d3/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104202Z_137120d3/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104202Z_137120d3/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104202Z_137120d3/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104202Z_137120d3/figures/spatial_snapshots.png)
+
+**Run `20261201T104244Z_5df5b019`** — [report](../../results/runs/20261201T104244Z_5df5b019/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104244Z_5df5b019/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104244Z_5df5b019/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104244Z_5df5b019/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104244Z_5df5b019/figures/spatial_snapshots.png)
+
+**Run `20261201T104250Z_8115acdb`** — [report](../../results/runs/20261201T104250Z_8115acdb/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104250Z_8115acdb/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104250Z_8115acdb/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104250Z_8115acdb/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104250Z_8115acdb/figures/spatial_snapshots.png)
+
+**Run `20261201T104852Z_5a9c6364`** — [report](../../results/runs/20261201T104852Z_5a9c6364/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104852Z_5a9c6364/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104852Z_5a9c6364/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104852Z_5a9c6364/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104852Z_5a9c6364/figures/spatial_snapshots.png)
+
