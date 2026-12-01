@@ -18,12 +18,12 @@
 Oxygen relaxes on a time scale far below $\dtbio$, so it is solved at quasi-steady state
 (\repofile{src/pde/step_oxygen_pde.m}):
 \begin{equation}
-  -\Dc\lap\Oxy + (U + P)\,\Oxy = P\,\cblood,
-  \qquad U = k_{\mathrm{up}}\,\phiv + \lambda_{\mathrm{host}}\,H,
-  \qquad P = P_{c}\,\chi_{\mathrm{vessel}} + P_{\mathrm{host}}\,H,
+  -\Dc\lap\Oxy + (U + \mathcal{P})\,\Oxy = \mathcal{P}\,\cblood,
+  \qquad U = k_{c}\,\phiv + \lambda_{H}\,H,
+  \qquad \mathcal{P} = P_{c}\,\chi_{v} + P_{H}\,H,
   \label{eq:oxygen}
 \end{equation}
-where $H$ is the host capillary bed (\gls{host-bed}) and $\chi_{\mathrm{vessel}}$ marks perfused vessels.
+where $H$ is the host capillary bed (\gls{host-bed}) and $\chi_{v}$ marks perfused vessels. Symbols: \cref{sec:symbols-master}; discrete form: \cref{eq:code-oxygen}.
 \TODO{Parameter values and sources (\cref{app:parameters}); derivation of the quasi-steady assumption.}
 
 \section{VEGF transport}
@@ -31,7 +31,7 @@ where $H$ is the host capillary bed (\gls{host-bed}) and $\chi_{\mathrm{vessel}}
 VEGF is advanced with backward Euler, which is unconditionally stable and preserves non-negativity
 (\repofile{src/pde/step_vegf_pde.m}):
 \begin{equation}
-  \pd{\Vegf}{t} = \Dv\lap\Vegf + k_{\mathrm{sec}}\,\phihyp\,\rho(\Oxy) - \bigl(k_{\mathrm{up},v}\,\chi_{\mathrm{vessel}} + \lambda_{v}\bigr)\Vegf,
+  \pd{\Vegf}{t} = \Dv\lap\Vegf + k_{s}\,\phihyp\,\rho(\Oxy) - \bigl(k_{v}\,\chi_{v} + \lambda_{v}\bigr)\Vegf,
   \qquad \rho(\Oxy) = \min\Bigl(\max\Bigl(\tfrac{\chyp - \Oxy}{\chyp - \cnec}, 0\Bigr), 1\Bigr).
   \label{eq:vegf}
 \end{equation}
@@ -50,10 +50,10 @@ VEGF is advanced with backward Euler, which is unconditionally stable and preser
 Area freed by necrotic lysis is closed by an incompressible Darcy flow \parencite{Greenspan1976}
 with Laplace--Young pressure on the free boundary (\repofile{src/abm/apply_tissue_flow.m}):
 \begin{equation}
-  \vect{u} = -\grad P, \qquad \lap P = q \ \text{in the tumour}, \qquad P = \gammat\,\dtbio\,\kappa \ \text{on its boundary},
+  \vect{u}\,\dtbio = -\grad \Phi, \qquad \lap \Phi = q \ \text{in the tumour}, \qquad \Phi = \gammat\,\dtbio\,\kappa \ \text{on its boundary},
   \label{eq:darcy}
 \end{equation}
-with $q$ the lysis sink density and $\kappa$ the smoothed boundary curvature.
+with $\Phi$ a displacement potential, $q$ the sink density and $\kappa$ the smoothed boundary curvature (discrete form: \cref{eq:code-flow}).
 \TODO{Treatment of interior voids and open cavities: update after the Phase~2 step 2.0b decision (\decision{D6}).}
 \TODO{Explicit-step stability bound for $\gammat$; mapping of $\gammat$ to measured tissue $\sigma/\eta$ \parencite{Mombach2005}.}
 

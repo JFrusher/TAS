@@ -1,0 +1,388 @@
+%% ============================================================================
+%% report/appendices/D_code_equations.tex
+%% Code-to-equation reference: every source file that implements a model equation,
+%% the equation in LaTeX, a short explanation, and a master list of symbols.
+%% Describes the code on `main' (Phase 1, merged). Update with each merged phase.
+%% Where the code reuses a name (P for both the O2 transfer field and the flow
+%% potential), this appendix uses distinct symbols and gives the code name.
+%% ============================================================================
+\chapter{Code-to-equation reference}
+\label{app:code-equations}
+
+\newcommand{\codefile}[1]{\subsection*{\repofile{#1}}}   % per-file headings; the D.x sections carry the ToC
+
+This appendix maps each source file of the simulation engine to the equations it implements.
+Indices: $i, j$ label cells; $p$ labels grid pixels; superscript $n$ is the time level.
+The grid is uniform and square ($\dx = \Delta y$), with $N_x \times N_y$ pixels.
+\Cref{sec:symbols-master} lists every symbol.
+
+%% ===========================================================================
+\section{Continuum layer: \texorpdfstring{\texttt{src/pde/}}{src/pde/}}
+\label{sec:eq-pde}
+
+\codefile{src/pde/build_neumann_laplacian.m}
+The five-point finite-volume Laplacian with zero-flux walls, assembled as a sparse matrix $\mathsf{L}$:
+\begin{equation}
+  (\mathsf{L}u)_{k,l} = \frac{u_{k+1,l} + u_{k-1,l} + u_{k,l+1} + u_{k,l-1} - 4u_{k,l}}{\dx^{2}},
+  \qquad u_{0,l} = u_{1,l},\ u_{N_x+1,l} = u_{N_x,l}\ \text{(and likewise in } y\text{)}.
+  \label{eq:code-laplacian}
+\end{equation}
+The ghost-cell condition \parencite{LeVeque2007} makes each column sum exactly zero, so the
+discrete operator conserves mass.
+
+\codefile{src/pde/step_oxygen_pde.m}
+Oxygen relaxes in $L^{2}/\Dc \approx \SI{0.14}{\hour}$ over \SI{1}{\milli\metre}, much faster than
+$\dtbio$, so it is solved at steady state each step:
+\begin{align}
+  \bigl(-\Dc\,\mathsf{L} + \operatorname{diag}(U + \mathcal{P})\bigr)\,\Oxy &= \mathcal{P}\,\cblood,
+  \label{eq:code-oxygen}\\
+  U &= k_{c}\,\phiv + \lambda_{H}\,H, \qquad
+  \mathcal{P} = P_{c}\,\chi_{v} + P_{H}\,H.
+  \label{eq:code-oxygen-terms}
+\end{align}
+$U$ is consumption by viable tumour cells and host tissue; $\mathcal{P}$ (code: \texttt{P}) is
+transfer from perfused vessels and the host bed. The solver stops with an error if no
+source exists ($\mathcal{P} \equiv 0$, singular problem) or if $\Oxy$ leaves $[0, \cblood]$.
+
+\codefile{src/pde/step_vegf_pde.m}
+VEGF is advanced by one backward-Euler step, unconditionally stable and an M-matrix, so
+$\Vegf \ge 0$ without clipping:
+\begin{align}
+  \Bigl(\tfrac{1}{\Delta t_{v}}\mathsf{I} - \Dv\,\mathsf{L} + \operatorname{diag}(U_{v})\Bigr)\,\Vegf^{n+1}
+    &= \tfrac{1}{\Delta t_{v}}\Vegf^{n} + S_{v},
+  \label{eq:code-vegf}\\
+  S_{v} = k_{s}\,\phihyp\,\rho(\Oxy), \quad
+  \rho(\Oxy) &= \min\!\Bigl(\max\!\Bigl(\tfrac{\chyp - \Oxy}{\chyp - \cnec}, 0\Bigr), 1\Bigr), \quad
+  U_{v} = k_{v}\,\chi_{v} + \lambda_{v}.
+  \label{eq:code-vegf-terms}
+\end{align}
+Secretion comes from hypoxic cells and ramps from zero at $\chyp$ to full at $\cnec$; uptake is by
+perfused vessels plus natural decay. Verified against the steady line-source solution
+$\Vegf \propto \exp(-\abs{x}/\sqrt{\Dv/\lambda_{v}})$ (\repofile{tests/science/test_vegf_steady_profile.m}).
+
+\codefile{src/pde/compute_boundary_curvature.m}
+Curvature of the tumour boundary from a Gaussian-smoothed indicator $\chi_{\Omega}$:
+\begin{equation}
+  \tilde\chi = G_{\ell_{s}} * \chi_{\Omega}, \qquad
+  \vect{n} = -\frac{\grad\tilde\chi}{\abs{\grad\tilde\chi}}, \qquad
+  \kappa = \grad\cdot\vect{n},
+  \label{eq:code-curvature}
+\end{equation}
+with $G_{\ell_s}$ a Gaussian of standard deviation $\ell_{s}$ (truncated at $3\ell_{s}$) and
+$\kappa = 0$ where $\abs{\grad\tilde\chi} < 10^{-9}$. A disc of radius $R$ gives $\kappa = 1/R$.
+Smoothing removes the grid staircase but also damps short wavelengths.
+
+\codefile{src/pde/solve_tissue_pressure.m}
+The tissue-flow potential $\Phi$ (code: \texttt{P}, units \si{\milli\metre\squared}) solves a
+Poisson problem in the tumour body $\Omega$ with Dirichlet data outside:
+\begin{equation}
+  \mathsf{L}\,\Phi = q \ \text{in } \Omega, \qquad \Phi = \Phi_{\mathrm{out}} \ \text{outside } \Omega.
+  \label{eq:code-pressure}
+\end{equation}
+The outside columns of $\mathsf{L}$ move to the right-hand side. It is an error for $q$ to be non-zero outside
+$\Omega$ or for $\Omega$ to touch the domain edge.
+
+%% ===========================================================================
+\section{Cell layer: \texorpdfstring{\texttt{src/abm/}}{src/abm/}}
+\label{sec:eq-abm}
+
+\codefile{src/abm/init_tumor_spheroid.m}
+Cells start on a hexagonal lattice with centre spacing $2\rcell$ and row spacing $\sqrt{3}\,\rcell$,
+inside a disc of radius $R_{0}$ at the domain centre. All start proliferating, with cycle ages
+$a_{i} \sim \mathcal{U}(0, \Tcycle)$.
+
+\codefile{src/abm/project_cells_to_grid.m}
+Each cell deposits its area fraction in the pixel $p(i)$ holding its centre:
+\begin{equation}
+  \phi_{\mathrm{tot}}(p) = \sum_{i:\,p(i) = p} \frac{\pi r_{i}^{2}}{\dx^{2}}, \qquad
+  \phiv(p) = \sum_{i:\,p(i)=p,\ s_{i} \in \{1,2\}} \frac{\pi r_{i}^{2}}{\dx^{2}}, \qquad
+  \phihyp(p) = \sum_{i:\,p(i)=p,\ s_{i} = 2} \frac{\pi r_{i}^{2}}{\dx^{2}},
+  \label{eq:code-projection}
+\end{equation}
+and the stress field $\sigma(p) = \sum_{i:\,p(i)=p} (\pi r_{i}^{2}/\dx^{2})\,\sigma_{i}$.
+A cell centre outside the domain is an error, which is how a step that moves a cell out fails itself.
+
+\codefile{src/abm/compute_tumor_masks.m}
+With occupancy $O = [\phi_{\mathrm{tot}} > 0]$ and the $3\times3$ square $B$:
+\begin{equation}
+  C = (O \oplus B) \ominus B, \qquad
+  E = \neg\,\mathcal{X}, \quad \mathcal{X} = \text{4-connected flood fill of } \neg C \text{ from the domain border}.
+  \label{eq:code-masks}
+\end{equation}
+$C$ is the closed tissue footprint (morphological closing bridges gaps of about two pixels); the
+enclosed mask $E$ adds every hole not connected to the exterior. Voids are $E \setminus C$.
+
+\codefile{src/abm/largest_component.m}
+Returns the largest 4-connected component of a mask (label propagation by repeated
+neighbour maxima on a zero-padded grid).
+
+\codefile{src/abm/update_cell_states.m}
+Let $\Oxy_{i}$ be the oxygen in cell $i$'s pixel, $\tau_{i}$ its anoxia timer, $a_{i}$ its cycle age and
+$s_{i}$ its state (1 proliferating, 2 hypoxic or stress-arrested, 3 necrotic). For live cells:
+\begin{equation}
+  \tau_{i} \leftarrow \begin{cases} \tau_{i} + \dtbio & \Oxy_{i} < \cnec\\ 0 & \text{otherwise}\end{cases}, \qquad
+  s_{i} = \begin{cases} 3 & \tau_{i} \ge \Tnec\\
+                       1 & \Oxy_{i} \ge \chyp,\ \sigma_{i} < \sigarrest\\
+                       2 & \text{otherwise}\end{cases},
+  \label{eq:code-states}
+\end{equation}
+and $a_{i} \leftarrow a_{i} + \dtbio$ only while $s_{i} = 1$ (the cycle halts otherwise).
+Thresholds: hypoxia \parencite{HockelVaupel2001}, proliferation arrest by stress \parencite{Helmlinger1997}.
+
+\codefile{src/abm/divide_cells.m}
+A proliferating cell with $a_{i} \ge \Tcycle$ divides into two daughters along a random direction
+$\theta \sim \mathcal{U}(0, 2\pi)$:
+\begin{equation}
+  \vect{x}_{\pm} = \vect{x}_{i} \pm \tfrac{1}{2}\rcell\,(\cos\theta, \sin\theta), \qquad a_{\pm} = 0, \quad \tau_{\pm} = 0,
+  \label{eq:code-division}
+\end{equation}
+both of radius $\rcell$; the new daughter inherits $\sigma_{i}$.
+
+\codefile{src/abm/lyse_necrotic_cells.m}
+Necrotic cells shrink so that their area decays at rate $k_{\mathrm{lys}}$, and are removed below a
+minimum radius:
+\begin{equation}
+  r_{i} \leftarrow r_{i}\,\e^{-k_{\mathrm{lys}}\dtbio/2}, \qquad
+  \text{removed if } r_{i} < f_{\min}\,\rcell, \qquad
+  \Delta A_{i} = \pi\bigl(r_{i,\mathrm{old}}^{2} - r_{i,\mathrm{new}}^{2}\bigr),
+  \label{eq:code-lysis}
+\end{equation}
+where a removed cell frees all its area ($r_{i,\mathrm{new}} = 0$). The freed areas $\Delta A_{i}$ and their positions
+feed the tissue-flow sinks.
+
+\codefile{src/abm/apply_tissue_flow.m}
+Incompressible Darcy flow \parencite{Greenspan1976} closes the area freed by lysis and enclosed voids,
+with Laplace--Young pressure on the free boundary:
+\begin{align}
+  \Omega &= \text{largest component of } E, \qquad
+  q(p) = [p \in \Omega \setminus C] + \frac{1}{\dx^{2}}\sum_{i:\,p(i) = p} \Delta A_{i} \ \ (p \in \Omega),
+  \label{eq:code-flow-sink}\\
+  \Phi_{\mathrm{out}} &= \gammat\,\dtbio\,\kappa(\Omega), \qquad
+  \mathsf{L}\Phi = q \ \text{in } \Omega, \qquad
+  \vect{x}_{i} \leftarrow \vect{x}_{i} - \grad\Phi(\vect{x}_{i}) \ \ (\vect{x}_{i} \in \Omega),
+  \label{eq:code-flow}
+\end{align}
+with $\grad\Phi$ from central differences and bilinear interpolation. Since
+$\grad\cdot(-\grad\Phi) = -q$, the free boundary retreats by exactly the lost area, for any shape.
+The explicit step is refused above
+\begin{equation}
+  \gammat_{\max} = \frac{\ell_{s}^{3}\,\e^{3/2}}{3^{3/2}\,\dtbio},
+  \label{eq:code-gamma-max}
+\end{equation}
+where no boundary mode relaxes past zero in one step. Cells off $\Omega$ (shed cells) move by
+mechanics only. The treatment of voids is under revision in Phase~2 (\decision{D6}).
+
+\codefile{src/abm/compute_solid_stress.m}
+Contact mechanics after \textcite{Drasdo2005}, relaxed in $n_{\mathrm{mech}}$ iterations per step. For a
+neighbour pair with distance $d_{ij}$, unit vector $\vect{n}_{ij}$ from $i$ to $j$ and gap
+$g_{ij} = d_{ij} - (r_{i} + r_{j})$:
+\begin{align}
+  f_{ij} &= \begin{cases}
+     \min\!\bigl(k_{\mathrm{rep}}\,((r_{i} + r_{j})/d_{ij})^{2}, 1\bigr) & g_{ij} < 0 \ \text{(repulsion, stiffening)}\\
+     k_{\mathrm{rep}}\,\beta_{\mathrm{adh}} & 0 \le g_{ij} < \varepsilon_{\mathrm{adh}}(r_{i} + r_{j}) \ \text{(adhesion)}\\
+     0 & \text{otherwise}\end{cases},
+  \label{eq:code-mech}\\
+  \vect{x}_{i} &\leftarrow \vect{x}_{i} + \tfrac{1}{2} f_{ij}\,g_{ij}\,\vect{n}_{ij}, \qquad
+  \vect{x}_{j} \leftarrow \vect{x}_{j} - \tfrac{1}{2} f_{ij}\,g_{ij}\,\vect{n}_{ij}.
+  \nonumber
+\end{align}
+The stress read-out after relaxation is the summed overlap strain:
+\begin{equation}
+  \sigma_{i} = E_{\mathrm{cell}} \sum_{j} \frac{\max(-g_{ij}, 0)}{r_{i} + r_{j}}.
+  \label{eq:code-stress}
+\end{equation}
+
+\codefile{src/abm/find_neighbor_pairs.m}
+Cell-list neighbour search: cells are binned on a grid of size $h = 2\max_{i} r_{i}\,(1 + \varepsilon_{\mathrm{adh}})$,
+and all pairs with $\abs{\vect{x}_{i} - \vect{x}_{j}} < h$ in the $3\times3$ neighbouring bins are returned.
+No model equation.
+
+%% ===========================================================================
+\section{Vascular layer: \texorpdfstring{\texttt{src/vasculature/}}{src/vasculature/}}
+\label{sec:eq-vasc}
+
+\codefile{src/vasculature/init_host_vessels.m}
+Parent vessels are vertical lines at $x \in \{x_{\mathrm{parent}}\}$ with one node per pixel row and radius
+$r_{0}$. Pressures and flows are placeholders until the Phase~2 Poiseuille solver.
+
+\codefile{src/vasculature/compute_vessel_source_map.m}
+$\chi_{v}(p) = 1$ if pixel $p$ holds a perfused vessel node, $0$ otherwise (Phase~1: parent vessels only).
+
+\codefile{src/vasculature/update_host_bed.m}
+The host capillary bed regresses irreversibly under the tissue footprint \parencite{Holash1999}:
+\begin{equation}
+  H^{n+1} = H^{n}\,[\neg C^{n}].
+  \label{eq:code-hostbed}
+\end{equation}
+
+%% ===========================================================================
+\section{Metrics: \texorpdfstring{\texttt{src/metrics/}}{src/metrics/}}
+\label{sec:eq-metrics}
+
+\codefile{src/metrics/compute_growth_metrics.m}
+\begin{equation}
+  \Reff = \sqrt{\abs{E}\,\dx^{2}/\pi}, \qquad D = 2\Reff, \qquad
+  f_{\mathrm{hyp}} = \frac{N_{2}}{\max(N_{1} + N_{2}, 1)},
+  \label{eq:code-growth}
+\end{equation}
+with $\abs{E}$ the number of enclosed pixels and $N_{s}$ the number of cells in state $s$.
+
+\codefile{src/metrics/compute_dormant_window.m}
+The local growth rate at sample $k$ is the least-squares slope of $D/2$ over a window of half-width $h_{w}$
+(at least three points):
+\begin{equation}
+  \dot R_{k} = \operatorname*{arg\,min}_{b}\ \min_{a} \sum_{\abs{t_{m} - t_{k}} \le h_{w}} \bigl(D_{m}/2 - a - b\,t_{m}\bigr)^{2}.
+  \label{eq:code-dRdt}
+\end{equation}
+Sample $k$ is dormant if $D_{k} \in [D_{\min}, D_{\max}]$ and $\abs{\dot R_{k}} < \dot R_{\max}$; the dormant window is the
+longest contiguous dormant run, and Gate~1 passes if it lasts at least $T_{\mathrm{dorm}}$.
+
+\codefile{src/metrics/compute_edge_modes.m}
+The edge radius $R_{e}(\theta_{b})$ is the 95th percentile of cell distance from the centroid in each of
+$N_{b} = 72$ angular sectors. Its discrete Fourier coefficients give the mode amplitudes, relative to the
+mean radius:
+\begin{equation}
+  F_{l} = \frac{1}{N_{b}} \sum_{b=0}^{N_{b}-1} R_{e}(\theta_{b})\,\e^{-2\pi\mathrm{i}\,lb/N_{b}}, \qquad
+  \bar R = \operatorname{Re} F_{0}, \qquad
+  A_{l} = \frac{2\abs{F_{l}}}{\bar R}.
+  \label{eq:code-modes}
+\end{equation}
+The dominant mode is $\arg\max_{l \ge 2} A_{l}$; instability onset is the first snapshot with
+$\max_{l \ge 2} A_{l} > 0.1$.
+
+\codefile{src/metrics/compute_shape_metrics.m}
+From the same sector radii: roughness $\operatorname{sd}(R_{e})/\operatorname{mean}(R_{e})$; perimeter factor
+(polygon perimeter of $R_{e}(\theta)$ divided by $2\pi\operatorname{mean}(R_{e})$); cavity radius (1st percentile of
+cell radius); viable and proliferating depths (90th percentile of $R_{e} - r$ over those cells); mean
+oxygen at proliferating cells.
+
+%% ===========================================================================
+\section{Orchestration: \texorpdfstring{\texttt{src/engine/}}{src/engine/} and \texorpdfstring{\texttt{src/sweeps/}}{src/sweeps/}}
+\label{sec:eq-engine}
+
+\codefile{src/engine/step_simulation.m}
+Operator splitting over one $\dtbio$: project cells (\cref{eq:code-projection}); update the host bed
+(\cref{eq:code-hostbed}); solve oxygen (\cref{eq:code-oxygen}) and VEGF (\cref{eq:code-vegf}); update states
+(\cref{eq:code-states}); divide (\cref{eq:code-division}); lyse (\cref{eq:code-lysis}); tissue flow (\cref{eq:code-flow});
+mechanics (\cref{eq:code-mech}); then check every cell is still in the domain. The stress field lags
+mechanics by one step.
+
+\codefile{src/engine/init_simulation_state.m}
+Seeds the \gls{rng}, places the spheroid and parent vessels, regresses the host bed under the initial
+footprint, and solves the initial oxygen field. VEGF starts at zero.
+
+\codefile{src/engine/set_sim_rng.m}
+\texttt{rng(seed, 'twister')}: identical parameters and seed give bitwise-identical trajectories.
+
+\subsection*{\texorpdfstring{\texttt{src/sweeps/}}{src/sweeps/}}
+Provenance only, no model equations: git provenance and code-change check, the parameter hash
+(SHA-256 of the JSON-encoded parameter struct), run manifest, run log, experiment-log parser and
+\gls{dvc} tracking.
+
+%% ===========================================================================
+\section{Statistics: \texorpdfstring{\texttt{analysis/}}{analysis/}}
+\label{sec:eq-stats}
+
+\codefile{analysis/seed_stats.m}
+For $n$ seed replicates $x_{1}, \dots, x_{n}$:
+\begin{equation}
+  \bar x = \frac{1}{n}\sum_{m} x_{m}, \qquad
+  s = \sqrt{\frac{1}{n-1}\sum_{m} (x_{m} - \bar x)^{2}}, \qquad
+  \mathrm{CI}_{95} = \bar x \pm t_{0.975,\,n-1}\,\frac{s}{\sqrt{n}},
+  \label{eq:code-ci}
+\end{equation}
+with $t_{0.975,\,n-1}$ from a table ($n \le 31$). A window still open at the run end is right-censored,
+so its value is a lower bound.
+
+\codefile{analysis/anova_oneway.m}
+For $k$ groups with $n_{g}$ values each ($N = \sum_{g} n_{g}$), group means $\bar x_{g}$ and grand mean $\bar x$:
+\begin{equation}
+  \begin{gathered}
+  \mathrm{SSB} = \sum_{g} n_{g}(\bar x_{g} - \bar x)^{2}, \qquad
+  \mathrm{SSW} = \sum_{g}\sum_{m} (x_{gm} - \bar x_{g})^{2},\\
+  F = \frac{\mathrm{SSB}/(k-1)}{\mathrm{SSW}/(N-k)}, \qquad
+  p = I_{\frac{d_{2}}{d_{2} + d_{1}F}}\!\Bigl(\frac{d_{2}}{2}, \frac{d_{1}}{2}\Bigr),
+  \end{gathered}
+  \label{eq:code-anova}
+\end{equation}
+with $d_{1} = k - 1$, $d_{2} = N - k$ and $I_{x}(a, b)$ the regularised incomplete beta function.
+
+%% ===========================================================================
+\section{Master list of symbols}
+\label{sec:symbols-master}
+Units follow \repofile{config/default_params.m}. Model time is in hours and length in millimetres.
+Oxygen and VEGF are normalised (dimensionless).
+
+{\footnotesize
+\begin{longtable}{@{}>{$}L{0.20\textwidth}<{$} L{0.32\textwidth} L{0.15\textwidth} L{0.24\textwidth}@{}}
+  \caption{Master list of symbols in \cref{app:code-equations}.}\label{tab:symbols-master}\\
+  \toprule
+  \text{Symbol} & Meaning & Unit & Code name / equation \\
+  \midrule\endfirsthead
+  \toprule
+  \text{Symbol} & Meaning & Unit & Code name / equation \\
+  \midrule\endhead
+  \bottomrule\endfoot
+  \multicolumn{4}{@{}l}{\emph{Fields and masks}}\\
+  \Oxy & oxygen concentration (normalised by vessel O$_2$) & -- & \texttt{fields.c}, \eqref{eq:code-oxygen} \\
+  \Vegf & VEGF concentration (normalised) & -- & \texttt{fields.v}, \eqref{eq:code-vegf} \\
+  \phi_{\mathrm{tot}}, \phiv, \phihyp & cell area fraction per pixel: all, viable, hypoxic & -- & \texttt{grid.phi\_*}, \eqref{eq:code-projection} \\
+  H & host capillary bed (1 intact, 0 regressed) & -- & \texttt{fields.host\_bed}, \eqref{eq:code-hostbed} \\
+  \chi_{v} & perfused-vessel indicator & -- & \texttt{vmap} \\
+  U, U_{v} & O$_2$ and VEGF uptake fields & \si{\per\hour} & \eqref{eq:code-oxygen-terms}, \eqref{eq:code-vegf-terms} \\
+  \mathcal{P} & O$_2$ transfer field & \si{\per\hour} & \texttt{P} in \texttt{step\_oxygen\_pde} \\
+  S_{v} & VEGF secretion & \si{\per\hour} & \texttt{S}, \eqref{eq:code-vegf-terms} \\
+  \rho(\Oxy) & hypoxia ramp of VEGF secretion & -- & \texttt{ramp} \\
+  O, C, E & occupancy, closed footprint, enclosed mask & -- & \eqref{eq:code-masks} \\
+  \Omega & tumour body (largest component of $E$) & -- & \eqref{eq:code-flow-sink} \\
+  q & tissue-flow sink density & -- & \texttt{q}, \eqref{eq:code-flow-sink} \\
+  \Phi, \Phi_{\mathrm{out}} & flow potential and its boundary value & \si{\milli\metre\squared} & \texttt{P}, \texttt{P\_out}, \eqref{eq:code-flow} \\
+  \kappa & boundary curvature & \si{\per\milli\metre} & \eqref{eq:code-curvature} \\
+  \tilde\chi, \vect{n} & smoothed indicator, outward normal & --, -- & \eqref{eq:code-curvature} \\
+  \sigma & cell compressive stress (per cell or projected) & \si{\pascal} & \texttt{cells.sigma}, \eqref{eq:code-stress} \\
+  \multicolumn{4}{@{}l}{\emph{Cell variables}}\\
+  \vect{x}_{i}, r_{i} & cell centre and radius & \si{\milli\metre} & \texttt{cells.pos}, \texttt{cells.radius} \\
+  s_{i} & state: 1 proliferating, 2 hypoxic/arrested, 3 necrotic & -- & \texttt{cells.state} \\
+  a_{i} & cell-cycle age & \si{\hour} & \texttt{cells.age} \\
+  \tau_{i} & time spent anoxic & \si{\hour} & \texttt{cells.hyp\_time} \\
+  g_{ij}, d_{ij}, \vect{n}_{ij} & pair gap, distance, unit vector & \si{\milli\metre}, \si{\milli\metre}, -- & \eqref{eq:code-mech} \\
+  f_{ij} & fraction of the gap closed per iteration & -- & \texttt{frac} \\
+  \Delta A_{i} & area freed by lysis & \si{\milli\metre\squared} & \texttt{lost.area}, \eqref{eq:code-lysis} \\
+  \theta & division direction & \si{\radian} & \eqref{eq:code-division} \\
+  \multicolumn{4}{@{}l}{\emph{Parameters}}\\
+  \Dc & O$_2$ diffusivity (7.2) & \si{\milli\metre\squared\per\hour} & \paramref{pde.D_c} \\
+  \Dv & VEGF diffusivity (0.036) & \si{\milli\metre\squared\per\hour} & \paramref{pde.D_v} \\
+  \cblood & vessel O$_2$ (1) & -- & \paramref{pde.c_blood} \\
+  P_{c}, P_{H} & O$_2$ transfer from vessels / host bed & \si{\per\hour} & \paramref{pde.P_c}, \paramref{pde.P_host} \\
+  k_{c}, \lambda_{H} & O$_2$ uptake by tumour / host tissue & \si{\per\hour} & \paramref{pde.k_uptake_c}, \paramref{pde.lambda_c_host} \\
+  k_{s}, k_{v}, \lambda_{v} & VEGF secretion, vessel uptake, decay & \si{\per\hour} & \paramref{pde.k_sec_v}, \paramref{pde.k_uptake_v}, \paramref{pde.lambda_v} \\
+  \gammat & surface-tension coefficient & \si{\milli\metre\cubed\per\hour} & \paramref{pde.gamma_tension} \\
+  \gammat_{\max} & explicit-step bound on $\gammat$ & \si{\milli\metre\cubed\per\hour} & \eqref{eq:code-gamma-max} \\
+  \ell_{s} & curvature smoothing length & \si{\milli\metre} & \paramref{pde.curv_smooth} \\
+  \rcell, R_{0} & cell radius, initial spheroid radius & \si{\milli\metre} & \paramref{abm.r_cell}, \paramref{abm.R0} \\
+  \Tcycle, \Tnec & cell-cycle duration, anoxia time to necrosis & \si{\hour} & \paramref{abm.T_cycle}, \paramref{abm.T_nec} \\
+  \chyp, \cnec & hypoxic and anoxic thresholds & -- & \paramref{abm.c_hyp}, \paramref{abm.c_nec} \\
+  k_{\mathrm{lys}} & necrotic area dissolution rate & \si{\per\hour} & \paramref{abm.k_lys} \\
+  f_{\min} & removal radius as a fraction of $\rcell$ & -- & \paramref{abm.r_min_frac} \\
+  k_{\mathrm{rep}}, \beta_{\mathrm{adh}}, \varepsilon_{\mathrm{adh}} & repulsion fraction, adhesion/repulsion ratio, adhesion range & -- & \paramref{abm.k_repulsion}, \paramref{abm.beta_adh}, \paramref{abm.eps_adh} \\
+  n_{\mathrm{mech}} & mechanics iterations per step & -- & \paramref{abm.n_mech_iter} \\
+  E_{\mathrm{cell}} & cell modulus for the stress read-out & \si{\pascal} & \paramref{abm.E_cell} \\
+  \sigarrest & proliferation-arrest stress & \si{\pascal} & \paramref{abm.sigma_arrest} \\
+  x_{\mathrm{parent}}, r_{0} & parent vessel positions and radius & \si{\milli\metre} & \paramref{vasc.x_parent}, \paramref{vasc.r0_vessel} \\
+  \dx, \dtbio, \Delta t_{v} & grid spacing, biological step, VEGF step & \si{\milli\metre}, \si{\hour}, \si{\hour} & \paramref{domain.dx}, \paramref{time.dt_bio}, \paramref{time.dt_pde} \\
+  \mathsf{L}, \mathsf{I} & discrete Laplacian, identity & \si{\per\milli\metre\squared}, -- & \eqref{eq:code-laplacian} \\
+  \multicolumn{4}{@{}l}{\emph{Observables and statistics}}\\
+  \Reff, D & effective radius, diameter & \si{\milli\metre} & \eqref{eq:code-growth} \\
+  f_{\mathrm{hyp}} & hypoxic fraction of live cells & -- & \eqref{eq:code-growth} \\
+  N_{s} & number of cells in state $s$ & -- & \eqref{eq:code-growth} \\
+  \dot R_{k}, h_{w} & local growth rate, fit half-width & \si{\micro\metre\per\hour}, \si{\hour} & \eqref{eq:code-dRdt}, \paramref{gate.slope_halfwidth_h} \\
+  D_{\min}, D_{\max},\allowbreak \dot R_{\max}, T_{\mathrm{dorm}} & Gate~1 band, rate limit, minimum window & \si{\milli\metre}, \si{\micro\metre\per\hour}, \si{\hour} & \paramref{gate.*} \\
+  R_{e}(\theta_{b}), N_{b} & sector edge radius, number of sectors (72) & \si{\milli\metre}, -- & \eqref{eq:code-modes} \\
+  F_{l}, A_{l}, \bar R & Fourier coefficient, relative mode amplitude, mean edge radius & \si{\milli\metre}, --, \si{\milli\metre} & \eqref{eq:code-modes} \\
+  \bar x, s, n & sample mean, standard deviation, size & -- & \eqref{eq:code-ci} \\
+  t_{0.975,\,n-1} & Student-$t$ quantile & -- & \eqref{eq:code-ci} \\
+  F, d_{1}, d_{2}, p & ANOVA statistic, degrees of freedom, $p$-value & -- & \eqref{eq:code-anova} \\
+  \mathrm{SSB}, \mathrm{SSW} & between- and within-group sums of squares & -- & \eqref{eq:code-anova} \\
+  I_{x}(a, b) & regularised incomplete beta function & -- & \eqref{eq:code-anova} \\
+\end{longtable}
+}
