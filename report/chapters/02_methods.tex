@@ -13,13 +13,34 @@ own position, size, state and stress (\cref{sec:abm}), and a vascular layer of h
 (\cref{sec:tissue-flow}).
 
 The layers are advanced by operator splitting with one biological step $\dtbio$
-(\repofile{src/engine/step_simulation.m}): the cells are projected onto the grid; the host bed
+(\repofile{src/engine/step_simulation.m}): the vascular network is updated from the previous step's
+\gls{vegf} field and cell stress (\cref{sec:vasculature}); the cells are projected onto the grid; the host bed
 regresses under the tumour footprint; oxygen and VEGF are solved from the current cells; cell
 states are updated; cells divide; necrotic cells lyse; the tissue flow closes the freed area; and
 contact mechanics relaxes overlaps. The stress field used by the state rules therefore lags the
 mechanics by one step. A step that would move a cell outside the domain fails immediately, so no
 run can continue from an invalid state.
-\TODO{Architecture figure (TikZ): continuum layer $\leftrightarrow$ cell layer $\leftrightarrow$ vascular graph.}
+\Cref{fig:architecture} shows what each layer passes to the others.
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+      layer/.style={draw, rounded corners, thick, align=center, minimum width=4.2cm, minimum height=1.5cm, font=\small},
+      lab/.style={font=\footnotesize, align=center},
+      >={Stealth[length=2.2mm]}]
+    \node[layer, fill=oiSkyBlue!20]  (pde)  at (0, 0)      {Continuum layer\\ oxygen $\Oxy$, VEGF $\Vegf$\\ (grid, \cref{sec:oxygen,sec:vegf})};
+    \node[layer, fill=oiOrange!20]   (abm)  at (-4.2, -3.6) {Cell layer\\ agents: state, size, stress\\ (\cref{sec:abm,sec:tissue-flow})};
+    \node[layer, fill=oiVermillion!15] (vas) at (4.2, -3.6)  {Vascular layer\\ graph: radius, flow, timers\\ (\cref{sec:vasculature})};
+    \draw[->, thick] ([xshift=-6mm]pde.south west) -- node[lab, left, xshift=-1mm] {$\Oxy$ sets\\ cell state} ([xshift=-6mm]abm.north);
+    \draw[->, thick] ([xshift=6mm]abm.north) -- node[lab, right, xshift=1mm, yshift=-2mm] {uptake,\\ VEGF secretion} ([xshift=6mm]pde.south west);
+    \draw[->, thick] ([xshift=-6mm]vas.north) -- node[lab, left, xshift=-1mm, yshift=-2mm] {O$_2$ supply and\\ VEGF uptake} ([xshift=-6mm]pde.south east);
+    \draw[->, thick] ([xshift=6mm]pde.south east) -- node[lab, right, xshift=1mm] {$\grad\Vegf$ drives\\ sprouts, tips} ([xshift=6mm]vas.north);
+    \draw[->, thick] (abm.east) -- node[lab, above] {stress collapses vessels} node[lab, below] {footprint removes host bed} (vas.west);
+  \end{tikzpicture}
+  \caption[Model architecture]{The three layers and what they exchange each step. The continuum fields
+    are solved from the current cells and perfused vessels; cells read oxygen and stress; vessels read
+    the \gls{vegf} gradient and the cell stress.}
+  \label{fig:architecture}
+\end{figure}
 
 \section{Spatial domain and discretisation}
 \label{sec:domain}
@@ -167,7 +188,7 @@ waves; they are a limit of $\Reff$ as a size measure once the boundary is no lon
 The vessels are a graph of nodes (positions) joined by straight segments, each with an unstressed
 radius $r_{0}$, an effective radius $r$, a flow $Q$ and a pruning timer. Two parent vessels of radius
 $r_{0} = \SI{10}{\micro\metre}$ run the height of the domain at $x = 2.0$ and \SI{4.0}{\milli\metre}
-(\repofile{src/vasculature/init_host_vessels.m}). After the cell update, each step advances the network in
+(\repofile{src/vasculature/init_host_vessels.m}). At the start of each step the network is advanced in
 a fixed order (\repofile{src/engine/step_vasculature.m}): stress collapse, flow, pruning, sprout
 initiation, branching, tip migration, anastomosis and segment ageing.
 
