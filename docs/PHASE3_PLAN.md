@@ -74,6 +74,8 @@ test, science test where physics changes; recorded runs only through `experiment
 ## 3.4 Later options (not planned for Phase 3 unless decided)
 - Radius adaptation with a [Pries2001]-fitted parameter set; needs the conducted stimulus, which
   [Owen2009] omits (`docs/PHASE2_PLAN.md` 2.11b; module `relax_vessel_network` and tests in place).
+  **Dropped (researcher decision 2026-12-02):** needs intravascular PO2, which the model lacks; reasons in
+  `docs/RESEARCH_PLAN.md` 1.2.
 - [Owen2009] anastomosis rule (one sprout continues) instead of stopping both tips.
 - VEGF in physical units, so a literature K_v transfers.
 

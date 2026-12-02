@@ -48,7 +48,7 @@ Standing decisions used throughout:
    - birth and death rates (moved from `analysis/compute_birth_death_balance.m`);
    - `compute_dimensionless_groups.m` and `classify_switch_regime.m`.
 
-### 1.2 New mechanisms (**Decision:** all four)
+### 1.2 New mechanisms (**Decision:** all four; 2026-12-02: three built, fitted adaptation dropped, see status below)
 Each mechanism needs, in order: a verified literature basis (abstract or full text read; DOI checked),
 a parameter with units in `default_params.m` and `PARAMETER_TABLE.md`, an on/off switch for the ablation,
 a unit test of every branch, a science test against an analytical limit, and one smoke run.
@@ -80,19 +80,24 @@ until it is checked. Values without a source are labelled `[Assumed — Phase Sw
   (survivors follow exp(−k t), 0.2 sd). The planned N(t) = N0·exp((ln2/T − k)t) test was replaced by this one:
   synchronous division makes N(t) a staircase, so the hazard is tested directly.
 - O2-dependent cycle: in `update_cell_states`, speed c/(c+K_cyc) **scaled to 1 at c_blood**, so T_cycle keeps
-  its meaning at full O2 and the calibrated k_lys and γ are not shifted. *Deviation from the §6 wording for
-  approval:* with this scaling the cycle at c = c_hyp runs at 0.625× full speed, not 0.5×. `test_o2_cell_cycle`
+  its meaning at full O2 and the calibrated k_lys and γ are not shifted. **Decision (researcher, 2026-12-02): keep
+  the scaling**; the cycle at c = c_hyp runs at 0.625× full speed (not the 0.5× of the §6 wording). `test_o2_cell_cycle`
   checks the division time at c = 0.3, 0.5, 1 to within one dt.
 - Host co-option and regression: `update_host_bed` now decays covered bed at k_reg = 1/168 /h (k_reg = Inf
-  is the old immediate rule). Parent-segment regression inside the tumour is **not** implemented (it would cut the
-  inlet/outlet; needs a separate decision).
-- Fitted radius adaptation (Pries2001 with conducted stimulus): **not implemented; needs a decision.** The
-  conducted signal J_c = Σ(J_c,down + S_m)·exp(−L_s/L) and the metabolic signal S_m = log[1 + J_m/(Q + Q_ref)]
-  ([Pries2001] p. H1018) are driven by J_m, which grows along each segment by L_s(1 − PO2/PO2,ref). This model
-  has no intravascular PO2 (vessels hold c_blood). Options: (a) use the tissue c at the segment as the PO2
-  proxy (PO2/PO2,ref → c/c_blood); (b) keep Owen's reduced law (no conducted stimulus) with Pries' fitted
-  Table 1 values (k_p 0.68, k_m 0.70, k_s 1.72, τ_ref 0.103 dyn/cm², Q_ref 0.198 nL/min). Adaptation is also
-  still outside the time step (PHASE2_PLAN 2.11b), so either option needs that decision too.
+  is the old immediate rule). Parent-segment regression inside the tumour is **not** implemented: it would cut the
+  network's inlet and outlet. **Decision (researcher, 2026-12-02):** left out and reported as a limitation.
+  **Decision (researcher, 2026-12-02): k_reg stays 1/(7 d)** and is tested by E11 (§4.3); it becomes a map axis
+  only if E11 changes the regime, as for wss_crit.
+- Fitted radius adaptation (Pries2001 with conducted stimulus): **dropped. Decision (researcher, 2026-12-02).**
+  Reasons: (1) [Pries2001]'s metabolic and conducted signals are driven by intravascular PO2
+  (J_m grows along a segment by L_s(1 − PO2/PO2,ref); S_m = log[1 + J_m/(Q + Q_ref)]; J_c = Σ(J_c,down + S_m)·exp(−L_s/L),
+  p. H1018), which this model does not track, so a faithful version needs a new intravascular O2 layer; a
+  tissue-c proxy would be our own law, not Pries'. (2) Pries' fitted values (Table 1) belong to that full law
+  (k_m and Q_ref scale a different S_m), so they cannot be put into Owen's reduced law. (3) PHASE2_PLAN 2.11b
+  showed that Owen's adaptation does not change the boom and bust (sprouts stay 6–200× below the pruning
+  shear) and costs 16–30 s per step against ~1 s. Owen's reduced adaptation stays implemented and tested
+  outside the time step (2.11b). The boom-and-bust robustness check uses E9 (wss_crit) alone. Reported as a
+  limitation.
 - **Observed (2 Dec 2026, unrecorded probe, small test domain):** with k_reg = 1/(7 d) a 0.3 mm spheroid has
   no hypoxic cells, no VEGF and no sprouts in its first 20 h (min c 0.31); with k_reg = Inf it has 449 hypoxic
   cells and 332 sprout nodes. Co-option therefore delays hypoxia, and with it the switch, by up to ~1/k_reg.
@@ -105,7 +110,8 @@ until it is checked. Values without a source are labelled `[Assumed — Phase Sw
 ### 1.3 Final-model baseline and ablations
 - **Baseline:** avascular × 5 seeds and vascular × 5 seeds, at 8 mm with every mechanism on (10 runs).
 - **Ablations:**
-  - Each of the 4 new mechanisms is switched off, avascular and vascular, 3 seeds each: 24 runs.
+  - Each of the 3 new mechanisms (apoptosis k_apo = 0, O2 cycle K_cyc = 0, co-option k_reg = Inf) is switched off,
+    avascular and vascular, 3 seeds each: 18 runs.
   - O2 radius weighting and vessel VEGF uptake are each switched off, vascular only, 3 seeds each: 6 runs.
 - **Hypothesis template:** "Switching off X changes [plateau D / plateau end / restart / crash count] by more
   than the seed spread." Each mechanism gets its own direction (for example, no apoptosis gives a larger plateau).
@@ -264,7 +270,7 @@ The E5 runs (§2.3) also give onsets across k_c and k_lys at no extra cost.
 2. The switch delay collapses onto one curve in the sprouting drive and the gap.
 3. The post-switch regime (stays on the plateau, aborted switch with boom and bust, breakout) has
    boundaries that are lines in the plane of the dimensionless groups.
-4. Whether boom and bust survives a lower pruning threshold and fitted adaptation.
+4. Whether boom and bust survives a lower pruning threshold.
 
 ### 4.2 Theory (prediction made before the map)
 Steady VEGF decays from the tumour edge over ℓ_V = √(D_v/(λ_v + uptake)) ≈ 0.23 mm (to be recomputed with
@@ -286,6 +292,7 @@ staying on the plateau and switching.
 | ID | Design | Runs |
 |---|---|---|
 | E9 | wss_crit ∈ {0.1, 0.3, 0.833} Pa at the defaults, vascular, 3 seeds | 6 (0.833 is the baseline) |
+| E11 | k_reg ∈ {1/72 h, 1/168 h, Inf} at the defaults, vascular, 3 seeds | 3 (1/168 is the baseline; Inf is the ablation run) |
 | Map A | g/ℓ_V ∈ {1, 2, 4, 7} × p_sprout/K_v at 4 levels (spanning 2 to about 20 expected sprouts per 100 h at g = 2ℓ_V), 3 seeds | 48 |
 | Map B | σ_collapse ∈ {2, 3.3, 5, 8} kPa × p_sprout/K_v at 4 levels, at the gap where Map A shows switching, 3 seeds | 36 (12 shared with Map A) |
 | Map C (only if E9 shows wss_crit changes the regime) | wss_crit at 3 levels × p_sprout/K_v at 4 levels, 3 seeds | 24 |
@@ -312,7 +319,7 @@ staying on the plateau and switching.
   - report α per regime and against the groups;
   - the window is censored by edge contact, so this is reported as exploratory.
 - **Boom and bust:**
-  - crash count and depth against wss_crit and against fitted adaptation (ablation);
+  - crash count and depth against wss_crit;
   - the boom-and-bust paragraph is written to whichever outcome the data show.
 - **Restart robustness:** the 27-setting check (reference time × factor) is repeated on the final model.
 
@@ -331,13 +338,13 @@ staying on the plateau and switching.
 
 | Block | Runs | Approx. cost each | CPU-h |
 |---|---|---|---|
-| Baseline + ablations (§1.3) | 40 | 4 h | 160 |
+| Baseline + ablations (§1.3) | 34 | 4 h | 136 |
 | Convergence E4 (§1.4) | 21 | 3 h; dx 10 µm about 12 h | 150 |
 | RQ1: E5, E8a, E5b | 36 | 3 h | 108 |
 | RQ2: E6, E6b | 27 | 3 h | 81 |
-| RQ3: E9, controls, Map A, Map B, E8b | 108 | 5 h | 540 |
+| RQ3: E9, E11, controls, Map A, Map B, E8b | 111 | 5 h | 555 |
 | RQ3: Map C (conditional) | 24 | 5 h | 120 |
-| **Total** | **≈ 256** | | **≈ 1160 CPU-h ≈ 12 days on 4 cores** |
+| **Total** | **≈ 253** | | **≈ 1150 CPU-h ≈ 12 days on 4 cores** |
 
 The costs are estimates from runs 40–46 (2.5 h at 6 mm, about 5 h vascular at 8 mm). The new mechanisms may
 add cost, and profiling after run 46 decides whether single-run speed-ups are worth doing (decision B).
@@ -362,8 +369,9 @@ Each block gets one EXPERIMENT_LOG hypothesis before it starts and one takeaway 
 1. k_apo default:
    - [from a verified source; if none, 0.1 × ln2/T_cycle, labelled assumed];
    - the 2× level then tests Holmgren's "balanced by apoptosis" regime.
-2. K_cyc for the O2-dependent cycle: [chosen so that cycling halves at c_hyp = 0.25; i.e. K_cyc = c_hyp].
-3. Host regression rate k_reg: [from Holash1999 or BarthaRieger2006 if a time scale is reported; else 1/(7 days), labelled assumed].
+   **Decided 2026-12-02:** 0.1 × ln2/T_cycle = 2.9e-3 /h, assumed (no verified source).
+2. K_cyc for the O2-dependent cycle: [chosen so that cycling halves at c_hyp = 0.25; i.e. K_cyc = c_hyp]. **Decided 2026-12-02:** K_cyc = c_hyp with the cycle scaled to full speed at c_blood (0.625× at c_hyp), §1.2.
+3. Host regression rate k_reg: [from Holash1999 or BarthaRieger2006 if a time scale is reported; else 1/(7 days), labelled assumed]. **Decided 2026-12-02:** 1/(7 d), assumed (no time scale in the sources); tested by E11.
 4. Avascular runs at 6 mm or 8 mm: [8 mm for everything, one domain for the whole report].
 5. Map A sprouting levels: [p_sprout/K_v such that the expected number of sprouts in 100 h at g = 2ℓ_V is 2, 5, 10 and 20].
 6. The regime classifier's thresholds: [as in §4.4, frozen before Map A and written into the run hypotheses].
