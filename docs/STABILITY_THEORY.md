@@ -47,10 +47,18 @@ This is the one-phase Hele-Shaw rate. Its large-l limit is γk³ with k = l/R.
 
 The discrete model does not deliver the full curvature amplitude. Gaussian smoothing over
 `curv_smooth` and the grid both damp it. Write `f_l ≤ 1` for the fraction delivered.
-The relaxation test measured f_3, f_4 and f_6 as 0.93, 0.80 and 0.71 at R = 0.3 mm, with
-dx = 5 µm and smoothing of 15 µm. Those are not the run settings. The runs use dx = 20 µm and
-`curv_smooth` = 60 µm, at the plateau radius of about 0.55 mm, so f_l must be measured again at
-those values before any comparison (§6, step 2).
+At the run settings (dx = 20 µm, `curv_smooth` = 60 µm, R = 0.55 mm),
+`tests/science/test_tension_fraction_run_grid.m` measures, at δ = 20 and 40 µm:
+
+| l | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| f_l (δ = 20 µm) | 0.89 | 0.78 | 0.58 | 0.56 | 0.43 | 0.39 | 0.33 | 0.26 | 0.22 | 0.19 | 0.18 | 0.12 |
+| f_l (δ = 40 µm) | 1.02 | 0.76 | 0.54 | 0.53 | 0.47 | 0.38 | 0.30 | 0.30 | 0.24 | 0.20 | 0.16 | 0.12 |
+
+The two amplitudes agree to within 0.13 at l = 2 and 0.04 elsewhere, so the response is linear.
+The grid damps tension far more than the ideal Gaussian filter alone would: that filter passes
+exp(−(l s/R)²/2) ≈ 0.81 at l = 6, against 0.43–0.47 measured. So tension is weak on short
+waves. Use the mean of the two rows as f_l.
 
 ## 4. Growth rate of a mode
 
@@ -78,9 +86,14 @@ dσ_l/dl = 0 gives
     l*² = (c R³/γ + 1)/3,     γ_crit = c R³/3 (from l = 2).                    (10)
 
 So the fastest mode moves to lower l as γ rises: in this model, tension should give fewer, wider fingers.
+Equation (10) holds only for f_l ≈ 1, and the measured f_l (§3) fall well below 1 for l ≥ 4.
+The effective relaxation f_l·l(l² − 1) then grows roughly as l² rather than l³ (5.7, 18.5, 94 and
+262 at l = 2, 3, 6 and 13), so the run grid favours shorter waves than (10) predicts. Use (7)
+with the measured f_l for every prediction; (10) only shows the trend.
 
 **Scale.** At the default γ = 3×10⁻⁵ mm³/h and R = 0.55 mm, tension relaxes mode 6 at
-γ·6·35/R³ = 0.038 /h, a time of about 26 h. Mode 3 relaxes at 0.0043 /h (about 230 h). The
+f_6·γ·6·35/R³ = 0.45 × 0.038 = 0.017 /h, a time of about 59 h. Mode 3 relaxes at
+0.77 × 0.0043 = 0.0033 /h (about 300 h). The
 cell-cycle rate ln 2/T_cycle is 0.029 /h. Tension can therefore compete with growth for the
 modes the edge metric sees (l ≤ 12). That is consistent with the plateau length depending
 strongly on γ.
@@ -106,8 +119,8 @@ dropped.
 
 1. **Fit the drive.** For each γ = 0 run, fit ln A_l(t) on [t_core, t_core + 96 h] by least squares
    (`fit_mode_growth`). This gives a_l and ε0_l. Average over seeds.
-2. **Measure f_l.** Measure f_l for l = 2..13 at R = plateau radius, dx = 20 µm and
-   `curv_smooth` = 60 µm, with the method of `test_surface_tension_relaxation.m`.
+2. **f_l.** Measured in §3 at R = 0.55 mm. Measure again if the baseline's plateau radius
+   differs by more than about 10 %.
 3. **Predict.** For each γ > 0, apply (7)–(11) (`predict_edge_instability`) with the γ = 0
    a_l and ε0_l. This predicts t_onset, l* and γ_crit without using the γ > 0 runs.
 4. **Compare.** Compare the prediction with the measured onsets and with the dominant mode at
