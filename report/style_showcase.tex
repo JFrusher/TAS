@@ -15,7 +15,7 @@
 \label{ch:showcase}
 This document uses the thesis class, metadata and preamble unchanged. Each section shows one group of
 settings, with the macro that produces it in \texttt{typewriter}. Draft mode is on, so line numbers
-and to-do notes are visible; \verb|\reportdraftfalse| hides both.
+and to-do notes (the only coloured boxes) are visible; \verb|\reportdraftfalse| hides both.
 
 \section{Headings, page layout and text}
 \label{sec:sc-headings}
@@ -86,7 +86,7 @@ A case split and an unnumbered display:
   \qquad \sigma \coloneqq E\sum_{j}\max(-g_{j}, 0).
 \]
 
-\section{Definitions, assumptions, remarks and evidence boxes}
+\section{Definitions, assumptions and remarks}
 \label{sec:sc-theorems}
 \begin{definition}[Dormant window]
   \label{def:sc-window}
@@ -100,16 +100,6 @@ A case split and an unnumbered display:
 \begin{remark}
   Remarks are unnumbered and set in roman.
 \end{remark}
-\begin{hypothesisbox}
-  With sprouting on, growth restarts earlier than in the matched control on at least two of three seeds.
-\end{hypothesisbox}
-\begin{evidencebox}[title={Evidence (custom title)}]
-  Restart at 324, 516 and \SI{348}{\hour} against 816, 828 and \SI{708}{\hour}.
-\end{evidencebox}
-\begin{takeawaybox}
-  Angiogenesis restarts growth on every seed.
-\end{takeawaybox}
-
 \section{Figures and captions}
 \label{sec:sc-figures}
 Captions are small, with a bold label and a hanging indent. The optional short caption is what the
@@ -140,9 +130,9 @@ List of Figures shows.
 \label{sec:sc-tables}
 \begin{table}[htbp]
   \centering\small
-  \begin{threeparttable}
   \caption{A \texttt{booktabs} table with notes (\texttt{threeparttable}) and a merged cell (\texttt{multirow}).}
   \label{tab:sc-booktabs}
+  \begin{threeparttable}
   \begin{tabular}{@{}l l S[table-format=3.0] l@{}}
     \toprule
     Group & Quantity & {Value} & Unit \\
@@ -176,17 +166,17 @@ Appendix~A of the thesis.
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[box/.style={draw, rounded corners, thick, minimum width=2.6cm, minimum height=0.9cm, font=\small}, >={Stealth[length=2.2mm]}]
-    \node[box, fill=oiSkyBlue!20] (a) {TikZ node};
-    \node[box, fill=oiOrange!20, right=2cm of a] (b) {another node};
+    \node[box] (a) {TikZ node};
+    \node[box, right=2cm of a] (b) {another node};
     \draw[->, thick] (a) -- node[above, font=\footnotesize] {arrow} (b);
   \end{tikzpicture}
   \hspace{1cm}
   \begin{tikzpicture}
     \begin{axis}[width=6cm, height=4.2cm, xlabel={$t$ [\si{\hour}]}, ylabel={$D$ [\si{\milli\metre}]}, tick label style={font=\footnotesize}, label style={font=\footnotesize}]
-      \addplot[oiBlue, thick, domain=0:600, samples=60] {1.1*(1-exp(-x/120))+0.3*exp(-x/120)};
+      \addplot[black, thick, domain=0:600, samples=60] {1.1*(1-exp(-x/120))+0.3*exp(-x/120)};
     \end{axis}
   \end{tikzpicture}
-  \caption{A TikZ diagram in the palette colours and a \texttt{pgfplots} axis.}
+  \caption{A TikZ diagram in black and a \texttt{pgfplots} axis.}
   \label{fig:sc-tikz}
 \end{figure}
 \begin{algorithm}[htbp]
@@ -203,8 +193,8 @@ Appendix~A of the thesis.
 \end{algorithm}
 \begin{lstlisting}[caption={A MATLAB listing (\texttt{listings}, style \texttt{matlab}).}, label={lst:sc-matlab}]
 function v = decay(v, params)
-% Comment in italic green
-s = 'a string';                 % string in vermillion
+% Comment in italic
+s = 'a string';                 % string in upright type
 for k = 1:numel(v)
     v(k) = v(k) * exp(-params.pde.lambda_v);
 end
@@ -254,14 +244,11 @@ sentence start: \Gls{anova}. Plural: \glspl{ci}. Glossary terms link to their en
 A margin note for a missing citation\CITEME{} and a fix note\FIXME{check this number}. All three
 disappear with \verb|\reportdraftfalse|.
 
-\section{Colour palette}
+\section{Colour}
 \label{sec:sc-colours}
-Okabe--Ito, colour-blind safe, shared with the MATLAB figures:\par\medskip
-\newcommand{\swatch}[1]{\tcbox[colback=#1, colframe=black!50, boxrule=0.3pt, arc=0pt, size=fbox, on line]{\rule{0pt}{1.5ex}\hspace{1.2em}}\,\texttt{#1}\quad}
-\swatch{oiBlack}\swatch{oiOrange}\swatch{oiSkyBlue}\swatch{oiGreen}\par\smallskip
-\swatch{oiYellow}\swatch{oiBlue}\swatch{oiVermillion}\swatch{oiPurple}\par\medskip
-Links use \texttt{linkcolour} (\textcolor{linkcolour}{oiBlue}) and citations \texttt{citecolour}
-(\textcolor{citecolour}{oiGreen}).
+Text is black. Links and citations are one dark blue, \texttt{reportBlue}
+(\textcolor{reportBlue}{RGB 0, 51, 102}), as are listing keywords. The Okabe--Ito palette
+(\texttt{oiBlue}, \texttt{oiOrange}, \dots) is defined for the MATLAB figures and the draft-only notes.
 
 \listoftodos[Outstanding notes]
 \printnoidxglossary[type=abbreviations, style=long, title={Abbreviations (used above)}]

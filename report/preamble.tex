@@ -35,7 +35,8 @@
 \usepackage[math-style=ISO, bold-style=ISO]{unicode-math}   % upright constants/operators, ISO 80000-2
 \setmainfont{Latin Modern Roman}
 \setsansfont{Latin Modern Sans}
-\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase,             % LM Mono has no bold; the Light
+  BoldFont=lmmonolt10-bold.otf, BoldItalicFont=lmmonolt10-boldoblique.otf] % cut's bold has the same widths
 \setmathfont{Latin Modern Math}
 \usepackage[final]{microtype}                    % protrusion and font expansion
 
@@ -46,7 +47,8 @@
             inner=30mm, outer=25mm,
             top=30mm, bottom=30mm,
             headheight=15pt, headsep=10mm,
-            footskip=12mm]{geometry}
+            footskip=12mm,
+            marginparwidth=20mm, marginparsep=3mm]{geometry}  % margin notes fit the 25 mm outer margin
 \usepackage{setspace}
 \onehalfspacing                                  % common UK thesis requirement; \singlespacing for drafts
 \usepackage{emptypage}                           % no headers on blank left-hand pages
@@ -99,8 +101,11 @@
 \definecolor{oiBlue}{RGB}{0,114,178}
 \definecolor{oiVermillion}{RGB}{213,94,0}
 \definecolor{oiPurple}{RGB}{204,121,167}
-\colorlet{linkcolour}{oiBlue}
-\colorlet{citecolour}{oiGreen}
+% Text colour is black; links and citations are one dark blue. The palette above is for the
+% figures (analysis/plot_*.m) and the draft-only notes, not for text or boxes.
+\definecolor{reportBlue}{RGB}{0,51,102}
+\colorlet{linkcolour}{reportBlue}
+\colorlet{citecolour}{reportBlue}
 
 %% ---------------------------------------------------------------------------
 %% 7. Figures and captions
@@ -122,6 +127,7 @@
 \renewcommand{\bottomfraction}{0.6}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.75}
+\usepackage[section]{placeins}                   % floats never drift past the end of their section
 
 %% ---------------------------------------------------------------------------
 %% 8. Tables
@@ -131,7 +137,8 @@
 \usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{multirow}
-\usepackage{threeparttable}                      % table notes
+\usepackage{threeparttable}                      % table notes; put \caption before \begin{threeparttable},
+                                                 % or the caption is squeezed to the table's width
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 %% ---------------------------------------------------------------------------
@@ -151,9 +158,9 @@
 \lstdefinestyle{matlab}{
   language        = Matlab,
   basicstyle      = \ttfamily\small,
-  keywordstyle    = \color{oiBlue}\bfseries,
-  commentstyle    = \color{oiGreen}\itshape,
-  stringstyle     = \color{oiVermillion},
+  keywordstyle    = \color{reportBlue}\bfseries,
+  commentstyle    = \itshape,
+  stringstyle     = \upshape,
   numbers         = left,
   numberstyle     = \tiny\color{gray},
   frame           = lines,
@@ -161,6 +168,7 @@
   showstringspaces= false,
   columns         = fullflexible,
   keepspaces      = true,
+  float           = htbp,                         % a listing floats like a figure and never splits across pages
 }
 \lstset{style=matlab}
 
@@ -171,21 +179,13 @@
 \setlist{itemsep=2pt, topsep=4pt}
 
 %% ---------------------------------------------------------------------------
-%% 12. Theorem-like environments and evidence boxes
-%%     The boxes mirror the EXPERIMENT_LOG fields (hypothesis -> evidence -> takeaway).
+%% 12. Theorem-like environments
 %% ---------------------------------------------------------------------------
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[chapter]
 \newtheorem{assumption}{Assumption}[chapter]
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
-
-\usepackage[most]{tcolorbox}
-\tcbset{reportbox/.style={enhanced, breakable, boxrule=0.5pt, arc=1mm, left=2mm, right=2mm,
-                          fonttitle=\bfseries\small, fontupper=\small}}
-\newtcolorbox{hypothesisbox}[1][]{reportbox, colback=oiSkyBlue!8, colframe=oiBlue, title={Hypothesis}, #1}
-\newtcolorbox{evidencebox}[1][]{reportbox, colback=oiOrange!8, colframe=oiOrange!80!black, title={Evidence}, #1}
-\newtcolorbox{takeawaybox}[1][]{reportbox, colback=oiGreen!8, colframe=oiGreen!80!black, title={Takeaway}, #1}
 
 %% ---------------------------------------------------------------------------
 %% 13. Drafting aids (hidden when \reportdraftfalse)

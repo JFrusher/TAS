@@ -27,9 +27,9 @@ run can continue from an invalid state.
       layer/.style={draw, rounded corners, thick, align=center, minimum width=4.2cm, minimum height=1.5cm, font=\small},
       lab/.style={font=\footnotesize, align=center},
       >={Stealth[length=2.2mm]}]
-    \node[layer, fill=oiSkyBlue!20]  (pde)  at (0, 0)      {Continuum layer\\ oxygen $\Oxy$, VEGF $\Vegf$\\ (grid, \cref{sec:oxygen,sec:vegf})};
-    \node[layer, fill=oiOrange!20]   (abm)  at (-4.2, -3.6) {Cell layer\\ agents: state, size, stress\\ (\cref{sec:abm,sec:tissue-flow})};
-    \node[layer, fill=oiVermillion!15] (vas) at (4.2, -3.6)  {Vascular layer\\ graph: radius, flow, timers\\ (\cref{sec:vasculature})};
+    \node[layer]  (pde)  at (0, 0)      {Continuum layer\\ oxygen $\Oxy$, VEGF $\Vegf$\\ (grid, \cref{sec:oxygen,sec:vegf})};
+    \node[layer]   (abm)  at (-4.2, -3.6) {Cell layer\\ agents: state, size, stress\\ (\cref{sec:abm,sec:tissue-flow})};
+    \node[layer] (vas) at (4.2, -3.6)  {Vascular layer\\ graph: radius, flow, timers\\ (\cref{sec:vasculature})};
     \draw[->, thick] ([xshift=-6mm]pde.south west) -- node[lab, left, xshift=-1mm] {$\Oxy$ sets\\ cell state} ([xshift=-6mm]abm.north);
     \draw[->, thick] ([xshift=6mm]abm.north) -- node[lab, right, xshift=1mm, yshift=-2mm] {uptake,\\ VEGF secretion} ([xshift=6mm]pde.south west);
     \draw[->, thick] ([xshift=-6mm]vas.north) -- node[lab, left, xshift=-1mm, yshift=-2mm] {O$_2$ supply and\\ VEGF uptake} ([xshift=-6mm]pde.south east);
