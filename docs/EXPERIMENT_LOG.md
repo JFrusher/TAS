@@ -16,7 +16,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
-### 2026-12-02 — Final-model baseline at 8 mm: runs 47–56 (HYPOTHESIS AWAITING APPROVAL)
+### 2026-12-02 — Final-model baseline at 8 mm: runs 47–56
 - **run_id / git_commit:** filled in by the runner at launch / simulation code 9f2fa80 (or later, clean). Launched together
   through `experiments/run_phase_sweep.m` (sweep `baseline_8mm`, 4 workers, 1 BLAS thread each).
   - 47–51: avascular (p_sprout = 0), seeds 1–5.
@@ -50,7 +50,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   by all endothelium; apoptosis (k_apo 2.9e-3 /h); O2-dependent cycle (K_cyc 0.25); host-bed co-option
   (k_reg 1/168 /h). All are assumed values (RESEARCH_PLAN 1.2). Runs 40–45 otherwise.
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-02
+- **Author:** Claude (draft), 2026-12-02; hypothesis approved by Jacob Frusher 2026-12-02
 - **Takeaway:** pending.
 
 ### 2026-12-01 — First angiogenesis runs (Phase 2 step 2.11): runs 40–45
