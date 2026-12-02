@@ -48,7 +48,7 @@ parameters from \textcite[Table~3]{Owen2009}.
     $\chyp$ & hypoxic threshold (about 10\,mmHg) & 0.25 & -- & \textcite{HockelVaupel2001} \\
     $\cnec$ & necrotic threshold (about 2\,mmHg) & 0.05 & -- & assumed \\
     $\Tnec$ & anoxia before necrosis & 6 & \si{\hour} & assumed \\
-    $k_{\mathrm{lys}}$ & necrotic dissolution rate & 0.03 & \si{\per\hour} & mechanism \textcite{Greenspan1972}; value calibrated \\
+    $k_{\mathrm{lys}}$ & necrotic dissolution rate & 0.03 & \si{\per\hour} & mechanism \textcite{Greenspan1972}; calibrated to a plateau of 1--2\,mm (\cref{sec:plateau-size}) \\
     -- & removal radius fraction & 0.3 & -- & assumed \\
     $\tau_{\mathrm{void}}$ & void closing time & 33 & \si{\hour} & $1/k_{\mathrm{lys}}$; sweep 24--72\,h \parencite{Bull2020} \\
     $k_{\mathrm{rep}}$ & gap relaxed per mechanics iteration & 0.25 & -- & form \textcite{Drasdo2005}; value assumed \\
@@ -57,7 +57,7 @@ parameters from \textcite[Table~3]{Owen2009}.
     $n_{\mathrm{mech}}$ & mechanics iterations per step & 10 & -- & assumed \\
     $E_{\mathrm{cell}}$ & cell modulus for stress read-out & \num{1e3} & \si{\pascal} & assumed \\
     $\sigarrest$ & proliferation-arrest stress & \num{6e3} & \si{\pascal} & \textcite{Helmlinger1997} \\
-    $\gammat$ & surface tension $\times$ tissue mobility & \num{3e-5} & \si{\milli\metre\cubed\per\hour} & sweep \num{3e-5}--\num{3.7e-4} \parencite{Mombach2005} \\
+    $\gammat$ & tension--mobility coefficient & \num{3e-5} & \si{\milli\metre\cubed\per\hour} & calibrated to a plateau of about 200\,h (\cref{sec:stab-gamma}); sweep \num{3e-5}--\num{3.7e-4} \parencite{Mombach2005} \\
     $\ell_{s}$ & curvature smoothing length & 0.06 & \si{\milli\metre} & numerical (3$\dx$) \\
     \midrule
     \multicolumn{5}{@{}l}{\textbf{Vascular network}} \\

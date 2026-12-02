@@ -251,3 +251,25 @@ E1–E3 and E7 need no simulation and can start now, while run 46 finishes.
    prediction, or run E5 to make it a prediction?
 4. Change the title to drop "Avascular" (or restrict the thesis to avascular growth)?
 5. Literature: will you supply or approve the *(verify)* sources, so they can go into `CITATION.bib`?
+
+## Status (2026-12-02)
+
+Researcher decisions: keep the RQ3 scaling ambition and budget the runs; rerun the γ sweep on the final
+model (E6); run E5 (k_c × k_lys) so the plateau size scales as a prediction; title without "Avascular";
+verified literature added (14 keys in CITATION.bib).
+
+| Item | Status |
+|---|---|
+| M1 circular claim | Size band shown to do no work (identical plateaus without it); k_lys and γ stated as calibrated in text and Appendix A. E5 pending. |
+| M2 mixed versions | Old-model results moved to Appendix B or flagged (γ sweep). E6 pending. |
+| M3 thresholds | Plateau at 0.1/0.2/0.4 µm/h reported; diameter, end and γ ordering robust, length not. |
+| M4 dormancy | Renamed plateau throughout; transient, ends by fingering (Cristini2003). |
+| M5 stress scale | Assumption `ass:stress` and a limitation; E8 pending. |
+| M6 convergence | Convergence section states what is and is not shown; E4 pending (run 46 is the dx 10 µm level). |
+| M7 boom and bust | Written as conditional on the pruning threshold, WSS in Pa; E9 pending. |
+| M8 restart | 27/27 settings positive (96–576 h); distance gate in units of ℓ_VEGF. |
+| M9 RQ3 | Regime map design kept with TODOs; E10 pending. |
+| M10 literature | Introduction and Discussion rewritten with the added keys. |
+| M11 validation | Oxygen depth vs Grimes2014 (293 vs 232 ± 22 µm); birth–death balance vs FolkmanHochberg1973/Holmgren1995. |
+| M12 writing | Run letters, \decision and \repofile removed from the main text; provenance in captions and Appendix E. |
+| E7 linear stability | Section and TODO in place; derivation pending. |
