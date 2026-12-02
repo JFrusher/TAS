@@ -30,7 +30,7 @@ whose column sums are exactly zero, so the discrete operator conserves mass
 (\cref{eq:code-laplacian}, \repofile{src/pde/build_neumann_laplacian.m}). The biological step is
 $\dtbio = \SI{0.5}{\hour}$ and runs last \SI{1200}{\hour} (50~days). Two parent host vessels run
 vertically, at $x = 0.8$ and \SI{5.2}{\milli\metre} in runs up to~39 and at $x = 2.0$ and
-\SI{4.0}{\milli\metre} from run~40 on, moved so that \gls{vegf} (decay length \SI{0.23}{\milli\metre})
+\SI{4.0}{\milli\metre} from run~40 on, moved closer so that \gls{vegf} (decay length \SI{0.23}{\milli\metre})
 reaches them from the dormant tumour edge (\paramref{vasc.x_parent}); the tumour starts as a disc of radius
 \SI{0.15}{\milli\metre} at the centre.
 
@@ -112,7 +112,7 @@ The boundary pressure is the Laplace--Young term $\gammat\kappa$: tissue behaves
 surface tension on long time scales \parencite{Mombach2005}. Since $\gammat$ multiplies a tissue mobility,
 it is mapped to measured aggregate rounding through $\gammat = (\sigma/\eta)R^{2}/6$ at the dormant radius,
 which places the neural-retina value at \SI{1.8e-4}{\milli\metre\cubed\per\hour}; the default
-\SI{3e-5}{\milli\metre\cubed\per\hour} is the smallest value that gives a Gate~1 window, and the explicit
+\SI{3e-5}{\milli\metre\cubed\per\hour} is the smallest tested value that gives a dormant window of at least \SI{200}{\hour}, and the explicit
 step is stable below $\gammat_{\max} = \ell_{s}^{3}\e^{3/2}/(3^{3/2}\dtbio) \approx \SI{3.7e-4}{\milli\metre\cubed\per\hour}$
 (\cref{eq:code-gamma-max}). The flow acts on the main body only, so a shed cell moves by mechanics alone.
 
@@ -124,15 +124,112 @@ The void rule was settled by recorded experiments rather than chosen up front:
         the exterior would seal and collapse in a single step, packing cells inward and causing a
         synchronous necrosis wave six hours later (\decision{D6}, run~28).
   \item Treating every hole as a free boundary removed the collapse but also the inward pull of core lysis:
-        the core hollowed out and no seed showed a dormant window (\decision{D7}, runs~29--32).
-  \item The rate-limited sink of \cref{eq:void-sink} removed the collapse and restored Gate~1 on all seeds:
-        window \SI{260 \pm 18}{\hour} at $D = \SI{1.117}{\milli\metre}$ (\decision{D8}, \decision{D9}, runs~34--37).
+        the core hollowed out and no seed showed a dormant window (\cref{fig:d7}; \decision{D7}, runs~29--32).
+  \item The rate-limited sink of \cref{eq:void-sink} removed the collapse and kept the core filled
+        (\cref{fig:d8}; \decision{D8}, run~34), and every seed again showed a dormant window
+        (\cref{sec:res-dormant-window}; \decision{D9}, runs~35--37).
 \end{enumerate}
-\TODO{Include figures D7--D9 once the Phase~2 branch is merged (they live in docs/report/decisions/figures there). Open item: cavities that open to the exterior after dormancy still grow (Phase~2 decision 2.0d).}
+After dormancy ends, bays of the boundary still seal and reopen, so the enclosed area, and with it
+$\Reff$, can jump for a single step (\cref{fig:d8}, centre). These jumps are not followed by necrosis
+waves; they are a limit of $\Reff$ as a size measure once the boundary is no longer convex.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D7.pdf}
+  \caption[Holes as free boundaries]{Instant void sink (run~28, blue) against every hole treated as a
+    free boundary (run~29, orange): diameter, hole area (area enclosed by the boundary minus the area of
+    the closed tumour mask) and necrotic cells. Free boundaries remove the one-step loss of hole area
+    (0.89 against \SI{0.01}{\milli\metre\squared}) but the core hollows out and the tumour never
+    stops growing.}
+  \label{fig:d7}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D8.pdf}
+  \caption[Rate-limited void sink]{Instant void sink (run~28, blue) against the rate-limited sink of
+    \cref{eq:void-sink} (run~34, orange), panels as in \cref{fig:d7}. With the rate-limited sink the
+    largest necrotic gain in \SI{12}{\hour} falls from 2\,076 to 561 cells; the single-step spikes in
+    hole area after \SI{900}{\hour} are bays sealing and reopening, with no necrosis wave after them.}
+  \label{fig:d8}
+\end{figure}
 
 \section{Vascular network}
 \label{sec:vasculature}
-\TODO{Phase~2: graph representation; sprouting with Delta--Notch exclusion; chemotactic tip migration; anastomosis; Poiseuille flow with in vivo viscosity; stress-induced collapse and pruning \parencite{Anderson1998, Owen2009, Stylianopoulos2012}.}
+The vessels are a graph of nodes (positions) joined by straight segments, each with an unstressed
+radius $r_{0}$, an effective radius $r$, a flow $Q$ and a pruning timer. Two parent vessels of radius
+$r_{0} = \SI{10}{\micro\metre}$ run the height of the domain at $x = 2.0$ and \SI{4.0}{\milli\metre}
+(\repofile{src/vasculature/init_host_vessels.m}). After the cell update, each step advances the network in
+a fixed order (\repofile{src/engine/step_vasculature.m}): stress collapse, flow, pruning, sprout
+initiation, branching, tip migration, anastomosis and segment ageing.
+
+\paragraph{Sprouting.} A perfused node that is not a tip starts a sprout with probability
+\begin{equation}
+  P_{\mathrm{sprout}} = \dtbio\, p_{\mathrm{sprout}}\, \frac{\Vegf}{K_{v} + \Vegf}
+  \label{eq:sprout}
+\end{equation}
+per step \parencite[Eq.~7]{Owen2009}, with $p_{\mathrm{sprout}} = \SI{0.02}{\per\hour}$ when angiogenesis
+is on and $K_{v} = 10^{-2}$ (\repofile{src/vasculature/initiate_sprouts.m}). Nodes under a stress above
+$\sigma_{\mathrm{collapse}}$ cannot sprout. Delta--Notch lateral inhibition is modelled as an exclusion
+radius $d_{\mathrm{notch}} = \SI{0.2}{\milli\metre}$ around active tips, existing sprout bases and sprouts
+started in the same step \parencite{Owen2009}. A new sprout has radius \SI{4}{\micro\metre} and its first
+segment points one grid spacing up the \gls{vegf} gradient.
+
+\paragraph{Tip migration.} Each tip moves by a biased random walk, the continuum limit of the lattice
+walk of \textcite[Eq.~8]{Owen2009},
+\begin{equation}
+  \Delta\vect{x} = \chi\,\grad\Vegf\,\dtbio + \sqrt{2D_{\mathrm{tip}}\dtbio}\;\vect{\xi},
+  \qquad \vect{\xi} \sim \mathcal{N}(0, I),
+  \label{eq:tip}
+\end{equation}
+with $D_{\mathrm{tip}} = \SI{3.2e-3}{\milli\metre\squared\per\hour}$ and
+$\chi = \SI{0.256}{\milli\metre\squared\per\hour}$ per unit $\Vegf$, and lays a new segment behind it
+(\repofile{src/vasculature/migrate_tips.m}). A tip older than $T_{\mathrm{branch}} = \SI{18}{\hour}$
+branches at rate $k_{\mathrm{branch}}\,\Vegf/(K_{v} + \Vegf)$, $k_{\mathrm{branch}} = 1/\SI{18}{\hour}$,
+following the branching age of \textcite[§4]{Anderson1998}; the new tip leaves at right angles if there
+is room (\repofile{src/vasculature/branch_tips.m}).
+
+\paragraph{Anastomosis.} A tip that comes within $r_{\mathrm{anast}} = \SI{20}{\micro\metre}$ of another
+node joins it and stops being a tip, which closes a loop through which blood can flow. Its own previous
+node, and its own base within $d_{\mathrm{notch}}$, are excluded
+(\repofile{src/vasculature/resolve_anastomosis.m}).
+
+\paragraph{Flow.} Each open segment conducts as a Poiseuille tube,
+\begin{equation}
+  Q = \frac{\pi r^{4}}{8\mu L}\,\Delta P,
+  \label{eq:poiseuille}
+\end{equation}
+\parencite[Eq.~18]{Owen2009}, with the apparent viscosity $\mu(r, H)$ of the in vivo law of
+\textcite{Pries1994} (\repofile{src/vasculature/compute_blood_viscosity.m}), discharge haematocrit
+$H = 0.45$ in every segment and plasma viscosity \SI{1.2e-3}{\pascal\second}. Each parent vessel has
+\SI{25}{mmHg} at $y = 0$ and \SI{15}{mmHg} at $y = L_{y}$ \parencite{Owen2009}. Mass conservation at
+every internal node gives a sparse linear system for the node pressures
+(\repofile{src/vasculature/solve_vessel_flow.m}). Blind sprouts carry no flow.
+
+\paragraph{Oxygen and VEGF exchange.} A node supplies oxygen ($\chi_{v} = 1$ in \cref{eq:oxygen}) only
+while a segment touching it carries flow, since a vessel without flow carries no haematocrit and
+delivers no oxygen \parencite{Owen2009}; the parent vessels always supply
+(\repofile{src/vasculature/compute_vessel_source_map.m}). The same map sets VEGF uptake in
+\cref{eq:vegf}. The host capillary bed regresses permanently under the closed tumour footprint
+\parencite{Holash1999} (\repofile{src/vasculature/update_host_bed.m}).
+
+\paragraph{Collapse and pruning.} Solid stress compresses vessels \parencite{Padera2004, Jain2014}. A
+segment's radius follows the mean cell stress $\sigma$ of the pixel at its midpoint,
+\begin{equation}
+  r = r_{0}\max\Bigl(0,\, 1 - \frac{\sigma}{\sigma_{\mathrm{collapse}}}\Bigr),
+  \qquad \sigma_{\mathrm{collapse}} = \SI{3.3}{\kilo\pascal},
+  \label{eq:collapse}
+\end{equation}
+and closes completely below $r_{\min} = \SI{1}{\micro\metre}$
+(\repofile{src/vasculature/apply_stress_collapse.m}). The threshold is of the order of the luminal
+pressure and of measured solid stresses in tumours \parencite{Stylianopoulos2012} and is a sweep
+parameter; collapse is reversible. A segment's pruning timer runs while its wall shear stress is below
+\SI{0.833}{\pascal}, while it carries no flow or while it is collapsed, and the segment is removed once
+the timer reaches $T_{\mathrm{prune}} = \SI{66.7}{\hour}$ \parencite{Owen2009}
+(\repofile{src/vasculature/prune_vessels.m}). Segments between parent nodes are never pruned.
+
+\paragraph{Radius adaptation.} Structural adaptation of radii to shear, pressure and metabolic stimuli
+\parencite[Eqs.~1--3, 22]{Owen2009} is implemented and tested
+(\repofile{src/vasculature/adapt_vessel_radii.m}) but left out of the time step, for the reasons given
+in \cref{sec:res-boom-bust}.
 
 \section{Observables}
 \label{sec:observables}
@@ -147,7 +244,7 @@ The void rule was settled by recorded experiments rather than chosen up front:
   (\cref{eq:code-modes}). The instability onset is the first snapshot with $\max_{l \ge 2} A_{l} > 0.1$, and
   the dominant mode is the $l$ attaining that maximum.
 \end{definition}
-\TODO{Shedding and the phase-diagram observables of Phase~3.}
+\TODO{Shedding and the regime-map observables, once implemented.}
 
 \section{Verification strategy}
 \label{sec:verification}
@@ -156,8 +253,8 @@ the mechanism that depends on it was added. Science tests compare the oxygen sol
 radial Krogh-type solutions \parencite{Krogh1919}, check exact mass conservation of the transport
 operators, check the surface-tension flow against the one-phase Hele--Shaw relaxation rate, and
 require bitwise-identical trajectories for identical parameters and seed. Every source file also has
-a unit test covering each branch and error path, and each phase closes only with the full suite
-passing at complete line coverage (\cref{app:verification}).
+a unit test covering each branch and error path, and the full suite is run with line coverage over
+\repofile{src/} before results are reported (\cref{app:verification}).
 
 \section{Reproducibility and run records}
 \label{sec:runrecords}
@@ -168,6 +265,12 @@ A run that crashes records itself with its last valid state and the error. Each 
 manifest (parameters, git commit, seed), its data under \gls{dvc}, figures and a report, and needs an
 experiment-log entry with the evidence and a takeaway, drafted by the assistant and approved by the
 researcher. An integrity test fails the suite if any record is missing or inconsistent.
+
+Long runs save a checkpoint (state, history, snapshots and random-number state) at every snapshot and
+resume from it when relaunched, so a run killed from outside, for example by a restart of the machine,
+loses at most one snapshot interval. A killed run is not a crash and records nothing. A science test
+kills a run after its second checkpoint, resumes it and requires the history, snapshots and final state
+to be bitwise identical to an uninterrupted run (\repofile{tests/science/test_checkpoint_resume.m}).
 
 \section{Statistical analysis}
 \label{sec:statistics}

@@ -2,7 +2,7 @@
 %% report/appendices/D_code_equations.tex
 %% Code-to-equation reference: every source file that implements a model equation,
 %% the equation in LaTeX, a short explanation, and a master list of symbols.
-%% Describes the code on `main' (Phase 1, merged). Update with each merged phase.
+%% Describes the code on the branch the thesis is built from; update when an equation changes.
 %% Where the code reuses a name (P for both the O2 transfer field and the flow
 %% potential), this appendix uses distinct symbols and gives the code name.
 %% ============================================================================
@@ -170,7 +170,7 @@ The explicit step is refused above
   \label{eq:code-gamma-max}
 \end{equation}
 where no boundary mode relaxes past zero in one step. Cells off $\Omega$ (shed cells) move by
-mechanics only. Phase~2 (pending merge) scales the void term by $\min(1, \dtbio/\tau_{\mathrm{void}})$, \cref{eq:void-sink}.
+mechanics only. The void term is scaled by $\min(1, \dtbio/\tau_{\mathrm{void}})$, \cref{eq:void-sink}.
 
 \codefile{src/abm/compute_solid_stress.m}
 Contact mechanics after \textcite{Drasdo2005}, relaxed in $n_{\mathrm{mech}}$ iterations per step. For a
@@ -203,10 +203,28 @@ No model equation.
 
 \codefile{src/vasculature/init_host_vessels.m}
 Parent vessels are vertical lines at $x \in \{x_{\mathrm{parent}}\}$ with one node per pixel row and radius
-$r_{0}$. Pressures and flows are placeholders until the Phase~2 Poiseuille solver.
+$r_{0}$, and a boundary pressure at each end.
 
 \codefile{src/vasculature/compute_vessel_source_map.m}
-$\chi_{v}(p) = 1$ if pixel $p$ holds a perfused vessel node, $0$ otherwise (Phase~1: parent vessels only).
+$\chi_{v}(p) = 1$ if pixel $p$ holds a parent node or a node of a segment with $\abs{Q} > Q_{\mathrm{perf}} = \SI{1e-12}{\milli\metre\cubed\per\second}$, $0$ otherwise. The floor separates round-off in blind sprouts (about \SI{1e-19}{}) from loop flow (about \SI{1e-5}{\milli\metre\cubed\per\second}).
+
+\codefile{src/vasculature/solve_vessel_flow.m}
+Segment conductance $G = \pi r^{4}/(8\mu(r, H)L)$ (\cref{eq:poiseuille}); Kirchhoff's law $\sum_{j} G_{ij}(P_{i} - P_{j}) = 0$ at every node without a boundary pressure, solved as one sparse system. Closed segments ($r = 0$) carry nothing.
+
+\codefile{src/vasculature/compute_blood_viscosity.m}
+In vivo apparent viscosity of \textcite{Pries1994}, as used by \textcite[Eqs.~19--21]{Owen2009}.
+
+\codefile{src/vasculature/apply_stress_collapse.m}
+\Cref{eq:collapse}, with $\sigma$ the mean cell stress of the pixel at the segment midpoint; $r < r_{\min}$ is set to 0.
+
+\codefile{src/vasculature/prune_vessels.m}
+Timer $\tau \leftarrow \tau + \dtbio$ while $\tau_{w} < \tau_{\mathrm{crit}}$, $Q = 0$ or $r = 0$, reset otherwise; a segment with $\tau \ge T_{\mathrm{prune}}$ and not between two parent nodes is removed.
+
+\subsection*{\repofile{src/vasculature/initiate_sprouts.m}, \repofile{src/vasculature/migrate_tips.m}, \repofile{src/vasculature/branch_tips.m}, \repofile{src/vasculature/resolve_anastomosis.m}}
+\Cref{eq:sprout,eq:tip} and the branching and anastomosis rules of \cref{sec:vasculature}.
+
+\codefile{src/vasculature/adapt_vessel_radii.m}
+Structural adaptation \parencite[Eqs.~1--3, 22]{Owen2009}; not called in the time step.
 
 \codefile{src/vasculature/update_host_bed.m}
 The host capillary bed regresses irreversibly under the tissue footprint \parencite{Holash1999}:
@@ -235,7 +253,7 @@ The local growth rate at sample $k$ is the least-squares slope of $D/2$ over a w
   \label{eq:code-dRdt}
 \end{equation}
 Sample $k$ is dormant if $D_{k} \in [D_{\min}, D_{\max}]$ and $\abs{\dot R_{k}} < \dot R_{\max}$; the dormant window is the
-longest contiguous dormant run, and Gate~1 passes if it lasts at least $T_{\mathrm{dorm}}$.
+longest contiguous dormant run; the avascular model is accepted if it lasts at least $T_{\mathrm{dorm}}$.
 
 \codefile{src/metrics/compute_edge_modes.m}
 The edge radius $R_{e}(\theta_{b})$ is the 95th percentile of cell distance from the centroid in each of
@@ -376,7 +394,7 @@ Oxygen and VEGF are normalised (dimensionless).
   f_{\mathrm{hyp}} & hypoxic fraction of live cells & -- & \eqref{eq:code-growth} \\
   N_{s} & number of cells in state $s$ & -- & \eqref{eq:code-growth} \\
   \dot R_{k}, h_{w} & local growth rate, fit half-width & \si{\micro\metre\per\hour}, \si{\hour} & \eqref{eq:code-dRdt}, \paramref{gate.slope_halfwidth_h} \\
-  D_{\min}, D_{\max},\allowbreak \dot R_{\max}, T_{\mathrm{dorm}} & Gate~1 band, rate limit, minimum window & \si{\milli\metre}, \si{\micro\metre\per\hour}, \si{\hour} & \paramref{gate.*} \\
+  D_{\min}, D_{\max},\allowbreak \dot R_{\max}, T_{\mathrm{dorm}} & dormant band, rate limit, minimum window & \si{\milli\metre}, \si{\micro\metre\per\hour}, \si{\hour} & \paramref{gate.*} \\
   R_{e}(\theta_{b}), N_{b} & sector edge radius, number of sectors (72) & \si{\milli\metre}, -- & \eqref{eq:code-modes} \\
   F_{l}, A_{l}, \bar R & Fourier coefficient, relative mode amplitude, mean edge radius & \si{\milli\metre}, --, \si{\milli\metre} & \eqref{eq:code-modes} \\
   \bar x, s, n & sample mean, standard deviation, size & -- & \eqref{eq:code-ci} \\

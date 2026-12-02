@@ -8,41 +8,82 @@
 \label{sec:res-verification}
 \TODO{Table: each science test, the analytical reference and the measured agreement (Krogh plateau, mass balance, VEGF decay length 0.2280 vs \SI{0.2279}{\milli\metre}, determinism).}
 
-\section{Phase 1: avascular dormancy}
-\label{sec:res-phase1}
+\section{Avascular dormancy}
+\label{sec:res-dormancy}
 
-\subsection{Gate 1 holds across seeds}
-\label{sec:res-gate1}
+\subsection{A dormant window on every seed}
+\label{sec:res-dormant-window}
+Without angiogenesis ($p_{\mathrm{sprout}} = 0$) the tumour grows to a diameter of about
+\SI{1.1}{\milli\metre} in \SI{250}{\hour} and then stops (\cref{fig:d9}). Every seed shows a dormant
+window: \SI{260 \pm 18}{\hour} (mean $\pm$ SD, 95\,\% \gls{ci} [214, 306], $n = 3$, runs 35--37) at
+$D = \SI{1.117}{\milli\metre}$, with a necrotic core and a proliferating rim throughout. The diameters in
+the window differ between seeds by less than \SI{1}{\micro\metre}. Growth resumes at
+\SI{560 \pm 28}{\hour} through an instability of the boundary (\cref{sec:observables}) and the tumour
+reaches $D = \SI{1.81 \pm 0.05}{\milli\metre}$ at \SI{1200}{\hour} (\decision{D9}). With the earlier
+instant void sink (\cref{sec:void-rule-history}) the window was \SI{288 \pm 24}{\hour} at
+$D = \SI{1.10}{\milli\metre}$ (\decision{D1}); the rate-limited sink leaves dormancy within seed spread.
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=\textwidth]{D1.pdf}
-  \caption[Gate~1 dormant window across seeds]{Diameter against time for three seeds with the dormant
-    window marked (left) and its length per seed with the mean and 95\,\% \gls{ci} (right).
-    \TODO{final caption}}
-  \label{fig:d1}
+  \includegraphics[width=\textwidth]{D9.pdf}
+  \caption[Dormant window across seeds]{Avascular tumour, three seeds (runs 35--37). Left: diameter
+    $D = 2\Reff$ against time, with the dormant window drawn thick and the \SIrange{1}{2}{\milli\metre}
+    band shaded. Right: window length per seed with the mean and 95\,\% \gls{ci}; the dashed line marks
+    the \SI{200}{\hour} minimum.}
+  \label{fig:d9}
 \end{figure}
-\TODO{Dormant window \SI{288 \pm 24}{\hour}, 95\,\% \gls{ci} [228, 348], at $D = \SI{1.10}{\milli\metre}$ ($n = 3$); \decision{D1}.}
 
 \subsection{Surface tension sets the length of dormancy}
 \label{sec:res-gamma}
+The dormant window lengthens with the surface-tension coefficient, far beyond seed-to-seed spread
+(\cref{fig:d2}): \SI{288 \pm 24}{\hour} at $\gammat = \SI{3e-5}{\milli\metre\cubed\per\hour}$,
+\SI{540 \pm 52}{\hour} at \num{1e-4} and at least \SI{900 \pm 12}{\hour} at \num{3e-4}, where all three
+windows are still open at \SI{1200}{\hour} (one-way \gls{anova} over the three levels,
+$F(2,6) = 246.4$, $p = \num{1.7e-6}$; censored windows enter at their lower bound, which understates the
+effect). The plateau diameter barely moves (1.10, 1.09 and \SI{1.08}{\milli\metre}), so surface tension
+sets how long the tumour stays dormant, not the size at which it stops. Without surface tension the
+window lasts \SI{12}{\hour} (one run), so dormancy needs the boundary flow (\decision{D2}). This sweep was run with the instant void sink.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{D2.pdf}
   \caption[Dormancy length against $\gammat$]{Dormant-window length and instability onset against
-    $\gammat$; triangles mark windows still open at \SI{1200}{\hour}. \TODO{final caption}}
+    $\gammat$, three seeds per level; triangles mark windows still open at \SI{1200}{\hour}.}
   \label{fig:d2}
 \end{figure}
-\TODO{One-way \gls{anova} $F(2,6) = 246.4$, $p = \num{1.7e-6}$; plateau diameter independent of $\gammat$; censoring at $\gammat = \num{3e-4}$; \decision{D2}.}
 
-\subsection{Crash fix, grid refinement and the late necrosis wave}
-\label{sec:res-robustness}
-\TODO{\decision{D3} (bitwise identity before the first shed cell), \decision{D5} (grid refinement), \decision{D6} (one-step cavity collapse, run~28).}
+\subsection{Grid refinement}
+\label{sec:res-grid}
+Halving the grid spacing to $\dx = \SI{10}{\micro\metre}$ leaves the dormant phase unchanged
+(\cref{fig:d10}). Run~39 holds a \SI{204}{\hour} window at $D = \SI{1.12}{\milli\metre}$, against
+\SI{260 \pm 18}{\hour} at the same diameter for runs 35--37, and its onset (\SI{528}{\hour}) lies
+within one \SI{48}{\hour} snapshot of theirs. The window is \SI{36}{\hour} shorter than the shortest
+coarse window (\SI{240}{\hour}) and \SI{10}{\hour} below their 95\,\% \gls{ci}; with one fine run this
+cannot be separated from seed spread, and the diameter, which sets the switch size, agrees. After onset
+the fine run's diameter is larger (\SI{2.35}{\milli\metre} at \SI{1200}{\hour}) because a bay of the
+boundary seals and the enclosed area jumps (\decision{D10}).
+The same comparison with the instant void sink gave \SI{276}{\hour} against \SI{288 \pm 24}{\hour}
+(\decision{D5}).
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D10.pdf}
+  \caption[Grid refinement of the dormant window]{As \cref{fig:d9}, with run~39 at
+    $\dx = \SI{10}{\micro\metre}$ (pink) added to runs 35--37 at \SI{20}{\micro\metre}. The mean and
+    \gls{ci} on the right are those of the \SI{20}{\micro\metre} runs.}
+  \label{fig:d10}
+\end{figure}
 
-\section{Phase 2: vascular network}
-\label{sec:res-phase2}
+\subsection{Detached cells}
+\label{sec:res-shedding}
+Cells that break off the boundary are moved by contact mechanics only, not by the tissue flow of the
+main body (\cref{sec:tissue-flow}). Before this rule, one run (Q) crashed once cells began to detach. Rerun on the same seed with the rule, its diameter
+series is bitwise identical for all 48 samples up to \SI{564}{\hour} and first differs at
+\SI{576}{\hour}, the time of the first detached cell (\decision{D3}). The rule therefore changes
+nothing before shedding starts.
 
-\subsection{Gate 2: flow, collapse and determinism}
-\label{sec:res-gate2}
+\section{The angiogenic switch}
+\label{sec:res-switch-section}
+
+\subsection{Flow, collapse and determinism of the network}
+\label{sec:res-network-checks}
 The Poiseuille network conserves flow at every junction to \num{4.9e-14} of the largest flow
 (\repofile{tests/science/test_poiseuille_network.m}). A vessel closes once the cell stress around it
 exceeds $\sigma_{\mathrm{collapse}}$ and the flow diverts through the remaining branches
@@ -50,7 +91,7 @@ exceeds $\sigma_{\mathrm{collapse}}$ and the flow diverts through the remaining 
 grow bitwise-identical networks (314 sprout nodes after \SI{20}{\hour}), and a different seed grows a
 different one (\repofile{tests/science/test_seed_determinism.m}).
 
-\subsection{The avascular control in the Phase~2 geometry}
+\subsection{The avascular control with the parent vessels moved}
 \label{sec:res-control}
 Before the first angiogenesis runs the parent vessels were moved from $x = 0.8$ and
 \SI{5.2}{\milli\metre} to $x = 2.0$ and \SI{4.0}{\milli\metre}, because at the old positions the
@@ -64,7 +105,7 @@ $D = 1.117$, 1.113 and \SI{1.117}{\milli\metre}. Seed~3 misses the stated lower 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{D11.pdf}
-  \caption[Avascular control in the Phase~2 geometry]{Avascular control with the parent vessels at
+  \caption[Avascular control with the parent vessels moved]{Avascular control with the parent vessels at
     $x = 2.0$ and \SI{4.0}{\milli\metre} and sprouting off (runs 40--42, seeds 1--3): diameter against
     time with the dormant window marked, and window length per seed with the mean and 95\,\% \gls{ci}.}
   \label{fig:d11}
@@ -141,6 +182,6 @@ the boom and bust is reported as behaviour of the model. \textcite{Owen2009} rep
   \label{fig:d13}
 \end{figure}
 
-\section{Phase 3: phase diagrams and scaling}
-\label{sec:res-phase3}
+\section{Regime map and growth scaling}
+\label{sec:res-regimes}
 \TODO{Regime classification, phase maps over the dimensionless groups, growth-exponent collapse.}

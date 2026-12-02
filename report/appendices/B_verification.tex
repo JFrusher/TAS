@@ -5,8 +5,9 @@
 \label{app:verification}
 
 Every source file in \repofile{src/} has a unit test covering each branch and error path, and the full
-suite runs with line coverage (\repofile{tests/run_all_tests.m}). At the close of Phase~1, all 45 tests
+suite runs with line coverage (\repofile{tests/run_all_tests.m}). For the avascular model, all 45 tests
 passed with \SI{100}{\percent} line coverage of \repofile{src/} (411 of 411 executable lines).
+\TODO{Full-suite count and coverage with the vascular network, after run~46.}
 \Cref{tab:science-tests} lists the science tests, which check the solvers against analytical limits and
 conservation laws rather than code paths.
 
@@ -23,9 +24,9 @@ conservation laws rather than code paths.
       & max error $< \num{5e-3}$ (slab), $< 0.02$ (radial interior); hypoxic depth within $0.25\dx$ (slab), $\dx$ (radial)
       & slab \num{7.1e-4}, depth \SI{134.4}{} vs \SI{133.7}{\micro\metre}; radial \num{1.5e-2}, onset \SI{251.0}{} vs \SI{254.1}{\micro\metre} \\
     \addlinespace
-      & Gate~1: full simulation with $p_{\mathrm{sprout}} = 0$ reaches a dormant window with a necrotic core and a proliferating rim throughout \parencite{Folkman1971, Greenspan1972}
+      & full simulation with $p_{\mathrm{sprout}} = 0$ reaches a dormant window with a necrotic core and a proliferating rim throughout \parencite{Folkman1971, Greenspan1972}
       & window $\ge \SI{200}{\hour}$ at $D \in [1, 2]$\,\si{\milli\metre}
-      & passes (\cref{sec:res-gate1}) \\
+      & passes (\cref{sec:res-dormant-window}) \\
     \addlinespace
     \repofile{tests/science/test_mass_conservation.m}
       & zero-flux finite-volume Laplacian conserves mass exactly \parencite{LeVeque2007}
@@ -35,14 +36,48 @@ conservation laws rather than code paths.
     \repofile{tests/science/test_seed_determinism.m}
       & identical parameters and seed give identical trajectories; a different seed diverges
       & bitwise (\texttt{isequaln})
-      & identical over 40 steps (66 cells); different seed diverges \\
+      & identical over 40 steps (66 cells); with sprouting on, 314 identical sprout nodes after \SI{20}{\hour}; different seed diverges \\
     \addlinespace
     \repofile{tests/science/test_surface_tension_relaxation.m}
       & a perturbed disc relaxes at the one-phase Hele--Shaw rate $\dot\delta = -\gammat\, l(l^{2} - 1)\,\delta/R^{3}$ \parencite{Greenspan1976}
       & solver within \SI{15}{\percent} of the rate for the delivered curvature
       & passes \\
+    \addlinespace
+    \repofile{tests/science/test_vegf_steady_profile.m}
+      & steady \gls{vegf} from a line source decays as $\e^{-\abs{x}/L}$, $L = \sqrt{\Dv/\lambda_{v}}$
+      & decay length within \SI{2}{\percent}, peak within \SI{5}{\percent}; secretion balances decay to \num{1e-9}
+      & $L$ \SI{0.2280}{} vs \SI{0.2279}{\milli\metre}; peak 0.0632 vs 0.0633 \\
+    \addlinespace
+    \repofile{tests/science/test_mask_grid_independence.m}
+      & the tumour mask of a fixed set of cells does not depend on the grid
+      & closed area within \SI{10}{\percent}, enclosed area within \SI{5}{\percent} between $\dx = 10$ and \SI{20}{\micro\metre}
+      & closed 0.417 vs \SI{0.438}{\milli\metre\squared}; enclosed 0.492 vs \SI{0.505}{\milli\metre\squared} \\
+    \addlinespace
+    \repofile{tests/science/test_poiseuille_network.m}
+      & mass conservation (Kirchhoff) at every junction of a random network; pressures between inlet and outlet values
+      & net flow $< 10^{-10}$ of the largest flow
+      & \num{4.9e-14} at 98 junctions; inflow equals outflow \\
+    \addlinespace
+    \repofile{tests/science/test_vessel_collapse.m}
+      & a compressed path of two parallel paths closes at $\sigma_{\mathrm{collapse}}$ and its flow diverts to the other
+      & flow falls monotonically with stress and is exactly 0 at $\sigma \ge \sigma_{\mathrm{collapse}}$; Kirchhoff $< 10^{-10}$
+      & flow ratio 1, 0.495, 0.093, 0.003, 0 at $\sigma/\sigma_{\mathrm{collapse}} = 0$, 0.25, 0.5, 0.75, 1; residual \num{1.3e-15} \\
+    \addlinespace
+    \repofile{tests/science/test_anastomosis_perfusion.m}
+      & a sprout from an artery climbs a \gls{vegf} gradient, fuses with a vein and the new loop carries flow; a blind sprout carries none
+      & blind-sprout flow $< 10^{-10}$ of the loop flow; Kirchhoff $< 10^{-10}$
+      & fused after \SI{6.5}{\hour}; blind \SI{5.2e-19}{} vs loop \SI{1.2e-5}{\milli\metre\cubed\per\second} \\
+    \addlinespace
+    \repofile{tests/science/test_radius_adaptation.m}
+      & radius adaptation \parencite[Eqs.~1--3]{Owen2009} reaches the root of the total stimulus for one vessel, and network radii do not depend on the pseudo-time step
+      & within \SI{1}{\percent} of the root; radii agree to \num{1e-3} for $\varepsilon_{t} = 10^{-2}$, $10^{-3}$, $10^{-4}$
+      & \SI{9.80}{} vs \SI{9.88}{\micro\metre}; agreement \num{1.2e-4} \\
+    \addlinespace
+    \repofile{tests/science/test_checkpoint_resume.m}
+      & a run killed after its second checkpoint and relaunched equals an uninterrupted run
+      & bitwise (\texttt{isequal}) history, snapshots and final state
+      & killed at step 16; equal over 12 snapshots \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\TODO{Phase~2 adds \texttt{test\_mask\_grid\_independence} (tumour mask of fixed cells agrees at $\dx = 10$ and \SI{20}{\micro\metre}) and \texttt{test\_vegf\_steady\_profile} (line-source decay length \SI{0.2280}{} vs \SI{0.2279}{\milli\metre}); add their rows when that branch merges.}
