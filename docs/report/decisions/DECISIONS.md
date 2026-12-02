@@ -220,3 +220,21 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D11](figures/D11.png) ([PDF](figures/D11.pdf))
 
+## D12 — Angiogenesis restarts growth 312-492 h earlier than the matched avascular control
+
+**Question:** Does growth restart earlier with sprouting on, on at least 2 of 3 seeds? Restart = cells first above 1.5x the 288 h count (researcher decision 2026-12-02).
+
+**Runs:** 40 (`20261201T222016Z_f413a36a`), 41 (`20261201T220941Z_de2acf3c`), 42 (`20261201T222211Z_8d272219`), 43 (`20261201T225008Z_d9148ae7`), 44 (`20261201T223342Z_995b33ff`), 45 (`20261201T223840Z_82b06617`)
+
+**Log entry:** "2026-12-01 — First angiogenesis runs…" in `docs/EXPERIMENT_LOG.md`
+
+Restart = first t with total cells > 1.5 x the count at 288 h.
+
+| seed pair | control restart [h] | angiogenesis restart [h] | earlier by [h] |
+|---|---|---|---|
+| 40 / 43 | 816 | 324 | 492 |
+| 41 / 44 | 828 | 516 | 312 |
+| 42 / 45 | 708 | 348 | 360 |
+
+![D12](figures/D12.png) ([PDF](figures/D12.pdf))
+

@@ -7,7 +7,8 @@
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   analysis/{seed_stats, anova_oneway, decision_registry, plot_seed_replicates,
-%                        plot_gamma_dose_response, plot_fix_identity, plot_gamma_literature_range}.m
+%                        plot_gamma_dose_response, plot_fix_identity, plot_gamma_literature_range,
+%                        plot_angio_switch}.m
 %   - Downstream Callers:tests/run_all_tests.m
 %   - Coupled Modules:   analysis/build_decision_evidence.m, analysis/summarize_run.m (run on recorded data by rebuild_run_records)
 %   - Verification Test: (this file)
@@ -44,7 +45,7 @@ end
 %% decision_registry: ids unique, kinds known, every run_id is a recorded run
 d = decision_registry();
 assert(numel(unique({d.id})) == numel(d));
-assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace', 'rule_compare'})));
+assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace', 'rule_compare', 'angio_switch'})));
 ids = unique([d.runs]);
 assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
 
@@ -73,7 +74,19 @@ for i = 1:n, h(i).R_eff = 0.5 + tt(i) / 100; end
 ec = plot_hole_rule_comparison(h, h2, {'a', 'b'}, fullfile(out, 'c.png'));
 assert(ec(1).max_void_drop_mm2 == 1 && ec(2).max_void_drop_mm2 == 0 && ec(1).max_nec_gain_12h == 50 && ec(2).max_nec_gain_12h == 50);
 assert(ec(1).hole_end_mm2 == 0 && abs(ec(1).D_end_mm - 1.4) < 1e-12 && ec(2).D_end_mm == 1);
-for f = {'s', 'g', 'f', 'l', 'v', 'c'}
+tq = 0:12:48; mk = @(c, np) struct('t', num2cell(tq), 'N_prolif', num2cell(c), 'N_hyp', num2cell(0 * c), 'N_nec', num2cell(0 * c), ...
+                                    'N_perfused_sprout_segments', num2cell(np));
+hc = mk([10 10 12 14 16], 0 * tq); ha = mk([10 10 16 30 40], [0 2 5 9 3]);   % t_ref 12 h: control never exceeds 1.5x = 15 until 48 h
+ea = plot_angio_switch({hc, hc}, {ha, hc}, {'c1', 'c2', 'a1', 'a2'}, 12, 1.5, fullfile(out, 'a.png'));
+assert(ea(1).restart_ctl_h == 48 && ea(1).restart_ang_h == 24 && ea(2).restart_ang_h == 48);
+ea = plot_angio_switch({hc}, {hc}, {'c', 'a'}, 12, 2, fullfile(out, 'a.png'));
+assert(isinf(ea.restart_ctl_h) && isinf(ea.restart_ang_h));                  % never restarts: Inf
+try
+    plot_angio_switch({hc}, {ha}, {'c', 'a'}, 6, 1.5, fullfile(out, 'x.png')); error('no error');
+catch err
+    assert(strcmp(err.identifier, 'plot_angio_switch:t_ref'));
+end
+for f = {'s', 'g', 'f', 'l', 'v', 'c', 'a'}
     assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
 end
 rmdir(out, 's');
