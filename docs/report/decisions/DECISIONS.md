@@ -238,3 +238,21 @@ Restart = first t with total cells > 1.5 x the count at 288 h.
 
 ![D12](figures/D12.png) ([PDF](figures/D12.pdf))
 
+## D13 — Boom-bust: each cell-count crash follows a necrosis wave by ~84 h (lysis of the starved cohort)
+
+**Question:** Is every crash (cells falling > 10 % per 12 h sample) preceded by a necrosis wave (> 2000 new necrotic cells per sample), after loss of perfused sprouts? Mechanism: docs/LITERATURE_NOTES.md 2026-12-02.
+
+**Runs:** 43 (`20261201T225008Z_d9148ae7`), 44 (`20261201T223342Z_995b33ff`), 45 (`20261201T223840Z_82b06617`)
+
+**Log entry:** "2026-12-01 — First angiogenesis runs…" in `docs/EXPERIMENT_LOG.md`
+
+Wave = more than 2000 new necrotic cells between 12 h samples (onset shown, dotted). Bust = consecutive samples each losing more than 10 % of cells (triangle: last sample before the fall).
+
+| run | wave onsets [h] | bust starts [h] | cells lost [%] | lag after last wave [h] |
+|---|---|---|---|---|
+| 43 | 504  732  948  984 | 588   840  1044 | 57  28  32 | 84  108   60 |
+| 44 | 552   900  1116  1152 | 636  672  708  984 | 43  17  39  39 | 84  120  156   84 |
+| 45 | 372   816  1044 | 456   480   900  1152 | 56  34  48  27 | 84  108   84  108 |
+
+![D13](figures/D13.png) ([PDF](figures/D13.pdf))
+

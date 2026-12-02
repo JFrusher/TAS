@@ -12,7 +12,7 @@ function build_decision_evidence(root)
 %   - Downstream Callers:analysis/rebuild_run_records.m
 %   - Coupled Modules:   analysis/plot_seed_replicates.m, analysis/plot_gamma_dose_response.m,
 %                        analysis/plot_fix_identity.m, analysis/plot_gamma_literature_range.m,
-%                        analysis/plot_void_collapse.m, analysis/plot_hole_rule_comparison.m, analysis/plot_angio_switch.m
+%                        analysis/plot_void_collapse.m, analysis/plot_hole_rule_comparison.m, analysis/plot_angio_switch.m, analysis/plot_boom_bust.m
 %   - Verification Test: tests/unit/test_decision_stats.m
 %
 % INPUTS:       root — repository root
@@ -100,6 +100,16 @@ for d = decision_registry()
                 md{end + 1} = sprintf('| %s / %s | %g | %g | %g |', lab{k}, lab{n + k}, ev(k).restart_ctl_h, ev(k).restart_ang_h, ev(k).restart_ctl_h - ev(k).restart_ang_h); %#ok<AGROW>
                 events{end + 1} = sprintf('%s,restart_h,%.6g,%s', d.id, ev(k).restart_ctl_h, d.runs{k}); %#ok<AGROW>
                 events{end + 1} = sprintf('%s,restart_h,%.6g,%s', d.id, ev(k).restart_ang_h, d.runs{n + k}); %#ok<AGROW>
+            end
+            md{end + 1} = '';
+        case 'boom_bust'
+            H = cellfun(@(id) load_history(fullfile(root, 'results', 'runs', id)), d.runs, 'uniformoutput', false);
+            ev = plot_boom_bust(H, lab, d.extra.wave_cells, d.extra.drop_frac, fullfile(fig, png));
+            md = [md, {sprintf('Wave = more than %g new necrotic cells between 12 h samples (onset shown, dotted). Bust = consecutive samples each losing more than %g %% of cells (triangle: last sample before the fall).', d.extra.wave_cells, 100 * d.extra.drop_frac), '', ...
+                       '| run | wave onsets [h] | bust starts [h] | cells lost [%] | lag after last wave [h] |', '|---|---|---|---|---|'}]; %#ok<AGROW>
+            for k = 1:numel(ev)
+                md{end + 1} = sprintf('| %s | %s | %s | %s | %s |', lab{k}, num2str(ev(k).wave_h), num2str(ev(k).bust_h), num2str(round(100 * ev(k).bust_loss)), num2str(ev(k).lag_h)); %#ok<AGROW>
+                for j = 1:numel(ev(k).bust_h), events{end + 1} = sprintf('%s,bust_lag_h,%.6g,%s', d.id, ev(k).lag_h(j), d.runs{k}); end %#ok<AGROW>
             end
             md{end + 1} = '';
         case 'gamma_range'

@@ -8,7 +8,7 @@
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   analysis/{seed_stats, anova_oneway, decision_registry, plot_seed_replicates,
 %                        plot_gamma_dose_response, plot_fix_identity, plot_gamma_literature_range,
-%                        plot_angio_switch}.m
+%                        plot_angio_switch, plot_boom_bust}.m
 %   - Downstream Callers:tests/run_all_tests.m
 %   - Coupled Modules:   analysis/build_decision_evidence.m, analysis/summarize_run.m (run on recorded data by rebuild_run_records)
 %   - Verification Test: (this file)
@@ -45,7 +45,7 @@ end
 %% decision_registry: ids unique, kinds known, every run_id is a recorded run
 d = decision_registry();
 assert(numel(unique({d.id})) == numel(d));
-assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace', 'rule_compare', 'angio_switch'})));
+assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace', 'rule_compare', 'angio_switch', 'boom_bust'})));
 ids = unique([d.runs]);
 assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
 
@@ -86,7 +86,19 @@ try
 catch err
     assert(strcmp(err.identifier, 'plot_angio_switch:t_ref'));
 end
-for f = {'s', 'g', 'f', 'l', 'v', 'c', 'a'}
+% plot_boom_bust, by hand: cells = prolif + nec = [100 100 650 1570 50 100 100 80] at t = 0:12:84.
+% N_nec gains 600 (24 h) and 900 (36 h) > 500: one wave, onset 24 h. Falls > 10 %: 36->48 h (1570 -> 50) and 72->84 h
+% (100 -> 80): busts at 48 and 84 h, losses 1 - 50/1570 and 0.2, lags 24 and 60 h. Without necrosis (cells = prolif):
+% busts at 24, 48, 84 h and no wave, so every lag is NaN.
+tb = 0:12:84; pb = [100 100 50 70 50 100 100 80];
+hb = struct('t', num2cell(tb), 'N_prolif', num2cell(pb), 'N_hyp', num2cell(0 * tb), ...
+    'N_nec', num2cell([0 0 600 1500 0 0 0 0]), 'N_perfused_sprout_segments', num2cell(0 * tb));
+hb2 = hb; for j = 1:numel(hb2), hb2(j).N_nec = 0; end
+eb = plot_boom_bust({hb', hb2}, {'b1', 'b2'}, 500, 0.1, fullfile(out, 'b.png'));    % column history accepted
+assert(isequal(eb(1).wave_h, 24) && isequal(eb(1).bust_h, [48 84]) && isequal(eb(1).lag_h, [24 60]));
+assert(max(abs(eb(1).bust_loss - [1 - 50 / 1570, 0.2])) < 1e-12);
+assert(isempty(eb(2).wave_h) && isequal(eb(2).bust_h, [24 48 84]) && all(isnan(eb(2).lag_h)));
+for f = {'s', 'g', 'f', 'l', 'v', 'c', 'a', 'b'}
     assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
 end
 rmdir(out, 's');
