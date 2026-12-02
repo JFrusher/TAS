@@ -117,7 +117,7 @@ for d = decision_registry()
             gmax = p.pde.curv_smooth^3 * exp(1.5) / (3^1.5 * p.time.dt_bio);   % same bound as src/abm/apply_tissue_flow.m
             gt = [obs.gamma]; gt = gt(gt > 0);
             plot_gamma_literature_range(gt, d.extra.gate_min, gmax, d.extra.lit, fullfile(fig, png));
-            md = [md, {sprintf('Explicit-step bound %.3g mm^3/h; Gate 1 minimum tested %g; literature: %s. Derivation and caveats: `docs/LITERATURE_NOTES.md`.', gmax, d.extra.gate_min, ...
+            md = [md, {sprintf('Explicit-step bound %.3g mm^3/h; smallest gamma with a 200 h window %g; literature: %s. Derivation and caveats: `docs/LITERATURE_NOTES.md`.', gmax, d.extra.gate_min, ...
                        strjoin(arrayfun(@(l) sprintf('%s %.2g', l.name, l.gamma), d.extra.lit, 'uniformoutput', false), ', ')), ''}]; %#ok<AGROW>
     end
     md = [md, {sprintf('![%s](figures/%s) ([PDF](figures/%s.pdf))', d.id, png, d.id), ''}]; %#ok<AGROW>
