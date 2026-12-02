@@ -1,14 +1,15 @@
 function vessels = step_vasculature(vessels, v_field, grid, params)
 %% ========================================================================
 % FILE:         src/engine/step_vasculature.m
-% ROLE:         Advance the vessel network by one dt_bio: collapse, flow, pruning, sprouting, branching, migration, anastomosis (orchestration only).
+% ROLE:         Advance the vessel network by one dt_bio: collapse, flow and radius adaptation, pruning, sprouting, branching, migration, anastomosis (orchestration only).
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - None — orchestration of src/vasculature/ (order after [Owen2009] Sect. 2: flow and pruning, then angiogenesis)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m (grid.sigma, grid.phi_total), src/pde/step_vegf_pde.m (v_field),
-%                        src/vasculature/{apply_stress_collapse, solve_vessel_flow, compute_wall_shear_stress, prune_vessels,
+%                        src/engine/relax_vessel_network.m (collapse, flow, adaptation),
+%                        src/vasculature/{compute_wall_shear_stress, prune_vessels,
 %                        initiate_sprouts, branch_tips, migrate_tips, resolve_anastomosis}.m
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/vasculature/compute_vessel_source_map.m (reads the solved flows)
@@ -26,10 +27,9 @@ q = params.vasc;
 S = zeros(size(grid.sigma));
 occ = grid.phi_total > 0;
 S(occ) = grid.sigma(occ) ./ grid.phi_total(occ);                     % mean compressive stress of the cells in each pixel [Pa]
-vessels = apply_stress_collapse(vessels, S, params);
 par = find(vessels.nodes.is_parent); y = vessels.nodes.pos(par, 2);
 bc = [par(y == min(y)); par(y == max(y))];                          % inlet and outlet ends of every parent vessel
-vessels = solve_vessel_flow(vessels, bc, [repmat(q.P_in, nnz(y == min(y)), 1); repmat(q.P_out, nnz(y == max(y)), 1)], params);
+vessels = relax_vessel_network(vessels, S, bc, [repmat(q.P_in, nnz(y == min(y)), 1); repmat(q.P_out, nnz(y == max(y)), 1)], params);   % collapse, flow, adaptation
 vessels = prune_vessels(vessels, compute_wall_shear_stress(vessels), params);
 vessels = initiate_sprouts(vessels, v_field, S, params);
 vessels = branch_tips(vessels, v_field, params);

@@ -70,6 +70,7 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
      * Connected components linking inlet and outlet parent vessels conduct blood flow (solved via Poiseuille resistor network $\Delta P = R_{\text{hyd}} Q$, where $R_{\text{hyd}} \propto r^{-4}$).
      * **Solid-Stress Feedback:** Local tumor compressive stress $\sigma(\mathbf{x})$ reduces effective vessel radius $r_{\text{eff}} = r_0 \max\left(0, 1 - \frac{\sigma}{\sigma_{\text{collapse}}}\right)$ (`[Jain2014]`, `[Stylianopoulos2012]`).
      * **Pruning:** Vessel segments with zero perfusion ($Q_v = 0$) or collapsed radius ($r_{\text{eff}} \le r_{\text{min}}$) for longer than $T_{\text{prune}}$ regress and are removed.
+     * **Radius adaptation (added 2026-12-02, researcher decision):** each step, flowing segments relax to the reduced structural-adaptation equilibrium of `[Owen2009]` Eqs. 1–3 (`[Pries2001]`, conducted stimuli neglected), iterated with flow and stress collapse until max |ΔR/R| < R_reltol (`src/engine/relax_vessel_network.m`).
 
 ---
 

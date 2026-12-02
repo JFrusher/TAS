@@ -11,7 +11,7 @@ function vessels = prune_vessels(vessels, tau, params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/vasculature/compute_wall_shear_stress.m (tau), src/vasculature/apply_stress_collapse.m (r_eff)
-%   - Downstream Callers:Phase 2 step 2.9 coupling (planned)
+%   - Downstream Callers:src/engine/step_vasculature.m
 %   - Coupled Modules:   src/vasculature/solve_vessel_flow.m (graph it acts on)
 %   - Verification Test: tests/unit/test_prune_vessels.m
 %

@@ -60,5 +60,10 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
   - Also checked: the 2.0d revisit trigger (switch time vs open-cavity time) and how often perfusion flickers (perfused count swinging 3–4× in a day in the smoke test).
   - Evidence decisions D11 (control) and D12 (switch).
 
+## 2.11b Boom-bust diagnosis and radius adaptation (researcher decisions 2026-12-02)
+- [x] Diagnosis (deterministic replays of runs 44 and 45, bitwise equal to their snapshots): WSS pruning ([Owen2009], τ < wss_crit for T_prune) removes flowing sprout bridges (no flowing sprout segment ever reaches wss_crit: max 0.34 Pa vs 0.833); connectivity collapses (514 → 11 segments in run 45); O2 supply stops (median cell O2 0.35 → 0.02); a necrosis wave follows and deterministic lysis removes the cohort ~80 h later. Refuted: stress closure, the 3× weaker pressure gradient, missing adaptation as the cause (with adaptation, sprouts still sit at τ median 0.015 Pa). Owen reports the same "periods of relative stagnation followed by sudden expansions".
+- [x] Radius adaptation ([Owen2009] Eqs. 1–3, 22; Table 3), researcher decisions: all flowing segments adapt, parents included; non-flowing segments keep their radius; ε_t = 1e-2 (numerical, equilibrium shown independent of ε_t). `compute_wss_set_point`, `adapt_vessel_radii`, `relax_vessel_network`; unit tests for each; science test `test_radius_adaptation.m` (single-vessel root of S_tot to 0.8 %; network radii agree to 1.2e-4 for ε_t 1e-2 vs 1e-4).
+- [ ] Rerun runs 43–45 (seeds 1–3, p_sprout 0.02) with adaptation and history every 0.5 h; report the boom-bust as model behaviour with its mechanism. Controls 40–42 stand: with p_sprout = 0 there is no sprout, the parents' radius does not enter the O2 source, so adaptation cannot change them.
+
 ## 2.12 Phase close
 - [ ] Full suite with coverage; EXPERIMENT_LOG entries approved; `dvc push`.

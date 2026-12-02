@@ -98,6 +98,15 @@ params.vasc.r_min     = 1e-3;           % smallest radius that carries flow [mm]
 params.vasc.sigma_collapse = 3.3e3;     % stress at which a vessel closes [Pa] [Assumed — Phase Sweep Range 2-8 kPa]: luminal pressure 25 mmHg [Owen2009]; tumour stresses 0.37-8 kPa [Stylianopoulos2012]
 params.vasc.wss_crit  = 0.833;          % wall shear stress below which the pruning timer runs [Pa] (8.33 dyn/cm^2) [Owen2009] Table 3
 params.vasc.T_prune   = 4000 / 60;      % time a segment survives with low flow or collapsed [h] (4000 min) [Owen2009] Table 3
+params.vasc.k_s       = 1.15;           % radius adaptation: shrinking tendency [1/s] [Owen2009] Table 3, Eq. (1)
+params.vasc.k_p       = 1.0;            % radius adaptation: pressure sensitivity [1/s] [Owen2009] Table 3, Eq. (2)
+params.vasc.k_m       = 5 / 3;          % radius adaptation: metabolic sensitivity k_m^0 [1/s] (1.6 recurring) [Owen2009] Table 3, Eq. (3); k_m^V = 0
+params.vasc.tau_ref   = 0;              % radius adaptation: shear-stress offset [dyn/cm^2] [Owen2009] Table 3
+params.vasc.Q_ref     = 4e-5 * 1e3 / 60; % radius adaptation: reference flow [mm^3/s] (4e-5 cm^3/min) [Owen2009] Table 3
+params.vasc.eps_adapt = 1e-2;           % radius adaptation pseudo-time step eps_t [-]: [Owen2009] Table 3 uses 1e-4; 1e-2 is a numerical choice (adaptation is quasi-steady, eps_t sets only the iteration count; equilibrium independence: tests/science/test_radius_adaptation.m)
+params.vasc.R_reltol  = 1e-4;           % adaptation converged when max |dR/R| per iteration is below this [-] [Owen2009] Table 3; with eps_t 1e-2 this is |S_tot| < 0.01 (0.8 % radius error, test_radius_adaptation)
+params.vasc.r_max     = 0.05;           % largest vessel radius [mm] (50 um) [Owen2009] Table 3 R_MAX
+params.vasc.adapt_max_iter = 2e5;       % cap on adaptation iterations per vascular step [-] [Assumed — numerical guard, error if hit]
 
 % --- Gate 1 (avascular dormancy) criteria — SPEC section 6, redefined 2026-11-30 ----
 params.gate.D_band_mm         = [1 2];  % dormant diameter band [mm] [Folkman1971]

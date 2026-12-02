@@ -9,7 +9,7 @@ function vessels = solve_vessel_flow(vessels, bc_nodes, bc_pressure, params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/vasculature/init_host_vessels.m (graph), src/vasculature/compute_blood_viscosity.m
-%   - Downstream Callers:Phase 2 steps 2.4-2.5 (collapse, pruning) and 2.9 (coupling), planned
+%   - Downstream Callers:src/engine/relax_vessel_network.m
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_solve_vessel_flow.m, tests/science/test_poiseuille_network.m
 %

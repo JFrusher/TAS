@@ -10,7 +10,7 @@ function tau = compute_wall_shear_stress(vessels)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/vasculature/solve_vessel_flow.m (nodes.pressure), src/vasculature/apply_stress_collapse.m (r_eff)
-%   - Downstream Callers:src/vasculature/prune_vessels.m
+%   - Downstream Callers:src/vasculature/prune_vessels.m, src/engine/relax_vessel_network.m
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_compute_wall_shear_stress.m
 %

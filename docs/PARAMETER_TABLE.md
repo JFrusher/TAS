@@ -53,6 +53,15 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | σ_collapse | `params.vasc.sigma_collapse` | 3.3e3 | Pa | stress that would bring the radius to zero: r_eff = r0·max(0, 1 − σ/σ_collapse) (SPEC 2.4); with the r_min snap, flow actually stops at σ_collapse·(1 − r_min/r0) (0.875 σ_collapse for 8 µm, 0.75 for 4 µm) | [Assumed — Phase Sweep Range 2–8 kPa]: no literature threshold; luminal pressure 25 mmHg [Owen2009], tumour stresses 0.37–8 kPa [Stylianopoulos2012] |
 | τ_crit | `params.vasc.wss_crit` | 0.833 | Pa | wall shear stress below which the pruning timer runs (8.33 dyn/cm²) | [Owen2009] Table 3 (Owen's τ_w = RΔP/L vs Poiseuille rΔP/(2L): factor-2 notation to confirm) |
 | T_prune | `params.vasc.T_prune` | 66.7 | h | time a segment survives under-perfused or collapsed (4000 min) | [Owen2009] Table 3 |
+| k_s | `params.vasc.k_s` | 1.15 | – | shrinking tendency in the adaptation stimulus S = S_h + S_m − k_s ([Owen2009] Eqs. 1–3, reduced [Pries2001] law, conducted stimuli neglected) | [Owen2009] Table 3 |
+| k_p | `params.vasc.k_p` | 1.0 | – | weight of the pressure-dependent WSS set point τ_e(P) in S_h | [Owen2009] Table 3; τ_e(P) = [Owen2009] Eq. 22 = [Pries2001], P in mmHg, τ in dyn/cm², log10 |
+| k_m | `params.vasc.k_m` | 5/3 | – | metabolic stimulus weight, S_m = k_m·log10(Q_ref/(Q·H) + 1) | [Owen2009] Table 3 |
+| τ_ref | `params.vasc.tau_ref` | 0 | dyn/cm² | offset in S_h = log10(τ_w + τ_ref) | [Owen2009] Table 3 |
+| Q_ref | `params.vasc.Q_ref` | 6.667e-4 | mm³/s | metabolic reference flow (4e-5 cm³/min) | [Owen2009] Table 3 |
+| ε_t | `params.vasc.eps_adapt` | 1e-2 | – | adaptation pseudo-time step R ← R(1 + ε_t·S) | [Owen2009] Table 3 uses 1e-4. 1e-2 is a numerical choice: converged radii do not depend on ε_t at a fixed stimulus tolerance (`tests/science/test_radius_adaptation.m`: network radii agree to 1.2e-4 for ε_t = 1e-2 vs 1e-4); 1e-4 needs thousands of iterations per step |
+| R_reltol | `params.vasc.R_reltol` | 1e-4 | – | stop when max \|ΔR/R\| < R_reltol, i.e. \|S\| < R_reltol/ε_t = 0.01 (stricter than Owen's \|S\| < 1); radius error 0.8 % on a single vessel | [Owen2009] Table 3 |
+| R_max | `params.vasc.r_max` | 0.05 | mm | largest adapted radius | [Owen2009] Table 3 R_MAX |
+| – | `params.vasc.adapt_max_iter` | 2e5 | – | iteration cap; hitting it raises `relax_vessel_network:converge` | [Assumed — numerical guard] |
 | K_v | `params.vasc.K_v` | 1e-2 | – | VEGF half-saturation of the sprouting rate dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7) | [Assumed — Phase Sweep Range]; Owen's V_sprout = 0.001 is in other VEGF units. Parent vessels see v ≈ 7e-5 during dormancy (run 35), so v ≪ K_v and the rate is dt·p_sprout·v/K_v: only p_sprout/K_v matters. **Decision 2026-12-01: p_sprout/K_v is a Phase 3 phase-diagram axis**; 1e-2 is a labelled default, not a calibration |
 | v_thresh | `params.vasc.v_thresh` | 0 | – | VEGF below which no sprout starts (SPEC 2.4) | [Assumed — 0: the saturating rate needs no threshold] |
 | d_notch | `params.vasc.d_notch` | 0.2 | mm | Delta–Notch exclusion radius around a sprout | [Owen2009] R_ex = 5 lattice sites × 40 µm |
