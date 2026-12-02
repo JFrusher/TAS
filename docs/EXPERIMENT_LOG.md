@@ -16,6 +16,58 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (DRAFT, awaiting approval)
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `ablations_8mm` through
+  `experiments/run_phase_sweep.m`, 4 workers, after the baseline (47–56) has finished. Seeds 1–3, each seed-matched to the
+  baseline run with the same seed and p_sprout. "Vascular" means p_sprout = 0.02 /h; "avascular" means p_sprout = 0.
+
+  | Runs | Switched off | Setting | Arm |
+  |---|---|---|---|
+  | 57–59 | apoptosis | k_apo = 0 | avascular |
+  | 60–62 | apoptosis | k_apo = 0 | vascular |
+  | 63–65 | O2-dependent cycle | K_cyc = 0 | avascular |
+  | 66–68 | O2-dependent cycle | K_cyc = 0 | vascular |
+  | 69–71 | host-bed co-option | k_reg = Inf | avascular |
+  | 72–74 | host-bed co-option | k_reg = Inf | vascular |
+  | 75–77 | O2 radius weighting | every perfused node supplies at weight 1 (rule before fff13a3) | vascular |
+  | 78–80 | VEGF uptake by all endothelium | uptake by perfused nodes only, weight 1 (rule before fff13a3) | vascular |
+
+- **Code needed first (75–80):** the last two rules are hard-coded in
+  `src/vasculature/compute_vessel_source_map.m` and have no parameter. They need one switch each in
+  `default_params.m`, with defaults that reproduce the current model bit for bit (a unit test checks this). That
+  code can be committed only after runs 47–56 are recorded. The other 18 runs need no code change.
+- **Test rule (all hypotheses):** for each metric, take the mean over seeds 1–3 of (ablation − seed-matched
+  baseline). The effect is supported if it has the predicted sign and its size exceeds twice the SD of that
+  metric over the 5 baseline seeds; refuted if the sign is opposite or the size is within that spread. Plateau
+  metrics are testable only if baseline H1 holds; otherwise they are reported, not tested.
+- **Hypothesis:**
+  - **A1, apoptosis (57–59).** With no apoptotic loss, the rim's net birth rate rises, so the plateau D is
+    larger than at baseline.
+  - **A2, O2-dependent cycle (63–65).** Hypoxic but viable rim cells divide at the full rate, so the plateau D
+    is larger than at baseline.
+  - **A3, co-option (69–71).** With no co-opted host bed, hypoxia starts as soon as cells cover the bed, so the
+    dormant window starts earlier than at baseline. This is the converse of baseline H3. The probe that motivated
+    it found 449 against 0 hypoxic cells at 20 h on the small test domain.
+  - **A4, co-option, vascular (72–74).** Earlier hypoxia means earlier VEGF, so the first perfused sprout node
+    inside the enclosed mask appears earlier than at baseline. The same probe found 332 against 0 sprout nodes
+    at 20 h.
+  - **A5, radius weighting (75–77).** Thin perfused sprouts (r_eff/r0 about 0.4) supply O2 at full weight, so
+    restart (D12, same reference time as baseline H4) comes earlier than at baseline.
+  - **A6, VEGF uptake (78–80).** Blind sprouts no longer take up VEGF, so more VEGF reaches the parents and tips.
+    The first perfused sprout node inside the tumour appears earlier, and the number of sprout nodes at 600 h is
+    larger, than at baseline.
+  - **Not predicted, reported for every run:** the metrics listed under baseline H4 (crash count, regime label,
+    shed cells, edge modes, births, deaths, lysis, runtime, domain-edge contact). Also reported: the
+    vascular-arm effects of A1 and A2 (60–62, 66–68), whose direction has no basis yet.
+- **Uses of the result:**
+  - Shows which mechanisms move the plateau and the switch.
+  - Mechanisms with no effect beyond seed spread are candidates to fix rather than sweep.
+  - Together with the baseline, fixes the classifier thresholds before Map A (RESEARCH_PLAN 1.3, 3.3).
+- **Change vs. previous run:** one mechanism off per group (table above). Everything else as in runs 47–56.
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-02. Awaiting researcher approval.
+- **Takeaway:** pending.
+
 ### 2026-12-02 — Final-model baseline at 8 mm: runs 47–56
 - **run_id / git_commit:** filled in by the runner at launch / simulation code 9f2fa80 (or later, clean). Launched together
   through `experiments/run_phase_sweep.m` (sweep `baseline_8mm`, 4 workers, 1 BLAS thread each).
