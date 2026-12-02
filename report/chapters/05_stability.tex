@@ -68,7 +68,10 @@ flow, $\vec{u} = -\nabla P$, then moves the boundary at
 \end{equation}
 the one-phase Hele-Shaw rate, which tends to $\gammat k^{3}$ with $k = l/R$ \parencite{Greenspan1976}. The
 model reproduces it for a single bump (\cref{app:verification}), but its smoothed curvature delivers only a
-fraction $f_l \le 1$ of the ideal amplitude.
+fraction $f_l$ of the ideal rate. On the run grid at the plateau radius, $f_l$ falls from about 0.95 at
+$l = 2$ through 0.45 at $l = 6$ to 0.12 at $l = 13$, the same at perturbations of 20 and
+\SI{40}{\micro\metre}: the grid weakens tension on short waves, so it relaxes them roughly as $l^{2}$, not
+$l^{3}$.
 
 \paragraph{Growth rate and critical tension.} Call $a_l$ the rate at which the rim's birth, death and lysis
 drive mode $l$. It has no closed form for this model, so it is measured from runs at $\gammat = 0$. Because
@@ -79,11 +82,10 @@ drive mode $l$. It has no closed form for this model, so it is measured from run
   \gammat_{\mathrm{crit}} = \max_{l:\,a_l>0} \frac{a_l R^{3}}{f_l\, l(l^{2}-1)} .
   \label{eq:stab-sigma}
 \end{equation}
-The plateau is linearly stable when $\gammat > \gammat_{\mathrm{crit}}$. If $a_l$ grows in proportion to
-$l$ and $f_l \approx 1$, the fastest mode satisfies $l^{*2} = (cR^{3}/\gammat + 1)/3$ with $a_l = c\,l$, so
-stronger tension should give fewer, wider fingers. At the default $\gammat$ and $R \approx
-\SI{0.55}{\milli\metre}$, tension relaxes mode 6 in about \SI{26}{\hour} and mode 3 in about
-\SI{230}{\hour}, against a cell-cycle rate of $\ln 2/T_{\mathrm{cycle}} = \SI{0.029}{\per\hour}$: tension
+The plateau is linearly stable when $\gammat > \gammat_{\mathrm{crit}}$. Because tension
+damps short waves most, stronger tension should give fewer, wider fingers. At the default $\gammat$ and
+$R \approx \SI{0.55}{\milli\metre}$, with the measured $f_l$, tension relaxes mode 6 in about
+\SI{59}{\hour} and mode 3 in about \SI{300}{\hour}, against a cell-cycle rate of $\ln 2/T_{\mathrm{cycle}} = \SI{0.029}{\per\hour}$: tension
 and growth compete over exactly the modes the edge metric sees.
 
 \paragraph{Onset.} If mode $l$ has relative amplitude $\varepsilon_{0,l}$ when the core forms at
@@ -101,6 +103,5 @@ largest $\gammat$.
 amplitudes $\varepsilon_{0,l}$ come from the $\gammat = 0$ runs, fitted to $\ln A_l(t)$ over the
 \SI{96}{\hour} after the core forms; $f_l$ is measured at the plateau radius on the run grid; and
 \cref{eq:stab-sigma,eq:stab-onset} then predict the onset and the dominant mode at each $\gammat > 0$.
-\TODO{Fit $a_l$ from the $\gammat = 0$ runs of the rerun sweep, measure $f_l$ at $R \approx
-\SI{0.55}{\milli\metre}$, $\Delta x = \SI{20}{\micro\metre}$, and compare the predicted onsets and $l^{*}$
+\TODO{Fit $a_l$ from the $\gammat = 0$ runs of the rerun sweep and compare the predicted onsets and $l^{*}$
 with the measured ones.}
