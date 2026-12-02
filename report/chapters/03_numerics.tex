@@ -1,0 +1,173 @@
+%% report/chapters/03_numerics.tex
+%% Solvers, checks, verification, convergence, observables, statistics and run records.
+\chapter{Numerical methods, verification and analysis}
+\label{ch:numerics}
+This chapter gives how the model of \cref{ch:methods} is solved, the evidence that it is solved
+correctly, and how its output is measured.
+
+\section{Numerical implementation}
+\label{sec:numerics}
+\paragraph{Solvers.} Every field is found by a sparse direct solve of a linear system that is rebuilt
+each step from the current cells and vessels. The oxygen system (\cref{eq:oxygen}) is linear in
+$\Oxy$, with non-negative uptake and supply; its matrix is therefore an M-matrix, and
+$0 \le \Oxy \le \cblood$ holds without clipping. \gls{vegf} uses one backward-Euler step
+(\cref{eq:vegf}), which is unconditionally stable. The tissue-flow potential (\cref{eq:darcy}) is a
+Poisson problem with Dirichlet data on the tumour boundary, and the vessel pressures solve the
+Kirchhoff balance of \cref{eq:poiseuille} with fixed pressures at the ends of the parent vessels
+(\repofile{src/vasculature/solve_vessel_flow.m}). The only explicit update with a stability limit is the
+curvature term of the tissue flow, stable for $\gammat < \gammat_{\max}$ (\cref{sec:tissue-flow}).
+Contact mechanics is relaxed by ten Jacobi sweeps per step, each over the pairs found by a cell-list
+search with bins one interaction range wide (\repofile{src/abm/find_neighbor_pairs.m}).
+
+\paragraph{Guards.} The code checks the conditions that the methods above rely on and stops the run
+with a named error when one fails (\cref{tab:guards}), rather than clipping or continuing. A run that
+stops this way records itself as crashed, with its last valid state (\cref{sec:runrecords}).
+\begin{table}[tbp]
+  \centering
+  \caption[Error guards]{Conditions checked at run time. Each stops the run with the named error.}
+  \label{tab:guards}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    Error & Condition \\
+    \midrule
+    \texttt{step\_oxygen\_pde:noSource} & no oxygen source anywhere (the problem would be singular) \\
+    \texttt{step\_oxygen\_pde:bounds} & oxygen not finite or outside $[0, \cblood]$ \\
+    \texttt{step\_vegf\_pde:bounds} & \gls{vegf} not finite or negative \\
+    \texttt{apply\_tissue\_flow:tensionUnstable} & $\gammat > \gammat_{\max}$, the explicit stability bound \\
+    \texttt{solve\_tissue\_pressure:edge} & the tumour mask touches the domain edge \\
+    \texttt{solve\_tissue\_pressure:sinkOutside} & a flow sink lies outside the tumour \\
+    \texttt{project\_cells\_to\_grid:outside} & a cell centre has left the domain \\
+    \texttt{compute\_solid\_stress:coincident} & two cell centres coincide \\
+    \texttt{solve\_vessel\_flow:bc}, \texttt{:bcNode} & missing, non-finite or invalid boundary pressures \\
+    \texttt{solve\_vessel\_flow:length} & a vessel segment of zero length \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Randomness.} One Mersenne-Twister stream, seeded once at the start of a run
+(\repofile{src/engine/set_sim_rng.m}), drives every random choice: initial cycle ages, division
+directions, sprout initiation, tip noise and branching. Its state is part of every checkpoint, so a
+resumed run draws the same numbers as an uninterrupted one (\cref{sec:runrecords}).
+
+\paragraph{Cost.} A \SI{1200}{\hour} run on the $300 \times 300$ grid takes 2\,400 steps and about
+\SI{2.5}{\hour} on one machine (run~40), or about \SI{3.75}{\second} per step.
+\TODO{Share of each step taken by the field solves, mechanics and vessels (profile pending).}
+
+\section{Verification}
+\label{sec:verification}
+\label{sec:res-verification}
+Science tests compare the oxygen solver with the 1D and
+radial Krogh-type solutions \parencite{Krogh1919}, check exact mass conservation of the transport
+operators, check the surface-tension flow against the one-phase Hele--Shaw relaxation rate, and
+require bitwise-identical trajectories for identical parameters and seed. Every source file also has
+a unit test covering each branch and error path, and the full suite is run with line coverage over
+\repofile{src/} before results are reported (\cref{app:verification}).
+
+Every solver and network rule matches its analytical limit or conservation law
+(\cref{tab:science-tests}). The oxygen solver reproduces the 1D slab profile to \num{7.1e-4} and the
+hypoxic depth to within \SI{1}{\micro\metre}; the transport operators conserve mass to round-off;
+steady \gls{vegf} from a line source decays over \SI{0.2280}{\milli\metre} against \SI{0.2279}{} in
+theory; the vessel network conserves flow at every junction to \num{4.9e-14} of the largest flow; and
+identical parameters and seed give bitwise-identical runs, with and without angiogenesis, also across
+a kill and restart.
+
+A vessel closes once the cell stress around it exceeds $\sigma_{\mathrm{collapse}}$, and the flow
+diverts through the remaining branches (\repofile{tests/science/test_vessel_collapse.m}). With
+angiogenesis on, two runs with the same seed grow bitwise-identical networks (314 sprout nodes after
+\SI{20}{\hour}), and a different seed grows a different one
+(\repofile{tests/science/test_seed_determinism.m}).
+
+\section{Convergence}
+\label{sec:convergence}
+\label{sec:res-grid}
+Halving the grid spacing to $\dx = \SI{10}{\micro\metre}$ moves the plateau diameter by
+\SI{0.6}{\percent} (\SI{1.124}{\milli\metre} against \SI{1.117}{\milli\metre}) and the plateau end by less than
+one \SI{48}{\hour} snapshot (\cref{fig:d10}). The plateau length does not converge as clearly: the fine run
+holds \SI{204}{\hour} against \SI{260 \pm 18}{\hour} (95\,\% \gls{ci} 214--306) for three coarse seeds, so it
+lies below the coarse interval, from a single run. After the plateau the fine run's diameter is larger
+(\SI{2.35}{\milli\metre} at \SI{1200}{\hour}) because a bay of the boundary seals and the enclosed area jumps.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D10.pdf}
+  \caption[Grid refinement of the plateau]{As \cref{fig:d9}, with run~39 at
+    $\dx = \SI{10}{\micro\metre}$ (pink) added to runs 35--37 at \SI{20}{\micro\metre}. The mean and
+    \gls{ci} on the right are those of the \SI{20}{\micro\metre} runs.}
+  \label{fig:d10}
+\end{figure}
+The grid spacing equals one cell diameter, so this tests whether the fields are resolved around the cells
+rather than measuring a discretisation error of fixed order. On the present evidence the plateau diameter
+is grid-converged and the plateau length is not shown to be.
+\TODO{Grid: $\dx = \SI{10}{\micro\metre}$ in the final geometry (run 46) on three seeds, and a coarser level,
+$\dx = \SI{40}{\micro\metre}$. Time step: $\dtbio \in \{0.25, 0.5, 1.0\}\,\si{\hour}$; mechanics iterations
+$\in \{5, 10, 20\}$; three seeds each.}
+
+\section{Observables}
+\label{sec:observables}
+\begin{definition}[Effective radius and plateau]
+  \label{def:plateau}
+  $\Reff = \sqrt{A/\pi}$, with $A$ the enclosed tumour area, and $D = 2\Reff$. The \gls{dormant-window} is the longest interval in which $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$,
+  with the rate fitted by least squares over $\pm\SI{24}{\hour}$; its end is the time growth resumes.
+  No size enters the definition.
+\end{definition}
+The detector used while the runs were recorded also required $D \in [1, 2]\,\si{\milli\metre}$. Removing that
+band changes no plateau in any run (\cref{sec:plateau-emerges}), so results are reported without it. The
+rate threshold is arbitrary, and the plateau \emph{length} depends on it; the plateau \emph{end} and its
+diameter depend on it much less (\cref{fig:plateau-sensitivity}). Conclusions are therefore drawn from the
+end and the diameter, with the length at three thresholds as a check.
+\begin{definition}[Edge modes and instability onset]
+  The edge radius $R_{e}(\theta)$ is the 95th percentile of cell distance from the centroid in each of 72
+  angular sectors; its Fourier amplitudes relative to the mean radius are $A_{l}$
+  (\cref{eq:code-modes}). The instability onset is the first snapshot with $\max_{l \ge 2} A_{l} > 0.1$, and
+  the dominant mode is the $l$ attaining that maximum.
+\end{definition}
+\begin{definition}[Restart]
+  \label{def:restart}
+  Growth restarts at the first time the total cell count exceeds 1.5 times its value at
+  \SI{288}{\hour}, inside the plateau of every run.
+\end{definition}
+This measure was chosen after the first angiogenesis runs, because the plateau end cannot score runs in
+which growth resumes before a plateau is accepted. To show that the choice does not drive the result,
+\cref{sec:res-switch} repeats it for reference times of 240, 288 and \SI{336}{\hour} and factors of 1.25,
+1.5 and 2.
+\begin{definition}[Crash and necrosis wave]
+  \label{def:crash}
+  On the \SI{12}{\hour} sample grid, a crash is a fall of more than \SI{10}{\percent} in the total cell
+  count between consecutive samples, and a necrosis wave is a gain of more than 2\,000 necrotic cells
+  between consecutive samples.
+\end{definition}
+\begin{definition}[Birth and death rates]
+  \label{def:balance}
+  Deaths per hour are $N_{\mathrm{nec}}/\tau_{\mathrm{clear}}$, since every necrotic cell stays
+  $\tau_{\mathrm{clear}} = \SI{80}{\hour}$. Births per hour are
+  $\bigl(N_{\mathrm{prolif}} - \bar a_{\mathrm{nec}}\,N_{\mathrm{nec}}/\tau_{\mathrm{clear}}\bigr)/\Tcycle$: proliferating
+  cells accrue cycle age at $N_{\mathrm{prolif}}$ cell-hours per hour, each division uses $\Tcycle$ of it, and a
+  cell that dies takes its accrued age $\bar a_{\mathrm{nec}}$ (the mean age of necrotic cells) with it. Both
+  hold for a population near steady state.
+\end{definition}
+
+\section{Statistical analysis}
+\label{sec:statistics}
+Stochastic variation is assessed with seed replicates. Each quantity is reported as mean $\pm$ \gls{sd}
+with a two-sided \SI{95}{\percent} Student-$t$ \gls{ci} (\cref{eq:code-ci}), which assumes normality and is
+wide for $n = 3$. Differences across levels of a parameter are tested with one-way \gls{anova}
+(\cref{eq:code-anova}) over levels with at least two replicates. A plateau still open at the end of a run
+is right-censored; it enters at its lower bound, which understates any effect it is part of.
+\TODO{Final-model sweeps: five seeds per level, and a censoring-aware comparison (Kaplan--Meier with a
+log-rank test) for plateau ends.}
+
+\section{Reproducibility and run records}
+\label{sec:runrecords}
+Every simulation reported here is a recorded run (\gls{run-record}, \cref{app:reproducibility}). A run can
+only be started through a runner in 	exttt{experiments/}, with a stated hypothesis and a refutation
+criterion, from committed simulation code; it refuses to record if that code changes while it runs.
+A run that crashes records itself with its last valid state and the error. Each run writes a
+manifest (parameters, git commit, seed), its data under \gls{dvc}, figures and a report, and needs an
+experiment-log entry with the evidence and a takeaway, drafted by the assistant and approved by the
+researcher. An integrity test fails the suite if any record is missing or inconsistent.
+
+Long runs save a checkpoint (state, history, snapshots and random-number state) at every snapshot and
+resume from it when relaunched, so a run killed from outside, for example by a restart of the machine,
+loses at most one snapshot interval. A killed run is not a crash and records nothing. A science test
+kills a run after its second checkpoint, resumes it and requires the history, snapshots and final state
+to be bitwise identical to an uninterrupted run (\repofile{tests/science/test_checkpoint_resume.m}).

@@ -1,0 +1,64 @@
+%% report/chapters/05_stability.tex
+%% RQ2. Sources: docs/report/decisions/DECISIONS.md (D2), docs/report/review/plateau_sensitivity.csv.
+\chapter{How the plateau ends}
+\label{ch:stability}
+The avascular plateau is not permanent. What ends it, and what sets how long it lasts?
+
+\section{The boundary destabilises}
+\label{sec:stab-onset}
+In every avascular run the plateau ends the same way. The boundary develops bays and fingers, the
+proliferating rim lengthens with the perimeter, births outrun deaths (\cref{fig:balance}), and growth
+resumes along the fingers (\cref{fig:d9}). The tumour does not grow back as a disc. This is the behaviour
+\textcite{Cristini2003} predict for avascular tumours: the shape is governed by two dimensionless groups,
+one comparing mitosis with relaxation by cell mobility and adhesion, the other apoptosis with mitosis,
+and away from critical values of these groups the boundary is unstable and the tumour grows by
+fingering; well-vascularised tumours instead stay compact. The plateau is therefore a transient, quasi-steady
+state, not a stable dormancy.
+
+In the model the relaxing term is the tension--mobility coefficient $\gammat$, which moves cells down
+gradients of boundary curvature (\cref{sec:abm}) and flattens bays at a rate that grows with their
+curvature. Without it the boundary destabilises as soon as the necrotic core forms, and the tumour has no
+plateau at all.
+
+\section{Tension sets the plateau length, not its size}
+\label{sec:stab-gamma}
+\label{sec:res-gamma}
+The plateau lengthens with $\gammat$, far beyond seed-to-seed spread (\cref{fig:d2}). At three seeds per
+level it lasts \SI{288 \pm 24}{\hour} at $\gammat = \SI{3e-5}{\milli\metre\cubed\per\hour}$,
+\SI{540 \pm 52}{\hour} at \num{1e-4} and at least \SI{900 \pm 12}{\hour} at \num{3e-4}, where every plateau
+is still open at \SI{1200}{\hour} (one-way \gls{anova}, $F(2,6) = 246.4$, $p = \num{1.7e-6}$; open
+plateaus enter at their lower bound, which understates the effect). The fingering onset moves from
+\SI{384}{\hour} without tension to 544, 720 and beyond \SI{1200}{\hour}. The plateau diameter barely moves
+(1.10, 1.09 and \SI{1.08}{\milli\metre}): tension sets how long the tumour holds, not where it stops.
+
+The ordering does not depend on the measurement. The plateau end, which unlike its start does not drift
+with the rate threshold, falls at 540--\SI{672}{\hour} at $\gammat = \num{3e-5}$, 804--\SI{1032}{\hour} at
+\num{1e-4} and \SI{936}{\hour} to beyond \SI{1200}{\hour} at \num{3e-4}, at every threshold from 0.1 to
+\SI{0.4}{\micro\metre\per\hour} (\cref{fig:plateau-sensitivity}, right). Without tension there is no
+plateau at any threshold.
+
+This sweep was run on an earlier version of the model, in which a void left inside the tumour was closed in a single step
+(the instant void sink, \cref{app:development}). The default $\gammat = \num{3e-5}$ was
+chosen from it as the smallest value that gives a plateau of about \SI{200}{\hour}, so the plateau length
+in \cref{ch:plateau} is calibrated, not predicted.
+\TODO{Rerun the sweep on the final model: $\gammat \in \{0, \num{3e-5}, \num{1e-4}, \num{3e-4}\}$, five
+seeds each; replace \cref{fig:d2} and the numbers above, and report the plateau end at the three thresholds.}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D2.pdf}
+  \caption[Plateau length against $\gammat$]{Plateau length and fingering onset against $\gammat$ in the
+    earlier model with instant removal of necrotic cells, three seeds per level; triangles mark plateaus
+    still open at \SI{1200}{\hour}.}
+  \label{fig:d2}
+\end{figure}
+
+\section{A linear-stability estimate of the onset}
+\label{sec:stab-linear}
+A perturbation of wavenumber $k$ on a boundary of radius $R$ grows if the proliferating rim drives it
+faster than tension relaxes it. Tension relaxes a mode at a rate that grows as $\gammat k^{3}$ in a
+Hele-Shaw description, which the model reproduces for a single relaxing bump (\cref{app:verification}).
+The fingering onset should then move with $\gammat$ in the same way as this relaxation rate, and the
+fastest-growing wavelength should be set by the rim thickness.
+\TODO{Derive the growth rate of a boundary mode for the model's birth, death and tension terms; compare
+the predicted onset and wavelength with the measured onsets (384, 544, \SI{720}{\hour}) and with the number
+of fingers at onset.}

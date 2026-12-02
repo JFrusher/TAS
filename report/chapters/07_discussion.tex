@@ -1,0 +1,107 @@
+%% report/chapters/07_discussion.tex
+\chapter{Discussion}
+\label{ch:discussion}
+
+\section{Summary of findings}
+\label{sec:disc-summary}
+\textbf{RQ1.} A plateau emerges without a size threshold. Every avascular run stops at
+$D = 1.11$--\SI{1.13}{\milli\metre} for 200 to \SI{300}{\hour}, with a necrotic core and a proliferating rim,
+and the plateau is a measured balance of births and deaths (\cref{ch:plateau}). Its size follows from how far
+oxygen reaches and how fast the core is cleared; its value is calibrated through the lysis rate, so the
+model predicts how the size scales, not the size itself.
+
+\textbf{RQ2.} The plateau is transient. It ends when the boundary fingers, and the tension coefficient
+$\gammat$ delays the fingering: a tenfold rise lengthens the plateau from about 290 to beyond
+\SI{900}{\hour} while the diameter changes by less than \SI{2}{\percent} (\cref{ch:stability}). Oxygen sets
+the size, the stability of the boundary sets the length.
+
+\textbf{RQ3.} With the parent vessels two \gls{vegf} decay lengths from the plateau edge, angiogenesis
+restarts growth on every seed, 96 to \SI{576}{\hour} before the control however the restart is measured;
+at seven decay lengths no sprout forms. Growth after the switch comes in bursts, and each crash follows the
+pruning of sprouts whose shear stress never reaches the survival threshold (\cref{ch:switch}).
+\TODO{The regime map and the growth exponent after the switch.}
+
+\section{Interpretation and comparison with the literature}
+\label{sec:disc-literature}
+The plateau is the balance of \textcite{Greenspan1972}, and its anoxic depth, 268--\SI{360}{\micro\metre},
+is about \SI{25}{\percent} larger than the \SI{232 \pm 22}{\micro\metre} measured in spheroids with the same
+oxygen diffusivity \parencite{Grimes2014}, which points to an uptake rate on the low side. A balance of
+volumes fixes a radius but not a shape. That the plateau ends by fingering, and that a relaxing boundary
+term delays it, is what \textcite{Cristini2003} predict from the ratio of mitosis to relaxation; the model
+adds the time scale, which the linear estimate of \cref{sec:stab-linear} should recover. The values of
+$\gammat$ that give long plateaus overlap the value derived from aggregate rounding of neural retina
+\parencite{Mombach2005} (\cref{sec:tissue-flow}), but tumour tissue was not measured there.
+
+The plateau lasts about \SI{11}{days}. Non-angiogenic human tumours hold below \SI{1}{\milli\metre} for
+months \parencite{Naumov2006}, and dormant micrometastases stay small while angiogenesis is suppressed \parencite{Holmgren1995}. The model's
+plateau is therefore not the clinical dormant state but its avascular precursor, which in the model ends by
+an instability that a three-dimensional, adhesive tissue may suppress. The distance gate on the switch
+agrees with the observation that domain size and vessel layout change the outcome of such models
+\parencite{Perfahl2011}.
+
+After the switch the model tumours grow in bursts, as in \textcite{Owen2009}, whose pruning rule the model
+uses. In the model the bursts follow from pruning flowing sprout bridges, because their shear stress stays
+below the threshold, and structural adaptation does not rescue them, since a bridge carries a flow set by
+the rest of the network. Other models find that collapse and regression can increase perfusion
+\parencite{Welter2008} and that stressed tumours are encapsulated by new vessels rather than penetrated
+\parencite{Macklin2009}. Whether the bursts survive a lower, tissue-specific pruning threshold is open.
+
+\section{Limitations}
+\label{sec:disc-limitations}
+The limitations follow mostly from the assumptions of \cref{sec:assumptions}.
+\begin{itemize}
+  \item \textbf{Two dimensions} (\cref{ass:2d}). The domain is a slice. Diffusion from a line source decays differently
+        from a point source in three dimensions, a 2D network has fewer paths around a closed vessel,
+        and the plateau size should be compared with spheroids as an equivalent diameter, not directly.
+  \item \textbf{Assumed parameters} (\cref{ass:params}). Many rates and thresholds are assumed or sweep values
+        (\cref{app:parameters}); among them the oxygen transfer coefficients, the necrotic threshold,
+        the cell mechanics and the chemotactic coefficient. The regime map tests the sensitivity to some
+        of them, not all.
+  \item \textbf{Calibrated plateau.} The lysis rate was chosen so that the plateau falls between 1 and
+        \SI{2}{\milli\metre}, and $\gammat$ so that it lasts about \SI{200}{\hour}; neither the size nor the
+        length is a prediction (\cref{ass:params}).
+  \item \textbf{Stress scale} (\cref{ass:stress}). Solid stress is read from a cell stiffness of
+        \SI{1}{\kilo\pascal} and ten mechanical iterations per step, both assumed, so the stress at which
+        vessels close is compared with a scale that has not been measured.
+  \item \textbf{Convergence.} The plateau diameter is converged in grid spacing; its length, the time
+        step and the number of mechanical iterations are not yet shown to be (\cref{sec:convergence}).
+  \item \textbf{Measurement thresholds.} The plateau length depends on the growth-rate threshold
+        (\cref{fig:plateau-sensitivity}); the diameter, the plateau end and the ordering in $\gammat$ do not.
+  \item \textbf{Surface tension from non-tumour tissue.} The only measured value behind $\gammat$ comes
+        from embryonic neural retina \parencite{Mombach2005}, through a mapping that assumes a tissue
+        mobility.
+  \item \textbf{Size measure.} $\Reff$ is defined by the closed tumour mask, which depends on a closing
+        radius. Once bays of the boundary seal and reopen, $\Reff$ jumps for a step
+        (\cref{sec:void-rule-history}), so diameters late in a run are less reliable than
+        cell counts.
+  \item \textbf{Necrotic cavities} (\cref{ass:tissue}). Voids close at a rate set by necrotic dissolution, a choice settled by
+        recorded experiments (\cref{sec:void-rule-history}) rather than measured.
+  \item \textbf{Oxygen delivery by flow alone} (\cref{ass:o2-flow}). A vessel supplies oxygen only while
+        it carries flow, thin sprouts supply as much as parent vessels, and haematocrit is the same in
+        every segment. There is no partial delivery and no haematocrit
+        splitting at junctions.
+  \item \textbf{Domain size.} Run~43 reached the edge of the \SI{6}{\milli\metre} domain at
+        \SI{1061}{\hour}, so late vascular growth is limited by the box.
+  \item \textbf{Uniform cells} (\cref{ass:cells}). Every cell follows the same rules, so the model
+        has no clonal selection, for instance of cells that tolerate hypoxia.
+  \item \textbf{Replicates.} Most conditions have three seeds, enough to separate the effect of
+        $\gammat$ but not to resolve small differences in plateau length.
+\end{itemize}
+
+\section{Future work}
+\label{sec:disc-future}
+\begin{itemize}
+  \item A three-dimensional version, to compare plateau size and switch timing with spheroid data
+        directly.
+  \item Measured mechanics of tumour tissue, in particular surface tension and the stress at which
+        intratumour vessels close \parencite{Padera2004, Stylianopoulos2012}.
+  \item Calibration against spheroid growth curves and necrotic-core sizes \parencite{Bull2020}.
+  \item Radius adaptation with a reference flow fitted to real networks \parencite{Pries2001}, and
+        haematocrit splitting, to test whether the boom and bust survives a more realistic network.
+  \item Therapy scenarios: blocking \gls{vegf} or sprouting, and relieving solid stress
+        \parencite{Jain2014}.
+\end{itemize}
+
+\section{Conclusions}
+\label{sec:disc-conclusions}
+\TODO{Three to five concluding statements, once the regime map is in.}

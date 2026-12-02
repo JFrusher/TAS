@@ -26,18 +26,22 @@
 \cleardoublepage
 \pagenumbering{arabic}
 \include{chapters/01_introduction}
-\include{chapters/02_methods}
-\include{chapters/03_results}
-\include{chapters/04_discussion}
+\include{chapters/02_model}
+\include{chapters/03_numerics}
+\include{chapters/04_plateau}
+\include{chapters/05_stability}
+\include{chapters/06_switch}
+\include{chapters/07_discussion}
 
 %% ---- Back matter -----------------------------------------------------------------
 \printbibliography[heading=bibintoc, title={References}]
 
 \appendix
 \include{appendices/A_parameters}
-\include{appendices/B_verification}
-\include{appendices/C_reproducibility}
+\include{appendices/B_development}
+\include{appendices/C_verification}
 \include{appendices/D_code_equations}
+\include{appendices/E_reproducibility}
 
 \glsaddallunused                 % skeleton: list every defined entry; remove once the text uses \gls
 \printnoidxglossary[style=altlist, title={Glossary}]

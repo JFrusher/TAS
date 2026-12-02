@@ -1,0 +1,93 @@
+%% report/chapters/04_plateau.tex
+%% RQ1. Sources: docs/report/review/{plateau_sensitivity,balance,oxygen_depths}.csv (analysis/build_review_evidence.m),
+%% docs/report/decisions/DECISIONS.md (D9). Runs: Appendix E.
+\chapter{The avascular plateau}
+\label{ch:plateau}
+\label{ch:results}
+Does a quasi-steady plateau emerge without a size threshold, and what sets its size? This chapter
+answers from avascular runs ($p_{\mathrm{sprout}} = 0$) of the final model.
+
+\section{A plateau emerges at 1.1\,mm}
+\label{sec:plateau-emerges}
+\label{sec:res-dormancy}
+\label{sec:res-dormant-window}
+Without angiogenesis the tumour grows to a diameter of about \SI{1.1}{\milli\metre} in \SI{250}{\hour} and then
+stops (\cref{fig:d9}). On three seeds the plateau lasts \SI{260 \pm 18}{\hour} (mean $\pm$ SD, 95\,\% \gls{ci}
+214--306) at $D = \SI{1.117}{\milli\metre}$, with a necrotic core and a proliferating rim throughout, and the
+diameters differ between seeds by less than \SI{1}{\micro\metre}. Growth resumes at \SI{560 \pm 28}{\hour} through
+an instability of the boundary (\cref{ch:stability}), and the tumour reaches
+$D = \SI{1.81 \pm 0.05}{\milli\metre}$ at \SI{1200}{\hour}. Three more seeds with the parent vessels moved
+(\cref{sec:res-control}) plateau at 1.113--\SI{1.117}{\milli\metre}.
+
+No size threshold produces this. The plateau detector needs no size (\cref{def:plateau}), and the band of 1
+to \SI{2}{\milli\metre} that the recorded detector also required changes no plateau in any of these six runs:
+start, end and diameter are identical with and without it. The plateau length, however, depends on the
+arbitrary rate threshold. At 0.1, 0.2 and \SI{0.4}{\micro\metre\per\hour} the six runs give 84--216, 192--312 and
+276--\SI{384}{\hour}, while the plateau diameter stays within 1.11--\SI{1.13}{\milli\metre}
+(\cref{fig:plateau-sensitivity}, left). The diameter is the robust result; the length is a property of the
+measurement as much as of the tumour.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D9.pdf}
+  \caption[The avascular plateau across seeds]{Avascular tumour, three seeds (runs 35--37). Left: diameter
+    $D = 2\Reff$ against time, with the plateau drawn thick and the \SIrange{1}{2}{\milli\metre}
+    band shaded. Right: plateau length per seed with the mean and 95\,\% \gls{ci}; the dashed line marks
+    the \SI{200}{\hour} length used to calibrate $\gammat$.}
+  \label{fig:d9}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{plateau_sensitivity.pdf}
+  \caption[Plateau against the growth-rate threshold]{Plateau measured with no size band at three
+    growth-rate thresholds. Left: plateau length of the six avascular runs of the final model (runs 35--37
+    and 40--42). Right: end of the plateau against $\gammat$ in the earlier model with the instant void sink
+    (three seeds per level; $\gammat = 0$ drawn at the left); the ordering holds at every threshold
+    (\cref{ch:stability}).}
+  \label{fig:plateau-sensitivity}
+\end{figure}
+
+\section{The plateau is a balance of births and deaths}
+\label{sec:plateau-balance}
+A plateau in diameter could hide a growing, compressing population. It does not. From 324 to
+\SI{564}{\hour} the total cell count rises by 0.2 to 0.4 cells per hour (from 3\,445 to 3\,532 cells on seed~1)
+while the closed area grows by \SI{5}{\percent}, so cell density falls slightly. About \SI{15}{\percent} of the
+cells are proliferating, \SI{50}{\percent} hypoxic and \SI{35}{\percent} necrotic.
+
+The population is held by the balance of \textcite{Greenspan1972}: cells born in the rim are matched by cells
+removed from the core. Measured directly (\cref{def:balance}), births are 15.5--17.0 and deaths 14.8--15.9
+cells per hour through the plateau, equal within the measured net growth (\cref{fig:balance}). The naive birth
+rate $N_{\mathrm{prolif}}/\Tcycle$, about 21 per hour, overstates births by a third: cells that start a cycle,
+turn hypoxic and die carry a mean cycle age of 7.8--\SI{8.8}{\hour} into death, time that produced no
+division. When the boundary destabilises, births pull away from deaths and growth resumes. This is the
+same balance as in avascular spheroids, where cells generated at the periphery balance those lost by
+necrosis in the centre \parencite{FolkmanHochberg1973}, and as in dormant micrometastases, where
+proliferation is balanced by an equal rate of cell death \parencite{Holmgren1995}.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{balance.pdf}
+  \caption[Birth and death rates]{Birth and death rates of the avascular tumour (run~35), from every
+    \SI{48}{\hour} snapshot (\cref{def:balance}). Births and deaths agree from about 380 to \SI{580}{\hour}, the
+    plateau. Both estimates assume a population near steady state, so they are indicative only outside it.}
+  \label{fig:balance}
+\end{figure}
+
+\section{What sets the plateau size}
+\label{sec:plateau-size}
+The size is set by how far oxygen reaches. In the plateau, oxygen falls below the hypoxic threshold
+60--\SI{80}{\micro\metre} inside the edge and below the necrotic threshold 268--\SI{360}{\micro\metre} inside it
+(median \SI{293}{\micro\metre}; 21 of 24 snapshots of six runs; in the other three, oxygen recovers in the
+emptied core before the radial average falls below the threshold). The tumour's radius,
+\SI{0.56}{\milli\metre}, is this viable rim plus a necrotic core of radius 0.24--\SI{0.26}{\milli\metre} that the
+rim can sustain against lysis. In DLD1 spheroids, with the same oxygen diffusivity, oxygen runs out
+$232 \pm \SI{22}{\micro\metre}$ below the surface, a depth that does not depend on spheroid size
+\parencite{Grimes2014}, and diffusion limits are typically 100--\SI{200}{\micro\metre}. The model's anoxic depth
+is about \SI{25}{\percent} larger. Its oxygen length, $\ell = \sqrt{\Dc/k_{c}} = \SI{95}{\micro\metre}$, rests on
+an assumed uptake rate.
+
+The diameter itself is not a prediction. The lysis rate was calibrated so that the plateau falls between 1
+and \SI{2}{\milli\metre} (\cref{ass:params}), and the 2D slice is not a spheroid: real avascular tumours stop at 1
+to \SI{2}{\milli\metre} in vivo \parencite{Folkman1971} and spheroids in vitro at 3 to \SI{4}{\milli\metre}, about
+$10^{6}$ cells \parencite{FolkmanHochberg1973}, against about 3\,500 cells here. What the model does predict
+is how the size scales with the oxygen length and the lysis rate, through the balance above.
+\TODO{Plateau diameter against $\ell$ ($k_{c}$, three levels) and $k_{\mathrm{lys}}$ (three levels), two seeds
+each, compared with the balance prediction (rim thickness $\propto \ell$, core sustained by rim births).}

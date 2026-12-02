@@ -1,73 +1,83 @@
 %% report/chapters/01_introduction.tex
-%% Sources: SPEC.md §1 (objective, research questions), CITATION.bib.
+%% Sources: CITATION.bib (every key verified against its DOI record).
 \chapter{Introduction}
 \label{ch:introduction}
 
-\section{Motivation: the avascular limit and the angiogenic switch}
+\section{The avascular limit and the angiogenic switch}
 \label{sec:intro-motivation}
 A solid tumour without its own blood supply stops growing at a diameter of one to two millimetres
-\parencite{Folkman1971}. Oxygen reaches it only by diffusion from the surrounding vessels, and uptake
-by the cells limits how far it penetrates, as \textcite{Krogh1919} first calculated for capillaries in
-muscle. Beyond that distance the cells become hypoxic and then die, so the tumour settles into a
-dormant state with a necrotic core, a hypoxic layer and a thin proliferating rim
-\parencite{Greenspan1972}. Growth past this size requires new vessels. The transition from avascular
-dormancy to vascular growth is the \gls{angiogenic-switch}, and \textcite{Folkman1971} proposed blocking
-it as a therapy.
+\parencite{Folkman1971}. Oxygen reaches it only by diffusion, and uptake by the cells limits how far it
+penetrates, as \textcite{Krogh1919} first calculated for capillaries in muscle. Beyond that distance cells
+become hypoxic and then die. Multicellular spheroids show the result directly: they grow to a plateau with
+a necrotic core, in which cells generated at the periphery balance those lost in the centre
+\parencite{FolkmanHochberg1973}, and they serve as models of the microregions of real tumours
+\parencite{Sutherland1988}. In spheroids, oxygen runs out about \SI{230}{\micro\metre} below the surface
+\parencite{Grimes2014}.
 
-Tumour hypoxia matters clinically in its own right: it makes tumours more aggressive and more resistant
-to radiotherapy and chemotherapy \parencite{HockelVaupel2001}. Mechanics matters too. Growing tumours
-build up solid stress, which slows the growth of spheroids \parencite{Helmlinger1997} and compresses the
-vessels inside a tumour until they stop carrying blood \parencite{Padera2004, Stylianopoulos2012,
-Jain2014}. A tumour that grows near host vessels can co-opt them, and those vessels then regress
-\parencite{Holash1999}. The switch is therefore a coupled problem of transport, cell behaviour, tissue
-mechanics and vascular remodelling.
+Growth past the plateau requires new vessels. The transition is the \gls{angiogenic-switch}
+\parencite{HanahanFolkman1996}. In vivo, tumours can remain small for long periods: dormant micrometastases
+hold their size because proliferation is balanced by cell death while angiogenesis is suppressed
+\parencite{Holmgren1995}, and non-angiogenic human tumour cells form lesions below \SI{1}{\milli\metre} that
+grow to a palpable size only after a mean of 119 to 238 days, against 20 days for angiogenic cells with
+similar proliferation rates \parencite{Naumov2006}. Hypoxia makes tumours more aggressive and more resistant
+to treatment \parencite{HockelVaupel2001}. Mechanics matters too: solid stress slows spheroid growth
+\parencite{Helmlinger1997} and compresses vessels until they stop carrying blood \parencite{Padera2004,
+Stylianopoulos2012, Jain2014}, and co-opted host vessels regress \parencite{Holash1999}. The switch is
+therefore a coupled problem of transport, cell behaviour, tissue mechanics and vascular remodelling.
 
-\section{Mathematical models of tumour growth and angiogenesis}
+\section{Models of the plateau and the switch}
 \label{sec:intro-models}
-Continuum free-boundary models explain the avascular plateau as a balance between proliferation in the
-oxygenated rim and volume loss in the necrotic core \parencite{Greenspan1972}, and with surface tension
-on the boundary they predict when the round shape becomes unstable \parencite{Greenspan1976}. They treat
-the tumour as a smooth density and cannot follow individual cells. Agent-based models do, and they
-reproduce the growth of monolayers and spheroids from rules for single cells \parencite{Drasdo2005,
-Bull2020}. Angiogenesis has been modelled with continuous fields of endothelial cells and with discrete
-tip cells that migrate up a \gls{vegf} gradient, branch and fuse \parencite{Anderson1998}.
-\textcite{Owen2009} coupled such a discrete network to tumour cells, blood flow and structural
-adaptation of vessel radii \parencite{Pries1994, Pries2001}.
+Continuum free-boundary models explain the plateau as a balance between proliferation in the oxygenated
+rim and volume loss in the necrotic core \parencite{Greenspan1972}. With surface tension on the boundary
+they predict when the round shape becomes unstable \parencite{Greenspan1976}, and \textcite{Cristini2003}
+showed that avascular growth is governed by two dimensionless groups, one comparing mitosis with
+relaxation by cell mobility and adhesion, the other apoptosis with mitosis; away from critical values the
+boundary is unstable and the tumour grows by fingering. These models treat the tumour as a smooth density.
 
-Each of these studies isolates part of the problem. The plateau models above have no vessels, and in
-\textcite{Anderson1998} the tumour is a fixed source of angiogenic factor that does not grow. Here dormancy, the switch and what follows it come from one set of mechanisms,
-with no hard-coded size threshold. Every rule is verified against analytical limits, and every run is
-recorded, so each result can be traced to its code and data.
+Agent-based and hybrid models follow single cells \parencite{Drasdo2005, Bull2020}; \textcite{RejniakAnderson2011}
+and \textcite{Byrne2010} review them. Angiogenesis has been modelled with discrete tip cells that migrate up
+a \gls{vegf} gradient, branch and fuse \parencite{Anderson1998}. \textcite{Owen2009} coupled such a network
+to tumour cells, blood flow and structural adaptation of vessel radii \parencite{Pries1994, Pries2001} and
+found growth with ``periods of relative stagnation followed by sudden expansions''.
+\textcite{BarthaRieger2006} and \textcite{Welter2008} modelled co-option, regression and collapse of host
+vessels, and found that collapse can increase perfusion. \textcite{Macklin2009} coupled a continuum tumour
+to a vessel network in which stress shuts down vessels inside the tumour, so new vessels encapsulate it.
+\textcite{Shirinifard2009} grew a three-dimensional cell-based tumour to its avascular maximum and then
+through linear growth phases after angiogenesis, and \textcite{Perfahl2011} showed that the domain size and
+vessel layout of such models change their results.
+
+These studies concentrate on growth after the switch. This thesis concentrates on the plateau before it:
+whether a plateau emerges from mechanisms alone, what sets its size and its length, what ends it without
+vessels, and under which conditions angiogenesis ends it first.
 
 \section{Research questions}
 \label{sec:intro-questions}
 \begin{enumerate}[label=\textbf{RQ\arabic*}, leftmargin=*]
-  \item Does avascular dormancy emerge from coupled transport, cell rules and tissue mechanics, without a hard-coded size threshold?
-  \item Which mechanisms set the length of dormancy and the timing of the switch?
-  \item What regime map (phase diagram) and growth-scaling laws describe the switch across dimensionless groups?
+  \item Does an avascular plateau emerge from coupled transport, cell rules and tissue mechanics without a
+        size threshold, and what sets its size?
+  \item What sets how long the plateau lasts, and how does it end without vessels?
+  \item Under which conditions does angiogenesis end the plateau before it ends by itself, what follows,
+        and how does growth after the switch scale with the dimensionless groups of the model?
 \end{enumerate}
 
 \section{Approach and contributions}
 \label{sec:intro-contributions}
-The model couples oxygen and \gls{vegf} reaction--diffusion on a grid, an agent for every tumour cell
-with contact mechanics, an incompressible tissue flow with surface tension, and a graph of vessels
-that sprout, migrate, fuse, carry Poiseuille flow, collapse under stress and are pruned
-(\cref{ch:methods}). The contributions are:
+The model couples oxygen and \gls{vegf} reaction--diffusion on a grid, an agent for every tumour cell with
+contact mechanics, an incompressible tissue flow with a boundary tension, and a graph of vessels that
+sprout, migrate, fuse, carry Poiseuille flow, collapse under stress and are pruned (\cref{ch:methods}). The
+contributions are:
 \begin{itemize}
-  \item a hybrid \gls{pde}--\gls{abm} engine in which dormancy and the switch emerge from the mechanisms
-        above, verified against analytical limits and conservation laws (\cref{app:verification});
-  \item evidence that surface tension sets how long the tumour stays dormant but not the size at which
-        it stops (\cref{sec:res-gamma});
-  \item a measured restart of growth by angiogenesis against matched avascular controls, and a
-        mechanism for the boom-and-bust growth that follows: pruning of the sprout bridges that carry
-        flow (\cref{sec:res-switch,sec:res-boom-bust});
-  \item a record for every run, with its hypothesis, code version, data and evidence, from which every
-        figure can be rebuilt (\cref{app:reproducibility}).
+  \item a plateau at \SI{1.1}{\milli\metre} that emerges without a size threshold and is held by a measured
+        balance of births and deaths (\cref{ch:plateau});
+  \item evidence that the plateau is transient: the boundary fingers, and the tension coefficient sets
+        when, not the size (\cref{ch:stability});
+  \item a restart of growth by angiogenesis against matched controls, robust to how the restart is
+        measured, and a mechanism for the boom and bust that follows (\cref{ch:switch});
+  \item a recorded, reproducible run for every result (\cref{app:reproducibility}).
 \end{itemize}
 
-\section{Thesis outline}
+\section{Outline}
 \label{sec:intro-outline}
-\Cref{ch:methods} describes the model, its numerics and the verification and statistics protocol.
-\Cref{ch:results} reports verification against analytical limits, avascular dormancy, the angiogenic
-switch and the regime map. \Cref{ch:discussion} interprets the findings, states the limitations and
-outlines future work.
+\Cref{ch:methods} describes the model and \cref{ch:numerics} its numerics, verification and observables.
+\Cref{ch:plateau,ch:stability,ch:switch} answer RQ1 to RQ3. \Cref{ch:discussion} sets the results against
+the literature and states the limitations. \Cref{app:development} records how the final model was reached.

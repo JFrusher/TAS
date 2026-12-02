@@ -25,8 +25,8 @@
 %% ---- Glossary terms --------------------------------------------------------
 \newglossaryentry{angiogenic-switch}{name={angiogenic switch},
   description={transition of an avascular tumour from diffusion-limited dormancy to vascularised growth, triggered when pro-angiogenic signals outweigh inhibitors}}
-\newglossaryentry{dormant-window}{name={dormant window},
-  description={longest interval during which the tumour diameter lies in \SIrange{1}{2}{\milli\metre} and $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$; the avascular model is accepted only if every seed shows at least \SI{200}{\hour} (\repofile{src/metrics/compute_dormant_window.m})}}
+\newglossaryentry{dormant-window}{name={plateau},
+  description={longest interval during which $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$, with no condition on size (\cref{def:plateau})}}
 \newglossaryentry{run-record}{name={run record},
   description={the manifest, data, figures, report and log entry that every recorded simulation writes (\repofile{docs/RUN_RECORDS.md})}}
 \newglossaryentry{necrotic-core}{name={necrotic core},

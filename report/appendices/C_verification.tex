@@ -24,9 +24,9 @@ conservation laws rather than code paths.
       & max error $< \num{5e-3}$ (slab), $< 0.02$ (radial interior); hypoxic depth within $0.25\dx$ (slab), $\dx$ (radial)
       & slab \num{7.1e-4}, depth \SI{134.4}{} vs \SI{133.7}{\micro\metre}; radial \num{1.5e-2}, onset \SI{251.0}{} vs \SI{254.1}{\micro\metre} \\
     \addlinespace
-      & full simulation with $p_{\mathrm{sprout}} = 0$ reaches a dormant window with a necrotic core and a proliferating rim throughout \parencite{Folkman1971, Greenspan1972}
+      & full simulation with $p_{\mathrm{sprout}} = 0$ reaches a plateau with a necrotic core and a proliferating rim throughout \parencite{Folkman1971, Greenspan1972}
       & window $\ge \SI{200}{\hour}$ at $D \in [1, 2]$\,\si{\milli\metre}
-      & passes (\cref{sec:res-dormant-window}) \\
+      & passes (\cref{sec:plateau-emerges}) \\
     \addlinespace
     \repofile{tests/science/test_mass_conservation.m}
       & zero-flux finite-volume Laplacian conserves mass exactly \parencite{LeVeque2007}
