@@ -5,19 +5,42 @@
 
 \section{Motivation: the avascular limit and the angiogenic switch}
 \label{sec:intro-motivation}
-\TODO{Avascular tumours plateau at about \SIrange{1}{2}{\milli\metre}, limited by oxygen diffusion \parencite{Folkman1971}; growth beyond needs new vessels.}
-\TODO{Clinical relevance of dormancy and of the switch to vascular growth.}
-\TODO{Physical picture: Krogh-type diffusion limits \parencite{Krogh1919}, hypoxia \parencite{HockelVaupel2001}, solid stress \parencite{Helmlinger1997, Stylianopoulos2012}.}
+A solid tumour without its own blood supply stops growing at a diameter of one to two millimetres
+\parencite{Folkman1971}. Oxygen reaches it only by diffusion from the surrounding vessels, and uptake
+by the cells limits how far it penetrates, as \textcite{Krogh1919} first calculated for capillaries in
+muscle. Beyond that distance the cells become hypoxic and then die, so the tumour settles into a
+dormant state with a necrotic core, a hypoxic layer and a thin proliferating rim
+\parencite{Greenspan1972}. Growth past this size requires new vessels. The transition from avascular
+dormancy to vascular growth is the \gls{angiogenic-switch}, and \textcite{Folkman1971} proposed blocking
+it as a therapy.
+
+Tumour hypoxia matters clinically in its own right: it makes tumours more aggressive and more resistant
+to radiotherapy and chemotherapy \parencite{HockelVaupel2001}. Mechanics matters too. Growing tumours
+build up solid stress, which slows the growth of spheroids \parencite{Helmlinger1997} and compresses the
+vessels inside a tumour until they stop carrying blood \parencite{Padera2004, Stylianopoulos2012,
+Jain2014}. A tumour that grows near host vessels can co-opt them, and those vessels then regress
+\parencite{Holash1999}. The switch is therefore a coupled problem of transport, cell behaviour, tissue
+mechanics and vascular remodelling.
 
 \section{Mathematical models of tumour growth and angiogenesis}
 \label{sec:intro-models}
-\TODO{Continuum free-boundary models \parencite{Greenspan1972, Greenspan1976}.}
-\TODO{Discrete and hybrid angiogenesis models \parencite{Anderson1998, Owen2009}; agent-based cell mechanics \parencite{Drasdo2005}.}
-\TODO{What these approaches leave open, motivating this work.}
+Continuum free-boundary models explain the avascular plateau as a balance between proliferation in the
+oxygenated rim and volume loss in the necrotic core \parencite{Greenspan1972}, and with surface tension
+on the boundary they predict when the round shape becomes unstable \parencite{Greenspan1976}. They treat
+the tumour as a smooth density and cannot follow individual cells. Agent-based models do, and they
+reproduce the growth of monolayers and spheroids from rules for single cells \parencite{Drasdo2005,
+Bull2020}. Angiogenesis has been modelled with continuous fields of endothelial cells and with discrete
+tip cells that migrate up a \gls{vegf} gradient, branch and fuse \parencite{Anderson1998}.
+\textcite{Owen2009} coupled such a discrete network to tumour cells, blood flow and structural
+adaptation of vessel radii \parencite{Pries1994, Pries2001}.
+
+Each of these studies isolates part of the problem. The plateau models above have no vessels, and in
+\textcite{Anderson1998} the tumour is a fixed source of angiogenic factor that does not grow. Here dormancy, the switch and what follows it come from one set of mechanisms,
+with no hard-coded size threshold. Every rule is verified against analytical limits, and every run is
+recorded, so each result can be traced to its code and data.
 
 \section{Research questions}
 \label{sec:intro-questions}
-\TODO{Restate SPEC.md §1.2 as numbered questions, e.g.:}
 \begin{enumerate}[label=\textbf{RQ\arabic*}, leftmargin=*]
   \item Does avascular dormancy emerge from coupled transport, cell rules and tissue mechanics, without a hard-coded size threshold?
   \item Which mechanisms set the length of dormancy and the timing of the switch?
@@ -26,10 +49,25 @@
 
 \section{Approach and contributions}
 \label{sec:intro-contributions}
-\TODO{Hybrid \gls{pde}--\gls{abm} engine; verification-first workflow; recorded, reproducible runs; decision evidence with statistics.}
+The model couples oxygen and \gls{vegf} reaction--diffusion on a grid, an agent for every tumour cell
+with contact mechanics, an incompressible tissue flow with surface tension, and a graph of vessels
+that sprout, migrate, fuse, carry Poiseuille flow, collapse under stress and are pruned
+(\cref{ch:methods}). The contributions are:
+\begin{itemize}
+  \item a hybrid \gls{pde}--\gls{abm} engine in which dormancy and the switch emerge from the mechanisms
+        above, verified against analytical limits and conservation laws (\cref{app:verification});
+  \item evidence that surface tension sets how long the tumour stays dormant but not the size at which
+        it stops (\cref{sec:res-gamma});
+  \item a measured restart of growth by angiogenesis against matched avascular controls, and a
+        mechanism for the boom-and-bust growth that follows: pruning of the sprout bridges that carry
+        flow (\cref{sec:res-switch,sec:res-boom-bust});
+  \item a record for every run, with its hypothesis, code version, data and evidence, from which every
+        figure can be rebuilt (\cref{app:reproducibility}).
+\end{itemize}
 
 \section{Thesis outline}
 \label{sec:intro-outline}
 \Cref{ch:methods} describes the model, its numerics and the verification and statistics protocol.
-\Cref{ch:results} reports verification against analytical limits, avascular dormancy, the angiogenic switch and the regime map.
-\Cref{ch:discussion} interprets the findings, states the limitations and outlines future work.
+\Cref{ch:results} reports verification against analytical limits, avascular dormancy, the angiogenic
+switch and the regime map. \Cref{ch:discussion} interprets the findings, states the limitations and
+outlines future work.
