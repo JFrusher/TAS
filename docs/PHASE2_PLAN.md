@@ -45,7 +45,7 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - Deferred: VEGF uptake by tip cells (SPEC lists it; needs a second vessel map in `step_vegf_pde`).
 
 ## 2.10 Gate 2 verification
-- [x] Kirchhoff at every junction (`test_poiseuille_network`: 4.9e-14 of max flow); collapse above σ_collapse with flow diverting (`test_vessel_collapse`); bitwise seed determinism with angiogenesis on (`test_seed_determinism`: 162 sprout nodes after 20 h, identical; a different seed grows a different network).
+- [x] Kirchhoff at every junction (`test_poiseuille_network`: 4.9e-14 of max flow); collapse above σ_collapse with flow diverting (`test_vessel_collapse`); bitwise seed determinism with angiogenesis on (`test_seed_determinism`: 162 sprout nodes after 20 h when Gate 2 passed, 314 with branching and the Notch fix (2026-12-02), identical; a different seed grows a different network).
 
 ### Pre-run checks (2026-12-01, unrecorded smoke runs in the staging copy)
 - **Coupled smoke test** (p_sprout 0.02, K_v 1e-4, 600 h, old geometry): stable; 170–400 sprout segments, **none ever perfused**. Final state: chemotactic drift per step 1.7e-5 mm (median) vs random step 0.057 mm; VEGF at sprouts ~3e-5 vs 0.5 at the tumour; parents 1.64 mm (~7 VEGF decay lengths) from the dormant edge, no sprout node closer than 1.91 mm to the tumour centre. Of 21 sprout clusters, 7 touched only the artery, 6 only the vein, 8 neither, 0 joined both; each parent was isobaric, so no loop could carry flow. Also found: the Notch exclusion set contained every non-parent node, so no neo-vessel could ever sprout.
