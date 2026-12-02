@@ -9,9 +9,9 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 
 ## 2.0 Carry-over fixes (long runs need them; see EXPERIMENT_LOG run 28, decisions D5, D6)
 - [x] 2.0a Closing in physical units in `compute_tumor_masks`: square half-width 2·r_cell (`[Assumed]`, derived from r_cell; unchanged 3×3 at dx 20 µm). A radius-r_cell closing was measured first and rejected (175 spurious voids at dx 10 µm). Science test `test_mask_grid_independence.m` (fails on the old fixed 3×3). Residual: one-pixel quantization of the footprint rim and of the seal threshold.
-- [~] 2.0b Rate-limited void sink (A′, researcher decision 2026-12-01): enclosed voids close by dt/τ_void of their area per step, τ_void = 1/k_lys ≈ 33 h `[Assumed — Phase Sweep Range]` ([Bull2020]: gradual necrotic volume loss). The first attempt (holes as free boundaries, 2e6a6b9) removed the dump but hollowed the tumour out and lost dormancy (runs 29–32, D7) and was reverted. Unit test: void flow linear in dt/τ_void. Pending: runs 34–38.
+- [x] 2.0b Rate-limited void sink (A′, researcher decision 2026-12-01): enclosed voids close by dt/τ_void of their area per step, τ_void = 1/k_lys ≈ 33 h `[Assumed — Phase Sweep Range]` ([Bull2020]: gradual necrotic volume loss). The first attempt (holes as free boundaries, 2e6a6b9) removed the dump but hollowed the tumour out and lost dormancy (runs 29–32, D7) and was reverted. Unit test: void flow linear in dt/τ_void. Runs 34–37 (D8, D9): dormancy restored, one-step collapse gone; run 38 killed, rerun as 39.
 - [x] 2.0d **Late open-cavity hollowing (decided: keep, measure, revisit on trigger).** Measured from the recorded snapshots (envelope = footprint closed with a 0.2 mm disk and hole-filled; open cavity = envelope minus enclosed mask): every run, Phase 1 (P, R, U) and A′ (35–37), opens a cavity to the exterior at 672–720 h, just after the dormant window ends, and it grows to 0.5–2.6 mm² by 1200 h against 2.1–3.0 mm² of tissue. A′ does not change it (open cavity at 1200 h: 1.46 ± 0.88 vs 2.07 ± 0.49 mm², one-way ANOVA F(1,4) = 1.12, p = 0.35; n = 3 each, low power). Cause in the model: lysis on a pixel open to the exterior drives no flow (the run H–N cleft rule), so a cavity that opens through a cleft accumulates. **Decision (2026-12-01, researcher delegated to Claude's recommendation): keep the rule, measure, revisit on a trigger.** Reasons: (1) vascularisation may remove the starving core that drives the cleft, and the switch is expected during dormancy (< 600 h), before the cavity opens; (2) letting open-cavity lysis drive flow is the rule that crashed runs H–N and has no literature basis yet; (3) an empty exterior is a 2D, no-stroma modelling limit (in vivo a cleft would fill with host tissue), reported in the Discussion rather than patched. Actions: open-cavity area added to `compute_growth_metrics` (`src/metrics/compute_open_cavity_area.m`, `A_cavity_open`); **revisit trigger**: if a Phase 2 run's switch time exceeds the cavity opening time on any seed, or a cavity opens with vessels on, run a recorded diagnostic before any rule change.
-- [ ] 2.0c Re-verify Gate 1 on the fixed model: recorded seeds 1–3 and dx 10 µm; update D1/D5.
+- [x] 2.0c Re-verify Gate 1 on the fixed model: seeds 1–3 (runs 35–37, D9, succeeds D1) and dx 10 µm (run 39, D10, succeeds D5): dormant phase passes; D at 1200 h failed as stated because it measured a sealed bay (late size from cells / A_closed instead). Done before the parents moved to 2.0/4.0 mm; the dx 10 µm check in the current geometry is open under 2.12.
 
 ## 2.1 VEGF verification
 - [x] Science test `test_vegf_steady_profile.m`: line source vs v = s/(2√(D_v λ_v))·exp(−|x|/L); decay length 0.2280 vs 0.2279 mm, peak −0.2 %, exact FV conservation.
@@ -19,14 +19,14 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 ## 2.2 Vessel graph contract
 - [x] SPEC §2.4 edge fields `age`, `stress_load` in `init_host_vessels` (nodes already carry `is_tip`); `src/vasculature/add_vessel_segment.m` appends a segment and new tip node. Unit test `test_add_vessel_segment.m`.
 
-## 2.3 Poiseuille flow (`update_vessel_perfusion`, part 1)
-- [ ] Pressures and flows on the graph, R_hyd = 8μL/(πr⁴), pressure boundary conditions on the parent inlet/outlet. Science test `tests/science/test_poiseuille_network.m`: Kirchhoff conservation at every junction; series/parallel networks against the analytical solution.
+## 2.3 Poiseuille flow (`solve_vessel_flow`)
+- [x] Pressures and flows on the graph, R_hyd = 8μL/(πr⁴), pressure boundary conditions on the parent inlet/outlet. Science test `tests/science/test_poiseuille_network.m`: Kirchhoff conservation at every junction; series/parallel networks against the analytical solution.
 
 ## 2.4 Stress-induced collapse
-- [ ] r_eff = r0·max(0, 1 − σ/σ_collapse) [Jain2014, Stylianopoulos2012]. Gate 2 test: collapse when σ > σ_collapse.
+- [x] r_eff = r0·max(0, 1 − σ/σ_collapse) [Jain2014, Stylianopoulos2012] (`apply_stress_collapse`, unit test `test_apply_stress_collapse.m`). Gate 2 test `tests/science/test_vessel_collapse.m`: collapse when σ > σ_collapse, flow diverts.
 
 ## 2.5 Pruning
-- [ ] Remove segments with Q = 0 or r_eff ≤ r_min for longer than T_prune. Unit tests (timer, removal, graph integrity).
+- [x] `prune_vessels` ([Owen2009]): a segment whose wall shear stress stays below wss_crit = 0.833 Pa (8.33 dyn/cm²), which includes no flow and collapse, for longer than T_prune = 66.7 h is removed. Unit test `test_prune_vessels.m` (timer, removal, graph integrity). (SPEC §2.4 said Q = 0 or r_eff ≤ r_min; the Owen shear rule replaced it.)
 
 ## 2.6 Sprout initiation (`initiate_sprouts`)
 - [x] Perfused, non-tip nodes with v > v_thresh and σ < σ_collapse sprout with probability dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7); Delta–Notch exclusion d_notch = 0.2 mm; new tip one grid step up ∇v. Unit test `test_initiate_sprouts.m` (gating, spacing, direction, binomial rate, determinism).
@@ -52,7 +52,7 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - **Decisions (researcher, 2026-12-01):** (A) parents moved to x = 2.0/4.0 mm; check run with p_sprout = 0 gives the same dormant size (D at 600 h 1.133 vs 1.129 mm); (B) pressure falls along each parent, inlet P_in at y = 0, outlet P_out at y = Ly; (C) tip branching after [Anderson1998] (2.7). Notch fix: exclusion around active tips and sprout bases, candidates perfused by flow (2.6).
 
 ## 2.11 First recorded angiogenesis runs
-- [ ] Plan (researcher: "move on", 2026-12-01). Six recorded runs at dx 20 µm, 1200 h, current defaults (parents at x = 2.0/4.0 mm, pressure falling along each parent, branching on):
+- [x] Plan (researcher: "move on", 2026-12-01). Done: runs 40–45 recorded, log entry approved 2026-12-02 (D11, D12). Six recorded runs at dx 20 µm, 1200 h, current defaults (parents at x = 2.0/4.0 mm, pressure falling along each parent, branching on):
   - **Runs 40–42, avascular control** (p_sprout = 0, seeds 1–3): Gate 1 holds in the new geometry — dormant window within ±25 % of 260 h (runs 35–37) and D in window within 2 % of 1.117 mm on every seed. Needed because runs 35–37 used the old geometry.
   - **Runs 43–45, angiogenesis** (p_sprout = 0.02 /h [Owen2009], K_v = 1e-2, k_branch = 1/18 h⁻¹, seeds 1–3): a vascular switch. Perfused neo-vessels enter the tumour envelope during dormancy, and growth restarts earlier than in the matched-seed control. Refuted if the onset is not earlier than the control on at least 2 of 3 seeds, or if no perfused sprout node lies inside the tumour envelope by 600 h. Late size is read from cell count and A_closed, not the hole-filled D (D10).
   - **Definition (fixed 2026-12-01, before any 2.11 run finished):** "onset" in the run 43–45 hypothesis texts means the growth restart, i.e. the end of the dormant window (`compute_dormant_window`, `window.t_end_h`). It is not `summarize_run`'s `onset_h`, which marks the edge-shape instability; that is reported alongside. A run with no dormant window restarts at its first sample; one whose window reaches 1200 h never restarts.
@@ -67,4 +67,5 @@ Already in place from Phase 1: `step_vegf_pde.m` (backward Euler), vessel graph 
 - [x] **Decision (researcher, 2026-12-02): option 3.** Adaptation stays out of the time step: the engine is the code that produced runs 40–45, no reruns. The boom-bust of runs 43–45 is reported as model behaviour with the mechanism above; radius adaptation is reported as tested and not changing it. `relax_vessel_network` and its modules remain, with their tests, for a later phase (e.g. a Pries-fitted parameter set, which would need the conducted stimulus).
 
 ## 2.12 Phase close
-- [ ] Full suite with coverage; EXPERIMENT_LOG entries approved; `dvc push`.
+- [ ] Gate 1 at dx 10 µm in the current geometry (parents x = 2.0/4.0 mm), avascular control: one recorded run, hypothesis pending researcher approval.
+- [ ] Full suite with coverage (2026-12-02: 65/65 pass, 100 % line coverage over src/, without the ~40 min Krogh test, run separately); EXPERIMENT_LOG entries approved (all, as of 2026-12-02); `dvc push` (researcher).

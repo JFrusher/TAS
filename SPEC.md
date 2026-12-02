@@ -69,7 +69,7 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
   4. **Perfusion & Stress-Induced Vessel Collapse (`update_vessel_perfusion.m`):**
      * Connected components linking inlet and outlet parent vessels conduct blood flow (solved via Poiseuille resistor network $\Delta P = R_{\text{hyd}} Q$, where $R_{\text{hyd}} \propto r^{-4}$).
      * **Solid-Stress Feedback:** Local tumor compressive stress $\sigma(\mathbf{x})$ reduces effective vessel radius $r_{\text{eff}} = r_0 \max\left(0, 1 - \frac{\sigma}{\sigma_{\text{collapse}}}\right)$ (`[Jain2014]`, `[Stylianopoulos2012]`).
-     * **Pruning:** Vessel segments with zero perfusion ($Q_v = 0$) or collapsed radius ($r_{\text{eff}} \le r_{\text{min}}$) for longer than $T_{\text{prune}}$ regress and are removed.
+     * **Pruning:** Vessel segments whose wall shear stress stays below $\tau_{\text{crit}}$ (which includes $Q_v = 0$ and collapse) for longer than $T_{\text{prune}}$ regress and are removed (`[Owen2009]`; replaces the original $Q_v = 0$ / $r_{\text{eff}} \le r_{\text{min}}$ rule).
      * **Radius adaptation (implemented and tested 2026-12-02; not in the time step by researcher decision, see docs/PHASE2_PLAN.md 2.11b):** flowing segments relax to the reduced structural-adaptation equilibrium of `[Owen2009]` Eqs. 1–3 (`[Pries2001]`, conducted stimuli neglected), iterated with flow and stress collapse until max |ΔR/R| < R_reltol (`src/engine/relax_vessel_network.m`).
 
 ---
