@@ -14,7 +14,7 @@ function plot_growth_curves(history, out_png)
 %
 % INPUTS:       history struct array (t [h], R_eff [mm], N_prolif, N_hyp, N_nec); out_png path
 % OUTPUTS:      PNG at out_png (300 dpi) + vector PDF (analysis/export_figure.m)
-% ASSUMPTIONS:  Okabe-Ito colours (colourblind-safe); Gate 1 band 1-2 mm and 0.2 um/h threshold drawn for reference.
+% ASSUMPTIONS:  Okabe-Ito colours (colourblind-safe); dormant band 1-2 mm and 0.2 um/h growth-rate limit drawn for reference.
 % ========================================================================
 oi = [0 114 178; 230 159 0; 0 158 115; 90 90 90; 213 94 0] / 255;
 t = [history.t]; R = [history.R_eff];
