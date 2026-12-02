@@ -202,6 +202,16 @@ The suite (unit and science tests) passes 65/65 with 100 % line coverage over `s
 </p>
 <p align="center"><sub><b>D13 — Boom and bust.</b> Top: cells, with each crash marked. Middle: necrotic cells. Bottom: perfused sprout segments. Dotted lines: onset of each necrosis wave. The first crash after a wave follows 60–108 h later (84 h in 5 of 8), the time lysis needs to clear the dead cohort.</sub></p>
 
+<p align="center">
+  <img src="docs/readme/network.png" width="850" alt="Total cells, sprout length (all and perfused) and independent vessel loops against time in runs 43-45.">
+</p>
+<p align="center"><sub><b>The network cycles with the tumour</b> (runs 43–45, every 48 h snapshot). Sprout length and the number of independent loops (E − V + C; each anastomosis adds one) build up and then collapse. Run 43: 227 mm and 181 loops at 480 h, down to 27 mm and 14 loops at 576 h. The network peaks and collapses before the cells do, so each network collapse is followed by a crash in cell count, as the D13 mechanism predicts. Only part of the network carries flow (dashed): at the run 43 peak, 48 of 227 mm.</sub></p>
+
+<p align="center">
+  <img src="docs/readme/kymograph.png" width="850" alt="Kymograph of the dominant cell state against distance from the tumour centroid and time for runs 43-45.">
+</p>
+<p align="center"><sub><b>Kymograph</b>: the most numerous cell state at each distance from the centroid (20 µm bins) and snapshot (48 h). Black: R<sub>eff</sub> of the closed tumour mass. After each network collapse, a necrotic core opens (run 43, 528–576 h, r ≲ 0.8 mm) and is cleared at the next crash. Cells extend well beyond R<sub>eff</sub> (to ~3 mm): these are cells outside the closed mass.</sub></p>
+
 **Mechanism of the boom and bust.** Deterministic replays of runs 44 and 45 (bitwise equal to the
 recorded snapshots) show that no flowing sprout ever reaches the pruning shear stress (largest 0.34 Pa
 against 0.833 Pa; parent vessels 1.11 Pa). Pruning therefore removes the bridges that carry flow, the
