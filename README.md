@@ -159,7 +159,7 @@ Each physics module is checked against an analytical limit or a conservation law
 | [`test_seed_determinism`](tests/science/test_seed_determinism.m) | identical params + seed | bitwise identical (66 cells; 314 sprout nodes with angiogenesis) |
 
 The suite (unit and science tests) passes 65/65 with 100 % line coverage over `src/` (2026-12-02; the
-~40 min Krogh test is run separately). Grid refinement of the Phase 2 geometry: _[TBD]_ <!-- TBD: run 46 result -->
+~40 min Krogh test is run separately). Grid refinement with the parent vessels moved: _[TBD]_ <!-- TBD: run 46 result -->
 
 ---
 
@@ -174,7 +174,7 @@ The suite (unit and science tests) passes 65/65 with 100 % line coverage over `s
 
 <table>
 <tr>
-<td width="50%"><img src="docs/report/decisions/figures/D1.png" alt="Diameter against time for three seeds with the dormant window marked."><br><sub><b>D1 — Gate 1 across seeds.</b> Dormant window 288 ± 24 h, 95 % CI [228, 348], at D = 1.10 mm (n = 3).</sub></td>
+<td width="50%"><img src="docs/report/decisions/figures/D1.png" alt="Diameter against time for three seeds with the dormant window marked."><br><sub><b>D1 — Dormant window on every seed.</b> Dormant window 288 ± 24 h, 95 % CI [228, 348], at D = 1.10 mm (n = 3).</sub></td>
 <td width="50%"><img src="docs/report/decisions/figures/D2.png" alt="Dormant-window length against surface tension."><br><sub><b>D2 — Surface tension sets dormancy.</b> Window 288, 540 and ≥ 900 h at γ = 3 × 10⁻⁵, 10⁻⁴, 3 × 10⁻⁴ mm³/h; F(2, 6) = 246, p = 1.7 × 10⁻⁶.</sub></td>
 </tr>
 <tr>
@@ -193,7 +193,7 @@ The suite (unit and science tests) passes 65/65 with 100 % line coverage over `s
 <table>
 <tr>
 <td width="50%"><img src="docs/report/decisions/figures/D12.png" alt="Total cells against time for angiogenesis and matched controls."><br><sub><b>D12 — Angiogenesis restarts growth.</b> Restart (cells > 1.5× the 288 h count) at 324 / 516 / 348 h vs 816 / 828 / 708 h in the matched controls.</sub></td>
-<td width="50%"><img src="docs/report/decisions/figures/D11.png" alt="Avascular control in the Phase 2 geometry."><br><sub><b>D11 — Control in the Phase 2 geometry.</b> Windows 288 / 312 / 192 h at D = 1.117 / 1.113 / 1.117 mm.</sub></td>
+<td width="50%"><img src="docs/report/decisions/figures/D11.png" alt="Avascular control with the parent vessels at x = 2.0 and 4.0 mm."><br><sub><b>D11 — Control with the parent vessels moved to x = 2.0 / 4.0 mm.</b> Windows 288 / 312 / 192 h at D = 1.117 / 1.113 / 1.117 mm.</sub></td>
 </tr>
 </table>
 
