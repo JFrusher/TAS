@@ -10,7 +10,8 @@ function vessels = relax_vessel_network(vessels, sigma_map, bc_nodes, bc_pressur
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/engine/step_vasculature.m (stress map, boundary nodes and pressures)
-%   - Downstream Callers:src/engine/step_vasculature.m
+%   - Downstream Callers:tests/science/test_radius_adaptation.m, tests/unit/test_relax_vessel_network.m (not wired into
+%                        src/engine/step_vasculature.m: researcher decision 2026-12-02, docs/PHASE2_PLAN.md 2.11b)
 %   - Coupled Modules:   src/vasculature/{apply_stress_collapse, solve_vessel_flow, compute_wall_shear_stress,
 %                        adapt_vessel_radii}.m
 %   - Verification Test: tests/unit/test_relax_vessel_network.m

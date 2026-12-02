@@ -13,7 +13,7 @@ function vessels = apply_stress_collapse(vessels, sigma_map, params)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m (stress field, via the engine in step 2.9), src/vasculature/init_host_vessels.m
-%   - Downstream Callers:src/engine/relax_vessel_network.m; src/vasculature/solve_vessel_flow.m reads r_eff
+%   - Downstream Callers:src/engine/step_vasculature.m, src/engine/relax_vessel_network.m; src/vasculature/solve_vessel_flow.m reads r_eff
 %   - Coupled Modules:   src/vasculature/prune_vessels.m (collapsed segments count as unperfused)
 %   - Verification Test: tests/unit/test_apply_stress_collapse.m, tests/science/test_vessel_collapse.m
 %
