@@ -40,7 +40,106 @@
 
 \section{Phase 2: vascular network}
 \label{sec:res-phase2}
-\TODO{Gate~2: Kirchhoff conservation, vessel collapse above $\sigma_{\mathrm{collapse}}$, seed determinism; first angiogenic-switch runs.}
+
+\subsection{Gate 2: flow, collapse and determinism}
+\label{sec:res-gate2}
+The Poiseuille network conserves flow at every junction to \num{4.9e-14} of the largest flow
+(\repofile{tests/science/test_poiseuille_network.m}). A vessel closes once the cell stress around it
+exceeds $\sigma_{\mathrm{collapse}}$ and the flow diverts through the remaining branches
+(\repofile{tests/science/test_vessel_collapse.m}). With angiogenesis on, two runs with the same seed
+grow bitwise-identical networks (314 sprout nodes after \SI{20}{\hour}), and a different seed grows a
+different one (\repofile{tests/science/test_seed_determinism.m}).
+
+\subsection{The avascular control in the Phase~2 geometry}
+\label{sec:res-control}
+Before the first angiogenesis runs the parent vessels were moved from $x = 0.8$ and
+\SI{5.2}{\milli\metre} to $x = 2.0$ and \SI{4.0}{\milli\metre}, because at the old positions the
+\gls{vegf} gradient (decay length \SI{0.23}{\milli\metre}) never reached them
+(\cref{sec:res-switch}). With sprouting off, the move leaves the control within seed spread
+(\cref{fig:d11}; \decision{D11}). The dormant windows last 288, 312 and \SI{192}{\hour} (mean
+\SI{264}{\hour}, against \SI{260}{\hour} for runs 35--37 in the old geometry) at
+$D = 1.117$, 1.113 and \SI{1.117}{\milli\metre}. Seed~3 misses the stated lower bound of
+\SI{195}{\hour} by \SI{3}{\hour}; its diameter passes.
+\TODO{Grid refinement in this geometry (run~46, dx \SI{10}{\micro\metre}): add when recorded.}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D11.pdf}
+  \caption[Avascular control in the Phase~2 geometry]{Avascular control with the parent vessels at
+    $x = 2.0$ and \SI{4.0}{\milli\metre} and sprouting off (runs 40--42, seeds 1--3): diameter against
+    time with the dormant window marked, and window length per seed with the mean and 95\,\% \gls{ci}.}
+  \label{fig:d11}
+\end{figure}
+
+\subsection{Angiogenesis restarts growth}
+\label{sec:res-switch}
+With sprouting on ($p_{\mathrm{sprout}} = \SI{0.02}{\per\hour}$, runs 43--45), perfused sprouts reach
+the inside of the tumour at 288, 528 and \SI{336}{\hour} on seeds 1--3, during the dormant plateau
+of the matched controls. Up to the restart all six runs hold 3\,300--3\,700 cells and plateau at
+$D = 1.04$--\SI{1.11}{\milli\metre}.
+
+The planned measure of the restart, the end of the dormant window, cannot score these runs: growth
+resumes before the window detector accepts a window, and the diameter jumps when a bay of the tumour
+seals or reopens. The restart is therefore measured from the cell count, as the first time the total
+exceeds 1.5 times the count at \SI{288}{\hour} (a researcher decision, made after the runs and
+recorded with them). By this measure angiogenesis restarts growth on every seed, 492, 312 and
+\SI{360}{\hour} earlier than the matched control (324, 516 and \SI{348}{\hour} against 816, 828 and
+\SI{708}{\hour}; \cref{fig:d12}; \decision{D12}). Run~43 stopped at \SI{1061}{\hour} when the tumour,
+growing along the corridor between the parent vessels, reached the edge of the
+\SI{6}{\milli\metre} domain.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D12.pdf}
+  \caption[Angiogenesis against the matched avascular control]{Total cells against time for each
+    seed, angiogenesis (orange) against the matched control (blue), with the restart marked (top), and
+    perfused sprout segments in the angiogenesis run (bottom). Restart: first time the cell count
+    exceeds 1.5 times its value at \SI{288}{\hour}.}
+  \label{fig:d12}
+\end{figure}
+
+\subsection{Boom and bust after the switch}
+\label{sec:res-boom-bust}
+After the restart the vascular tumours do not grow steadily. They expand and then lose 17--57\,\% of
+their cells within a few samples, repeatedly (\cref{fig:d13}; \decision{D13}). All 11 crashes on
+runs 43--45 (cells falling by more than 10\,\% between \SI{12}{\hour} samples) follow a necrosis wave
+(more than 2\,000 new necrotic cells between samples). The first crash after each wave comes 60 to
+\SI{108}{\hour} after the wave begins, most often \SI{84}{\hour} (5 of 8). The other three are later
+losses from the same dying cohort, at 108 to \SI{156}{\hour}. The lag matches the time needed to lyse
+the dead cells, since a necrotic cell is removed once its area has shrunk to 0.09 of the original at
+$k_{\mathrm{lys}} = \SI{0.03}{\per\hour}$, which takes \SI{80}{\hour}.
+
+Deterministic replays of runs 44 and 45, bitwise identical to the recorded snapshots, show what starts
+each wave. Pruning removes flowing sprout bridges, because a segment whose \gls{wss} stays below
+\SI{0.833}{\pascal} for \SI{66.7}{\hour} regresses \parencite{Owen2009}, and no flowing sprout segment
+ever reaches that threshold (largest \SI{0.34}{\pascal}; parent vessels \SI{1.11}{\pascal}). The
+sprout network then falls apart (run~45: 514 to 11 sprout segments), oxygen delivery stops in the
+region it fed, and the median cell oxygen falls from 0.35 to 0.02. Cells starved for longer than
+$T_{\mathrm{nec}} = \SI{6}{\hour}$ die together, and their lysis about \SI{80}{\hour} later is the
+crash. Oxygen delivery is all or nothing by flow, as in \textcite{Owen2009}, where a vessel without
+flow carries no haematocrit and delivers no oxygen.
+
+Three alternative causes were ruled out. Reopening every closed segment, or resetting every radius to
+its unstressed value, restores no flow, so stress closure is not responsible. Raising the inlet
+pressure to \SI{45}{mmHg} still leaves 0 of 273 flowing sprouts above the pruning threshold, so the
+gradient across our domain is not responsible either. Finally, structural radius adaptation
+\parencite[Eqs.~1--3, 22]{Owen2009} was implemented and tested. Its equilibrium is independent of the
+pseudo-time step (radii agree to \num{1.2e-4} between $\varepsilon_t = 10^{-2}$ and $10^{-4}$;
+\repofile{tests/science/test_radius_adaptation.m}). Adaptation widens the sprouts to a median
+\SI{25}{\micro\metre}, two to four times the parent vessels, but lowers their shear further, to
+0.04--\SI{1.4}{dyn\per\centi\metre\squared}, 6 to 200 times below the pruning threshold. A sprout
+bridge carries a flow set by the rest of the network, so widening it lowers its shear stress
+($\tau_w \propto Q/R^3$). The drive is the metabolic stimulus: \textcite{Owen2009} use a reference
+flow of \SI{40}{\nano\litre\per\minute}, about 200 times the \SI{0.198}{\nano\litre\per\minute} that
+\textcite{Pries2001} fitted to real networks. Adaptation is therefore left out of the time step, and
+the boom and bust is reported as behaviour of the model. \textcite{Owen2009} report the same pattern:
+``periods of relative stagnation followed by sudden expansions in tumour size''.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D13.pdf}
+  \caption[Boom and bust after the angiogenic switch]{Runs 43--45 (columns): total cells with each
+    crash marked at the last sample before the fall (top), necrotic cells (middle) and perfused sprout
+    segments (bottom). Dotted lines mark the onset of each necrosis wave.}
+  \label{fig:d13}
+\end{figure}
 
 \section{Phase 3: phase diagrams and scaling}
 \label{sec:res-phase3}
