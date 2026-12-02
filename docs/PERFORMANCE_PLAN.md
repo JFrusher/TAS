@@ -89,3 +89,12 @@ science tests rerun and a recorded before/after comparison.
 2. Every recorded run pinned to 1 BLAS thread: **yes**.
 3. Recording: **lock file**; each run records itself through `experiments/record_run.m` while holding the lock.
 4. B, single-run speed-ups: **after profiling** one run (planned after run 46).
+
+## Status (2026-12-02)
+- 1–3 implemented: `experiments/run_phase_sweep.m` (workers via `run_sweep_job.m`, `OMP_NUM_THREADS=1`
+  under Octave, `-singleCompThread` under MATLAB) and `src/sweeps/acquire_dir_lock.m` in `record_run.m`.
+  Checked by `tests/unit/test_acquire_dir_lock.m` (hold, timeout, release) and
+  `tests/science/test_phase_sweep_parallel.m` (3 runs on 2 workers, one record each, rerun relaunches nothing).
+- Not yet checked: two runs recording in the same second (the lock test covers contention directly, the
+  sweep test did not happen to collide), and whether 1 BLAS thread changes trajectories bitwise against
+  earlier multi-thread runs. The headline results are rerun on the final model anyway.

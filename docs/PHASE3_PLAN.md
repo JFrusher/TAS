@@ -50,7 +50,10 @@ test, science test where physics changes; recorded runs only through `experiment
   consistent unit rescaling.
 
 ## 3.2 Sweep driver (`experiments/run_phase_sweep.m`)
-- [ ] Seeded grid over the chosen axes, three seeds per point, each run recorded through
+- [x] **Runner done 2026-12-02:** `experiments/run_phase_sweep.m` runs a job list as parallel worker processes
+  (`run_sweep_job.m`, 1 BLAS thread each), re-entrant after a restart, with `record_run` holding
+  `results/.record.lock`; `tests/science/test_phase_sweep_parallel.m`. The grid itself (`config/sweep_grid_config.m`)
+  waits for the baseline (gap levels need the 8 mm plateau radius). Originally: Seeded grid over the chosen axes, three seeds per point, each run recorded through
   `run_snapshot_series` (one manifest, log row and report per run). Candidate axes, all already labelled
   `[Assumed — Phase Sweep Range]`:
   - p_sprout/K_v (decided 2026-12-01);
