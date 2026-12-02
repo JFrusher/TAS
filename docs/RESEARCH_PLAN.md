@@ -88,7 +88,8 @@ All at the baseline defaults; avascular unless stated.
 - **Fail:** the default is refined before any sweep.
 
 ### 1.5 Other gate items
-- Run 46 meets its hypothesis: window 144–390 h; D in the window within 2 % of 1.117 mm; at 1200 h, 17,600–33,200 cells and A_closed of 4.00–6.81 mm².
+- Run 46 (dx 10 µm, old model) was stopped unrecorded on 2026-12-02 at the researcher's request; the dx 10 µm check is done on the final model in E4 instead.
+- **Checkpoint key fixed first.** Checkpoints are keyed on the HEAD commit (`experiments/run_snapshot_series.m` line 51), so any commit, even to docs, makes a relaunch miss its checkpoint and start from 0 h (run 46 lost 480 h this way after the 13:29 reboot). Key them on the simulation code (`src/`, `config/`, `experiments/`) instead, the same code the record check protects, with a unit test.
 - `tests/run_all_tests.m` passes, with line coverage over `src/` reported.
 - Every new file has the CLAUDE.md header, and `CITATION.bib` and `PARAMETER_TABLE.md` are updated.
 
