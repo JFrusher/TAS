@@ -173,3 +173,51 @@
   doi     = {10.1016/j.physa.2005.02.008},
   note    = {Used for: measured eta/sigma of cell aggregates, which sets the gamma_tension sweep range (docs/LITERATURE_NOTES.md)}
 }
+
+@article{Pries1994,
+  author  = {Pries, A. R. and Secomb, T. W. and Gessner, T. and Sperandio, M. B. and Gross, J. F. and Gaehtgens, P.},
+  title   = {Resistance to blood flow in microvessels in vivo},
+  journal = {Circulation Research},
+  year    = {1994},
+  volume  = {75},
+  number  = {5},
+  pages   = {904--915},
+  doi     = {10.1161/01.RES.75.5.904},
+  note    = {Used for: in vivo viscosity law, Eqs. (5), (9), (10); identical to [Owen2009] Eqs. (19)-(21) with D = 2R}
+}
+
+@article{Pries2001,
+  author  = {Pries, A. R. and Reglin, B. and Secomb, T. W.},
+  title   = {Structural adaptation of microvascular networks: functional roles of adaptive responses},
+  journal = {American Journal of Physiology-Heart and Circulatory Physiology},
+  year    = {2001},
+  volume  = {281},
+  number  = {3},
+  pages   = {H1015--H1025},
+  doi     = {10.1152/ajpheart.2001.281.3.H1015},
+  note    = {Read 2026-12-01. Structural adaptation of vessel radii (shear, pressure, metabolic stimuli); does not contain the viscosity law that [Owen2009] cites it for. Not used for viscosity (see [Pries1994]). Used for: WSS set point tau_e(P), Eq. p. H1017 = [Owen2009] Eq. (22) (src/vasculature/compute_wss_set_point.m).}
+}
+
+@article{Padera2004,
+  author  = {Padera, Timothy P. and Stoll, Brian R. and Tooredman, Jessica B. and Capen, Diane and di Tomaso, Emmanuelle and Jain, Rakesh K.},
+  title   = {Cancer cells compress intratumour vessels},
+  journal = {Nature},
+  year    = {2004},
+  volume  = {427},
+  number  = {6976},
+  pages   = {695},
+  doi     = {10.1038/427695a},
+  note    = {Used for: qualitative basis of solid-stress vessel collapse (no threshold value read)}
+}
+
+@article{Bull2020,
+  author  = {Bull, Joshua A. and Mech, Franziska and Quaiser, Tom and Waters, Sarah L. and Byrne, Helen M.},
+  title   = {Mathematical modelling reveals cellular dynamics within tumour spheroids},
+  journal = {PLoS Computational Biology},
+  year    = {2020},
+  volume  = {16},
+  number  = {8},
+  pages   = {e1007961},
+  doi     = {10.1371/journal.pcbi.1007961},
+  note    = {Used for: gradual necrotic volume loss, so enclosed voids close at a finite rate (tau_void in src/abm/apply_tissue_flow.m)}
+}

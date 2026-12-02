@@ -29,7 +29,9 @@ finite-volume Laplacian with zero-flux walls imposed through ghost cells \parenc
 whose column sums are exactly zero, so the discrete operator conserves mass
 (\cref{eq:code-laplacian}, \repofile{src/pde/build_neumann_laplacian.m}). The biological step is
 $\dtbio = \SI{0.5}{\hour}$ and runs last \SI{1200}{\hour} (50~days). Two parent host vessels run
-vertically at $x = 0.8$ and \SI{5.2}{\milli\metre}; the tumour starts as a disc of radius
+vertically, at $x = 0.8$ and \SI{5.2}{\milli\metre} in runs up to~39 and at $x = 2.0$ and
+\SI{4.0}{\milli\metre} from run~40 on, moved so that \gls{vegf} (decay length \SI{0.23}{\milli\metre})
+reaches them from the dormant tumour edge (\paramref{vasc.x_parent}); the tumour starts as a disc of radius
 \SI{0.15}{\milli\metre} at the centre.
 
 \section{Oxygen transport}
