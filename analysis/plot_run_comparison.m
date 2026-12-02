@@ -17,13 +17,13 @@ function plot_run_comparison(series, labels, out_dir)
 %               labels — cellstr, one per series; out_dir — folder for the figures
 % OUTPUTS:      out_dir/comparison_growth.{png,pdf}, out_dir/comparison_shape.{png,pdf}
 % ASSUMPTIONS:  Shape panel uses runs with at least two snapshots. Colours cycle through the
-%               8-colour Okabe-Ito set plus line styles, so up to 32 runs stay distinguishable.
+%               8-colour Okabe-Ito set plus line styles: 32 distinct styles, which then repeat.
 % ========================================================================
 oi = [0 114 178; 230 159 0; 0 158 115; 204 121 167; 86 180 233; 213 94 0; 240 228 66; 0 0 0] / 255;
 ls = {'-', '--', ':', '-.'};
 sty = cell(1, numel(series));
 for k = 1:numel(series)
-    sty{k} = {'color', oi(mod(k - 1, 8) + 1, :), 'linestyle', ls{floor((k - 1) / 8) + 1}, 'linewidth', 1.8};
+    sty{k} = {'color', oi(mod(k - 1, 8) + 1, :), 'linestyle', ls{mod(floor((k - 1) / 8), 4) + 1}, 'linewidth', 1.8};   % shortcut: styles repeat after 32 runs (35 runs crashed records 29-31); plot a subset if this gets unreadable
 end
 f = figure('visible', 'off', 'position', [0 0 1400 520]);
 subplot(1, 2, 1); hold on;

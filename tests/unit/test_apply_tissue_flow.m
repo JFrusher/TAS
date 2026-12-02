@@ -40,10 +40,13 @@ assert(max(abs(-ur - A / (2 * pi * rr))) < 0.15 * A / (2 * pi * rr));
 assert(max(abs(sum(d .* [-sin(th), cos(th)], 2))) < 0.1 * max(abs(ur)));   % nearly radial
 
 %% Enclosed void is refilled: ring footprint, cells on the ring move inward
-ring = double(r > 0.1 & r < 0.3);
+ring = double(r > 0.1 & r < 0.3);                        % enclosed void: rate-limited sink, closes over tau_void (run 28, D6)
 pos = 0.51 + 0.2 * [cos(th), sin(th)];
-q = apply_tissue_flow(pos, none, ring, p);
-assert(all(hypot(q(:, 1) - 0.51, q(:, 2) - 0.51) < 0.2));
+step = @(tau) mean(0.2 - hypot(subsref(apply_tissue_flow(pos, none, ring, setfield(p, 'abm', setfield(p.abm, 'tau_void', tau))), substruct('()', {':', 1})) - 0.51, ...
+                              subsref(apply_tissue_flow(pos, none, ring, setfield(p, 'abm', setfield(p.abm, 'tau_void', tau))), substruct('()', {':', 2})) - 0.51));
+s1 = step(10 * p.time.dt_bio); s2 = step(20 * p.time.dt_bio); s0 = step(p.time.dt_bio);
+assert(s1 > 0 && abs(s1 / s2 - 2) < 1e-6);               % inward, and linear in dt/tau_void
+assert(abs(s0 / s1 - 10) < 1e-3 && abs(step(0.1 * p.time.dt_bio) / s0 - 1) < 1e-12);   % tau <= dt: the full void in one step (1e-3: radial distance is linear in the step only to first order)
 
 %% Non-circular tumor (two lobes): flow is toward the local sink, not a global centroid
 lobes = double(hypot(X - 0.3, Y - 0.5) < 0.15 | hypot(X - 0.7, Y - 0.5) < 0.15 | (abs(Y - 0.5) < 0.05 & X > 0.3 & X < 0.7));

@@ -8,6 +8,9 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %                DOI: 10.1016/S0022-5193(76)80054-9 | Used for: Darcy flow u = -grad(P) of incompressible tissue
 %   - [Greenspan1972] Greenspan (1972). Stud Appl Math 51(4):317-340.
 %                DOI: 10.1002/sapm1972514317 | Used for: necrotic volume loss as the flow's sink
+%   - [Bull2020] Bull et al. (2020). PLoS Comput Biol 16(8):e1007961.
+%                DOI: 10.1371/journal.pcbi.1007961 | Used for: necrotic volume is lost gradually (cells
+%                "continue to occupy space, but reduce in size" over hours), so voids close at a finite rate
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/lyse_necrotic_cells.m (lost), src/abm/project_cells_to_grid.m (phi_total),
@@ -17,11 +20,15 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
 %   - Verification Test: tests/unit/test_apply_tissue_flow.m, tests/science/test_krogh_diffusion_limit.m
 %
-% INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step);
+% INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step); params.abm.r_cell (mask);
 %               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain, params.pde.gamma_tension,
-%               params.pde.curv_smooth, params.time.dt_bio
+%               params.pde.curv_smooth, params.time.dt_bio, params.abm.tau_void [h]
 % OUTPUTS:      pos [N x 2] mm moved by one step of the flow
-% ASSUMPTIONS:  Sinks q = (lysis area + enclosed void area) / cell area, on the grid, inside the
+% ASSUMPTIONS:  Enclosed voids close at a finite rate: each step removes the fraction min(1, dt_bio/tau_void)
+%               of the void area (rate-limited sink). Run 28 (EXPERIMENT_LOG, D6): an instant sink
+%               removed a sealed 1 mm^2 cavity in one step and caused a synchronous necrosis wave;
+%               runs 29-32 (D7): no void sink at all lets the core hollow out and dormancy is lost.
+%               Sinks q = (lysis area + rate-limited enclosed void area) / cell area, on the grid, inside the
 %               tumor only: lysis on a pixel open to the exterior (a cleft reaching the necrotic
 %               core: runs H, J, K, L, M, N crashed on it) frees area at the free boundary, which
 %               recedes by itself, so it drives no interior flow. Explicit step: refuses gamma above
@@ -36,9 +43,9 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %               the grid (run Q crash). Cells off the main body move by mechanics only.
 % ========================================================================
 dom = params.domain;
-[closed, enclosed] = compute_tumor_masks(phi_total);
+[closed, enclosed] = compute_tumor_masks(phi_total, params);
 enclosed = largest_component(enclosed);               % main body only (run Q: shed cells drifted off the grid)
-q = double(enclosed & ~closed);                       % empty void cells: whole cell area missing
+q = min(1, params.time.dt_bio / params.abm.tau_void) * double(enclosed & ~closed);   % Ref: [Bull2020] — voids close over tau_void, not in one step (run 28)
 if ~isempty(lost.area)
     idx = sub2ind([dom.Ny, dom.Nx], floor(lost.pos(:, 2) / dom.dy) + 1, floor(lost.pos(:, 1) / dom.dx) + 1);
     q = q + reshape(accumarray(idx, lost.area, [dom.Ny * dom.Nx, 1]), dom.Ny, dom.Nx) / (dom.dx * dom.dy);

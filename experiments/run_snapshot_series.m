@@ -43,14 +43,14 @@ save_every = round(params.time.save_interval / dt);
 t0 = tic;
 state = init_simulation_state(params);
 history = compute_growth_metrics(state, params);
-snaps = struct('t', {}, 'cells', {}, 'c', {}, 'v', {}, 'host_bed', {});
+snaps = struct('t', {}, 'cells', {}, 'c', {}, 'v', {}, 'host_bed', {}, 'vessels', {});
 try
     for k = 1:round(params.time.t_end / dt)
         next = step_simulation(state, params);
         if mod(k, save_every) == 0, history(end + 1, 1) = compute_growth_metrics(next, params); end %#ok<AGROW>
         if mod(k, snap_every) == 0
             snaps(end + 1) = struct('t', next.t, 'cells', next.cells, 'c', next.fields.c, ...
-                                    'v', next.fields.v, 'host_bed', next.fields.host_bed); %#ok<AGROW>
+                                    'v', next.fields.v, 'host_bed', next.fields.host_bed, 'vessels', next.vessels); %#ok<AGROW>
             fprintf('t = %5.0f h  D = %.3f mm\n', next.t, 2 * history(end).R_eff);
         end
         state = next;                                     % committed only once the step is fully processed

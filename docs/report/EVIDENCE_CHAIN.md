@@ -425,3 +425,152 @@
 ![shape_metrics.png](../../results/runs/20261201T080218Z_64d07bf7/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261201T080218Z_64d07bf7/figures/spatial_snapshots.png)
 
+## 2026-12-01 — Holes as free boundaries (Phase 2 step 2.0b): runs 29–32, refuted for dormancy
+
+- **run_id / git_commit:** 29 `20261201T104852Z_5a9c6364` (seed 1, per-step history), 30 `20261201T104250Z_8115acdb` (seed 1), 31 `20261201T104244Z_5df5b019` (seed 2), 32 `20261201T104202Z_137120d3` (seed 3) / 2e6a6b9 (simulation code clean; branch `claude/phase2-vasculature`). All four simulated to 1200 h. Run 32 recorded fully. Runs 29–31 wrote every per-run record (manifest, data, DVC, run-log row, report, notebook) and then failed in the global report pack: `plot_run_comparison` only had line styles for 32 runs and these were runs 33–35. That was fixed in `analysis/` (styles now cycle), and the report pack and browser were rebuilt. Run 33 (dx 10 µm) was stopped by the researcher before recording; its label is retired.
+- **Hypothesis:**
+  - 29: with every hole a free boundary under Laplace–Young pressure (no void sink), sealing a cavity changes nothing, so the run-28 dump does not occur. No step removes more than 0.1 mm² of void, and no 12 h window gains more than 1000 necrotic cells.
+  - 30–32: dormancy survives. Each has a Gate 1 window at D within 5 % of 1.10 mm and length within 25 % of 288 h.
+- **Change vs. previous run:** `apply_tissue_flow` acts on the main body of the closed footprint; holes get Φ = γ·dt·κ like the outer edge; the enclosed-void sink is removed (2e6a6b9). The mask closing is in physical units (half-width 2·r_cell; unchanged at dx 20 µm, 7fccd58).
+- **Evidence** (`docs/report/decisions/` D7):
+  - 29: largest one-step hole loss 0.0076 mm² (run 28: 0.89); largest gain over any 12 h window 625 (run 28: 2076 over any 12 h window; 1811 in the 12 h after its void jump). **Dump removed.**
+  - 30–32: **no dormant window on any seed** (0 h); D at 1200 h 3.194 / 3.202 / 3.199 mm; no edge-mode onset (the tumour stays round).
+  - Why (run 29, per step): hole area 0.000 mm² up to 288 h, 0.014 at 336 h, then 0.210 (432 h), 1.264 (720 h), 4.868 mm² (1200 h). D leaves the plateau at 336 h, exactly when the hole opens. Core lysis empties pixels into a hole; a hole is now off the body, so its lysis drives no inward flow, and the rim keeps proliferating outward around a growing central cavity. The Greenspan balance (rim proliferation vs. necrotic volume loss pulling inward) is gone.
+  - Literature (`docs/LITERATURE_NOTES.md`, 2026-12-01): [Bull2020] — equilibrium size is where rim proliferation "balances the degradation rate of necrotic material at the spheroid centre", with "a cellular flow … from the spheroid rim towards its core"; necrotic cells "continue to occupy space, but [reduce] in size" over τ̄ h.
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-01
+- **Takeaway:** refuted for dormancy; the dump fix itself worked. 2.0b removed the physics that holds dormancy, and it was my proposal (Claude). The Phase 1 void sink was right in kind (necrotic volume loss pulls tissue inward); only its one-step collapse of a sealed open cavity was wrong. Next (researcher decision, options in LITERATURE_NOTES): A′ restore the sink with a rate limit (closure over τ_void), or B′ gradual necrotic shrinkage per [Bull2020] with the Phase 1 sink. 2.0a (physical closing) stays.
+
+**Run `20261201T104202Z_137120d3`** — [report](../../results/runs/20261201T104202Z_137120d3/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104202Z_137120d3/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104202Z_137120d3/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104202Z_137120d3/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104202Z_137120d3/figures/spatial_snapshots.png)
+
+**Run `20261201T104244Z_5df5b019`** — [report](../../results/runs/20261201T104244Z_5df5b019/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104244Z_5df5b019/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104244Z_5df5b019/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104244Z_5df5b019/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104244Z_5df5b019/figures/spatial_snapshots.png)
+
+**Run `20261201T104250Z_8115acdb`** — [report](../../results/runs/20261201T104250Z_8115acdb/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104250Z_8115acdb/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104250Z_8115acdb/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104250Z_8115acdb/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104250Z_8115acdb/figures/spatial_snapshots.png)
+
+**Run `20261201T104852Z_5a9c6364`** — [report](../../results/runs/20261201T104852Z_5a9c6364/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T104852Z_5a9c6364/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T104852Z_5a9c6364/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T104852Z_5a9c6364/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T104852Z_5a9c6364/figures/spatial_snapshots.png)
+
+## 2026-12-01 — Rate-limited void sink (Phase 2 step 2.0b, option A′): runs 34–37
+
+- **run_id / git_commit:** 34 `20261201T125458Z_9a9cd824` (seed 1, per-step history), 35 `20261201T124619Z_cc03351c` (seed 1), 36 `20261201T124446Z_e3793d6f` (seed 2), 37 `20261201T124422Z_bc7d7d52` (seed 3) / 3d3a8c4 (simulation code clean). All self-recorded. Run 38 (dx 10 µm) was killed by a container restart and rerun as run 39 (next entry above).
+- **Hypothesis:**
+  - 34: limiting the enclosed-void sink to dt/τ_void of the void area per step removes run 28's one-step cavity collapse but keeps the inward pull of necrotic volume loss. Refuted if any step removes more than 0.1 mm² of enclosed void, any 12 h window gains more than 1000 necrotic cells, or hole area exceeds 0.2 mm² before 600 h.
+  - 35–37: Gate 1 survives. Each seed has a dormant window at D within 5 % of 1.10 mm and length within 25 % of 288 h.
+- **Change vs. previous run:** 2.0b first attempt (holes as free boundaries, runs 29–32) reverted to the 2.0a tissue flow; the enclosed-void sink is scaled by min(1, dt_bio/τ_void), with new `params.abm.tau_void` = 1/k_lys ≈ 33 h, `[Assumed — Phase Sweep Range]` ([Bull2020] necrosis duration 48 h, also assumed there).
+- **Evidence** (`docs/report/decisions/` D8, D9):
+  - 35–37 Gate 1: windows 276 / 240 / 264 h (324–600, 324–564, 312–576 h), **260 ± 18 h, 95 % CI [214, 306]** (Phase 1: 288 ± 24, CI [228, 348]); D in window 1.117 mm on all seeds (+1.5 %); onset 576 / 576 / 528 h, l = 3 / 3 / 2; D at 1200 h 1.76 / 1.79 / 1.86 mm. **Passes on every seed, within all stated bounds.**
+  - 34 per step: hole area at most 0.014 mm² before 600 h (run 29: 0.63 mm² at 576 h); largest gain over any 12 h window 561 necrotic cells (run 28: 2076). **These two criteria pass.**
+  - 34, first criterion: the largest one-step decrease of hole area is 1.88 mm² (at 1196.5 h), so the criterion **fails as stated**. Per-step trace: from 1196 h the enclosed area alternates 2.45 ↔ 4.3 mm² between consecutive steps while the closed footprint grows smoothly (2.425 → 2.440 → 2.445 mm²). A narrow channel into a ~1.9 mm² bay sits at the 2.0a closing width, so the mask seals and unseals the bay on alternate steps. The "loss" is the bay reopening, not flow: the rate-limited sink removes at most ~1.5 % (≈ 0.03 mm²) of it per sealed step. No compaction step and no necrosis wave follow (max 12 h gain 561). This flicker occurs in 41 steps after 924 h; under the old instant sink each sealed step would have been a run-28 dump.
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-01
+- **Takeaway:** supported for the physics: dormancy is restored (Gate 1 passes on all seeds, window ~10 % shorter than Phase 1, within seed spread) and the one-step collapse is gone. The run-34 hole-loss criterion was the wrong measure: it counts mask unsealing as loss. Open item: the seal of a channel at the closing width flickers step to step (2.0a residual: the seal threshold is resolved to one pixel); harmless under A′ but worth a hysteresis or a time-filter in Phase 3 metrics. Next: grid refinement (run 39, entry above), then the Phase 2 vascular steps.
+
+**Run `20261201T124422Z_bc7d7d52`** — [report](../../results/runs/20261201T124422Z_bc7d7d52/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T124422Z_bc7d7d52/figures/spatial_snapshots.png)
+
+**Run `20261201T124446Z_e3793d6f`** — [report](../../results/runs/20261201T124446Z_e3793d6f/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T124446Z_e3793d6f/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T124446Z_e3793d6f/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T124446Z_e3793d6f/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T124446Z_e3793d6f/figures/spatial_snapshots.png)
+
+**Run `20261201T124619Z_cc03351c`** — [report](../../results/runs/20261201T124619Z_cc03351c/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T124619Z_cc03351c/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T124619Z_cc03351c/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T124619Z_cc03351c/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T124619Z_cc03351c/figures/spatial_snapshots.png)
+
+**Run `20261201T125458Z_9a9cd824`** — [report](../../results/runs/20261201T125458Z_9a9cd824/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T125458Z_9a9cd824/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T125458Z_9a9cd824/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T125458Z_9a9cd824/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T125458Z_9a9cd824/figures/spatial_snapshots.png)
+
+## 2026-12-01 — Grid refinement with the rate-limited void sink (run 39: dx 10 µm, seed 1)
+
+- **run_id / git_commit:** 39 `20261201T183355Z_d2d52d56` / 2a6a534 (simulation code clean), self-recorded. Rerun of run 38, which was killed at 624 h by a container restart before recording (label 38 retired).
+- **Hypothesis:** with the closing in physical units (2.0a) and the A′ void sink, dx 10 µm matches dx 20 µm seed 1 (run 35): dormant window within the seed spread of runs 35–37 ± 25 %, D in window within 2 %, D at 1200 h within 10 % of run 35 (Phase 1 run W differed by 16 %). Refuted otherwise.
+- **Change vs. previous run:** dx 20 → 10 µm (run 35 otherwise).
+- **Evidence** (`docs/report/decisions/` D10):
+  - Dormant window 204 h (seeds 240–276 h; allowed 180–345 h): **pass**. D in window 1.124 vs 1.117 mm (+0.6 %): **pass**. Onset 528 h, l = 3 (seeds 576 / 576 / 528 h).
+  - D at 1200 h 2.353 vs 1.761 mm (+33.6 %; seeds 1.76–1.86 mm): **fails as stated**.
+  - Why: D is computed from the hole-filled area, and at 1200 h it includes a sealed bay: A_enclosed 4.35 vs A_closed 2.88 mm². Every dx 20 µm seed seals a bay at some point (largest A_enclosed − A_closed 0.81 / 0.76 / 1.27 mm²; run 39 1.47 mm²). Run 39 also shows it at 960 h (2.74 → 2.33 mm² at 1008 h). It is the seal flicker of run 34 (channel at the closing width), not growth.
+  - Cavity-free measures at 1200 h, runs 35 / 36 / 37 vs 39: cells 8242 / 8416 / 9136 vs 9406 (+9 % on the seed mean, 3 % above the largest seed); A_closed 2.43 / 2.52 / 2.73 vs 2.88 mm² (+5 % above the largest seed). Phase 1 run W: +16 %.
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-01
+- **Takeaway:** refuted as stated, because the D-at-1200 h criterion measures a sealed bay, not the tumour. The dormant phase is grid-converged (D +0.6 %, window within ±25 %). Late growth at dx 10 µm sits a little above the dx 20 µm seed range (cells +9 %, footprint +5 % above the top seed), closer than in Phase 1 (+16 %). Next: late-phase size should be reported from A_closed (cell footprint) or cell count, not the hole-filled area; proposed for the Phase 3 metrics with the seal-flicker filter from run 34. Gate 1 and D5/D9 stand.
+
+**Run `20261201T183355Z_d2d52d56`** — [report](../../results/runs/20261201T183355Z_d2d52d56/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T183355Z_d2d52d56/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T183355Z_d2d52d56/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T183355Z_d2d52d56/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T183355Z_d2d52d56/figures/spatial_snapshots.png)
+
+## 2026-12-01 — First angiogenesis runs (Phase 2 step 2.11): runs 40–45
+
+- **run_id / git_commit:** 40 `20261201T222016Z_f413a36a` (control, seed 1), 41 `20261201T220941Z_de2acf3c` (control, seed 2), 42 `20261201T222211Z_8d272219` (control, seed 3), 43 `20261201T225008Z_d9148ae7` (angiogenesis, seed 1), 44 `20261201T223342Z_995b33ff` (angiogenesis, seed 2), 45 `20261201T223840Z_82b06617` (angiogenesis, seed 3) / 259a513 (simulation code clean). All self-recorded. Run 43 crashed at 1061 h and recorded itself (`project_cells_to_grid:outside`); its process then stalled for an hour printing `comparison_growth.pdf` in the report pack after writing every per-run record, and was stopped; the report pack was rebuilt separately.
+- **Hypothesis:**
+  - 40–42 (p_sprout = 0): moving the parents to x = 2.0 / 4.0 mm leaves the avascular control unchanged. Each seed has a dormant window within ±25 % of 260 h (195–325 h) at D within 2 % of 1.117 mm.
+  - 43–45 (p_sprout = 0.02 /h, K_v = 1e-2, k_branch = 1/18 /h): perfused neo-vessels enter the tumour during dormancy and growth restarts earlier than in the matched-seed control. Refuted if the restart is not earlier on at least 2 of 3 seeds, or if no perfused sprout node lies inside the tumour envelope by 600 h.
+- **Change vs. previous run:** parents x = 0.8 / 5.2 → 2.0 / 4.0 mm; pressure falls linearly along each parent (P_in at y = 0, P_out at y = Ly); Notch exclusion counts sprout bases; tip branching after T_branch = 18 h at assumed rate k_branch = 1/18 /h ([Anderson1998]; `docs/PHASE2_PLAN.md` pre-run checks A, B, C). Runs 35–37 otherwise.
+- **Evidence** (`docs/report/decisions/` D11, D12):
+  - 40–42: windows 288 / 312 / 192 h (312–600, 312–624, 324–516 h), D in window 1.117 / 1.113 / 1.117 mm. Seeds 1 and 2 **pass**; seed 3 **fails as stated**, 3 h short of 195 h (D passes). Mean 264 h vs 260 h for runs 35–37.
+  - 43–45, perfusion inside the tumour: first perfused sprout node inside the enclosed mask at 288 / 528 / 336 h. **Passes on every seed.**
+  - 43–45, restart: the planned measure (end of the dormant window) does not work here. Runs 43 and 45 plateau at D 1.04–1.11 mm (240–288 h), as the controls do, but growth resumes before the window detector accepts a window, so it reports 0 h. D also jumps in these runs (run 45: 1.36 → 0.94 mm in 48 h; the seal flicker of run 34). Restart from cell count instead (first time total cells exceed 1.5× the count at 288 h): 324 / 516 / 348 h vs 816 / 828 / 708 h for the matched controls, **earlier by 492 / 312 / 360 h on every seed**. Before restart all six hold 3 300–3 700 cells.
+  - Not predicted: after restart the vascular tumours lose half or more of their cells within 48 h (run 45: 9 400 → 2 900; run 44: 13 500 → 4 500; run 43: 41 300 → 19 200), coinciding with perfused sprout segments falling to near zero (run 43: 0 at 768–816 h). Not yet investigated.
+  - Run 43 crash state at 1061 h: 65 048 cells, y extent 0.13–6.00 mm, 144 cells within 0.1 mm of the domain edge. The tumour grew along the corridor between the parents to the y = Ly edge; the domain guard stopped it as designed.
+  - The "open cavity at 12 h" printed by the evaluation is a few-pixel seeding artefact present in the controls too (≤ 0.0024 mm²).
+- **Author:** Claude (draft), 2026-12-01; approved by Jacob Frusher 2026-12-02
+- **Takeaway:** the control is unchanged by the parent move within seed spread (mean window 264 h, D +0 %); the 195 h floor is missed by one seed by 3 h. Researcher decision 2026-12-02: restart is measured by cell count (first time cells exceed 1.5× the 288 h count), because the window detector cannot score a plateau that ends early. Under that measure the vascular switch is supported on 3 of 3 seeds (D12): perfused sprouts reach the tumour by 288–528 h and growth restarts 312–492 h before the matched control. Next: the boom–bust after restart. Run 43 crashed at 1061 h because the tumour reached the domain edge (`project_cells_to_grid:outside`), not an engine fault: the 6 mm domain is too small for vascular growth to 1200 h.
+
+**Run `20261201T220941Z_de2acf3c`** — [report](../../results/runs/20261201T220941Z_de2acf3c/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T220941Z_de2acf3c/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T220941Z_de2acf3c/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T220941Z_de2acf3c/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T220941Z_de2acf3c/figures/spatial_snapshots.png)
+
+**Run `20261201T222016Z_f413a36a`** — [report](../../results/runs/20261201T222016Z_f413a36a/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T222016Z_f413a36a/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T222016Z_f413a36a/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T222016Z_f413a36a/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T222016Z_f413a36a/figures/spatial_snapshots.png)
+
+**Run `20261201T222211Z_8d272219`** — [report](../../results/runs/20261201T222211Z_8d272219/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T222211Z_8d272219/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T222211Z_8d272219/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T222211Z_8d272219/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T222211Z_8d272219/figures/spatial_snapshots.png)
+
+**Run `20261201T223342Z_995b33ff`** — [report](../../results/runs/20261201T223342Z_995b33ff/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T223342Z_995b33ff/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T223342Z_995b33ff/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T223342Z_995b33ff/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T223342Z_995b33ff/figures/spatial_snapshots.png)
+
+**Run `20261201T223840Z_82b06617`** — [report](../../results/runs/20261201T223840Z_82b06617/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T223840Z_82b06617/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T223840Z_82b06617/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T223840Z_82b06617/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T223840Z_82b06617/figures/spatial_snapshots.png)
+
+**Run `20261201T225008Z_d9148ae7`** — [report](../../results/runs/20261201T225008Z_d9148ae7/REPORT.md)
+![growth_curves.png](../../results/runs/20261201T225008Z_d9148ae7/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261201T225008Z_d9148ae7/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261201T225008Z_d9148ae7/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261201T225008Z_d9148ae7/figures/spatial_snapshots.png)
+

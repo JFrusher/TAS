@@ -12,7 +12,7 @@ function build_decision_evidence(root)
 %   - Downstream Callers:analysis/rebuild_run_records.m
 %   - Coupled Modules:   analysis/plot_seed_replicates.m, analysis/plot_gamma_dose_response.m,
 %                        analysis/plot_fix_identity.m, analysis/plot_gamma_literature_range.m,
-%                        analysis/plot_void_collapse.m
+%                        analysis/plot_void_collapse.m, analysis/plot_hole_rule_comparison.m, analysis/plot_angio_switch.m, analysis/plot_boom_bust.m
 %   - Verification Test: tests/unit/test_decision_stats.m
 %
 % INPUTS:       root — repository root
@@ -77,6 +77,41 @@ for d = decision_registry()
                        sprintf('| live anoxic cells | %d -> %d (peak at %g h) |', ev.anoxic_before, ev.anoxic_peak, ev.t_anoxic_peak), ...
                        sprintf('| necrotic gain within 12 h | %d |', ev.dN_nec), ''}]; %#ok<AGROW>
             for f = fieldnames(ev)', events{end + 1} = sprintf('%s,%s,%.6g,%s', d.id, f{1}, ev.(f{1}), d.runs{1}); end %#ok<AGROW>
+        case 'rule_compare'
+            R = cellfun(@(id) load(fullfile(root, 'results', 'runs', id, 'snapshots.mat'), 'results'), d.runs(1:2));
+            ev = plot_hole_rule_comparison(R(1).results.history, R(2).results.history, lab(1:2), fullfile(fig, png));
+            md = [md, {sprintf('| per-step history | %s | %s |', lab{1:2}), '|---|---|---|', ...
+                       sprintf('| largest one-step hole loss [mm^2] | %.3g | %.3g |', ev.max_void_drop_mm2), ...
+                       sprintf('| largest 12 h necrotic gain | %d | %d |', ev.max_nec_gain_12h), ...
+                       sprintf('| hole area at end [mm^2] | %.3g | %.3g |', ev.hole_end_mm2), ...
+                       sprintf('| D at end [mm] | %.3g | %.3g |', ev.D_end_mm), ''}]; %#ok<AGROW>
+            for k = 1:2
+                for f = {'max_void_drop_mm2', 'max_nec_gain_12h', 'hole_end_mm2', 'D_end_mm'}
+                    events{end + 1} = sprintf('%s,%s,%.6g,%s', d.id, f{1}, ev(k).(f{1}), d.runs{k}); %#ok<AGROW>
+                end
+            end
+        case 'angio_switch'                                     % runs: controls 1..n, then angiogenesis 1..n, matched by seed
+            n = numel(d.runs) / 2;
+            H = cellfun(@(id) load_history(fullfile(root, 'results', 'runs', id)), d.runs, 'uniformoutput', false);
+            ev = plot_angio_switch(H(1:n), H(n + 1:end), lab, d.extra.t_ref_h, d.extra.factor, fullfile(fig, png));
+            md = [md, {sprintf('Restart = first t with total cells > %g x the count at %g h.', d.extra.factor, d.extra.t_ref_h), '', ...
+                       '| seed pair | control restart [h] | angiogenesis restart [h] | earlier by [h] |', '|---|---|---|---|'}]; %#ok<AGROW>
+            for k = 1:n
+                md{end + 1} = sprintf('| %s / %s | %g | %g | %g |', lab{k}, lab{n + k}, ev(k).restart_ctl_h, ev(k).restart_ang_h, ev(k).restart_ctl_h - ev(k).restart_ang_h); %#ok<AGROW>
+                events{end + 1} = sprintf('%s,restart_h,%.6g,%s', d.id, ev(k).restart_ctl_h, d.runs{k}); %#ok<AGROW>
+                events{end + 1} = sprintf('%s,restart_h,%.6g,%s', d.id, ev(k).restart_ang_h, d.runs{n + k}); %#ok<AGROW>
+            end
+            md{end + 1} = '';
+        case 'boom_bust'
+            H = cellfun(@(id) load_history(fullfile(root, 'results', 'runs', id)), d.runs, 'uniformoutput', false);
+            ev = plot_boom_bust(H, lab, d.extra.wave_cells, d.extra.drop_frac, fullfile(fig, png));
+            md = [md, {sprintf('Wave = more than %g new necrotic cells between 12 h samples (onset shown, dotted). Bust = consecutive samples each losing more than %g %% of cells (triangle: last sample before the fall).', d.extra.wave_cells, 100 * d.extra.drop_frac), '', ...
+                       '| run | wave onsets [h] | bust starts [h] | cells lost [%] | lag after last wave [h] |', '|---|---|---|---|---|'}]; %#ok<AGROW>
+            for k = 1:numel(ev)
+                md{end + 1} = sprintf('| %s | %s | %s | %s | %s |', lab{k}, num2str(ev(k).wave_h), num2str(ev(k).bust_h), num2str(round(100 * ev(k).bust_loss)), num2str(ev(k).lag_h)); %#ok<AGROW>
+                for j = 1:numel(ev(k).bust_h), events{end + 1} = sprintf('%s,bust_lag_h,%.6g,%s', d.id, ev(k).lag_h(j), d.runs{k}); end %#ok<AGROW>
+            end
+            md{end + 1} = '';
         case 'gamma_range'
             P = load(fullfile(root, 'results', 'runs', d.runs{1}, 'snapshots.mat'), 'params'); p = P.params;
             gmax = p.pde.curv_smooth^3 * exp(1.5) / (3^1.5 * p.time.dt_bio);   % same bound as src/abm/apply_tissue_flow.m
@@ -109,6 +144,11 @@ for i = 1:size(q, 1)
     rows{end + 1} = sprintf('%s,"%s",%s,%d,%.6g,%.6g,%.6g,%.6g,%d,"%s"', d.id, q{i, 1}, level, s.n, s.mean, s.sd, s.ci(1), s.ci(2), nnz(c), strjoin({obs.run_id}, ' ')); %#ok<AGROW>
 end
 md{end + 1} = '';
+end
+
+function h = load_history(run_dir)
+mf = dir(fullfile(run_dir, '*.mat'));                    % snapshots.mat, or crash_state.mat for a crashed run
+R = load(fullfile(run_dir, mf(1).name), 'results'); h = R.results.history;
 end
 
 function write_lines(f, lines)

@@ -126,3 +126,133 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D6](figures/D6.png) ([PDF](figures/D6.pdf))
 
+## D7 — Holes as free boundaries (2.0b) remove the one-step dump but hollow the tumour out
+
+**Question:** With every hole a free boundary under surface tension, does the run-28 dump disappear, and does dormancy survive?
+
+**Runs:** 28 (`20261201T080218Z_64d07bf7`), 29 (`20261201T104852Z_5a9c6364`)
+
+**Log entry:** "2026-12-01 — Holes as free boundaries…" in `docs/EXPERIMENT_LOG.md`
+
+| per-step history | 28 | 29 |
+|---|---|---|
+| largest one-step hole loss [mm^2] | 0.894 | 0.0076 |
+| largest 12 h necrotic gain | 2076 | 625 |
+| hole area at end [mm^2] | 0 | 4.87 |
+| D at end [mm] | 1.7 | 3.19 |
+
+![D7](figures/D7.png) ([PDF](figures/D7.pdf))
+
+## D8 — A rate-limited void sink removes the one-step collapse without hollowing the tumour
+
+**Question:** With voids closing at dt/tau_void per step, is there any compaction step or necrosis wave, and does the core stay filled?
+
+**Runs:** 28 (`20261201T080218Z_64d07bf7`), 34 (`20261201T125458Z_9a9cd824`)
+
+**Log entry:** "2026-12-01 — Rate-limited void sink…" in `docs/EXPERIMENT_LOG.md`
+
+| per-step history | 28 | 34 |
+|---|---|---|
+| largest one-step hole loss [mm^2] | 0.894 | 1.88 |
+| largest 12 h necrotic gain | 2076 | 561 |
+| hole area at end [mm^2] | 0 | 0.006 |
+| D at end [mm] | 1.7 | 1.76 |
+
+![D8](figures/D8.png) ([PDF](figures/D8.pdf))
+
+## D9 — Gate 1 holds across seeds with the rate-limited void sink
+
+**Question:** Does every seed still show a dormant window at the Phase 1 diameter with the A-prime rule?
+
+**Runs:** 35 (`20261201T124619Z_cc03351c`), 36 (`20261201T124446Z_e3793d6f`), 37 (`20261201T124422Z_bc7d7d52`)
+
+**Log entry:** "2026-12-01 — Rate-limited void sink…" in `docs/EXPERIMENT_LOG.md`
+
+| all | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 260 | 18.3 | [214, 306] | 0 |
+| D in window [mm] | 3 | 1.12 | 0.000418 | [1.12, 1.12] | 0 |
+| onset [h] | 3 | 560 | 27.7 | [491, 629] | 0 |
+| D at end [mm] | 3 | 1.81 | 0.0521 | [1.68, 1.93] | 0 |
+
+![D9](figures/D9.png) ([PDF](figures/D9.pdf))
+
+## D10 — Grid refinement with A-prime: dormant phase converged; late D inflated by a sealed bay
+
+**Question:** Does run 39 at dx 10 um reproduce the dx 20 um seed spread (runs 35-37) in window, D in window, onset and D at 1200 h?
+
+**Runs:** 35 (`20261201T124619Z_cc03351c`), 36 (`20261201T124446Z_e3793d6f`), 37 (`20261201T124422Z_bc7d7d52`), 39 (`20261201T183355Z_d2d52d56`)
+
+**Log entry:** "2026-12-01 — Grid refinement with the rate-limited void sink…" in `docs/EXPERIMENT_LOG.md`
+
+| dx=0.01 | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 1 | 204 | NaN | [NaN, NaN] | 0 |
+| D in window [mm] | 1 | 1.12 | NaN | [NaN, NaN] | 0 |
+| onset [h] | 1 | 528 | NaN | [NaN, NaN] | 0 |
+| D at end [mm] | 1 | 2.35 | NaN | [NaN, NaN] | 0 |
+
+| dx=0.02 | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 260 | 18.3 | [214, 306] | 0 |
+| D in window [mm] | 3 | 1.12 | 0.000418 | [1.12, 1.12] | 0 |
+| onset [h] | 3 | 560 | 27.7 | [491, 629] | 0 |
+| D at end [mm] | 3 | 1.81 | 0.0521 | [1.68, 1.93] | 0 |
+
+Onset is sampled every 48 h (snapshot interval).
+
+![D10](figures/D10.png) ([PDF](figures/D10.pdf))
+
+## D11 — Avascular control with the parents at x = 2.0 / 4.0 mm: Gate 1 window on 2 of 3 seeds
+
+**Question:** With sprouting off and the parents moved, is each seed dormant for 195-325 h at D within 2 % of 1.117 mm?
+
+**Runs:** 40 (`20261201T222016Z_f413a36a`), 41 (`20261201T220941Z_de2acf3c`), 42 (`20261201T222211Z_8d272219`)
+
+**Log entry:** "2026-12-01 — First angiogenesis runs…" in `docs/EXPERIMENT_LOG.md`
+
+| all | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 264 | 63.5 | [106, 422] | 0 |
+| D in window [mm] | 3 | 1.12 | 0.00215 | [1.11, 1.12] | 0 |
+| onset [h] | 3 | 560 | 73.3 | [378, 742] | 0 |
+| D at end [mm] | 3 | 2.54 | 0.232 | [1.97, 3.12] | 0 |
+
+![D11](figures/D11.png) ([PDF](figures/D11.pdf))
+
+## D12 — Angiogenesis restarts growth 312-492 h earlier than the matched avascular control
+
+**Question:** Does growth restart earlier with sprouting on, on at least 2 of 3 seeds? Restart = cells first above 1.5x the 288 h count (researcher decision 2026-12-02).
+
+**Runs:** 40 (`20261201T222016Z_f413a36a`), 41 (`20261201T220941Z_de2acf3c`), 42 (`20261201T222211Z_8d272219`), 43 (`20261201T225008Z_d9148ae7`), 44 (`20261201T223342Z_995b33ff`), 45 (`20261201T223840Z_82b06617`)
+
+**Log entry:** "2026-12-01 — First angiogenesis runs…" in `docs/EXPERIMENT_LOG.md`
+
+Restart = first t with total cells > 1.5 x the count at 288 h.
+
+| seed pair | control restart [h] | angiogenesis restart [h] | earlier by [h] |
+|---|---|---|---|
+| 40 / 43 | 816 | 324 | 492 |
+| 41 / 44 | 828 | 516 | 312 |
+| 42 / 45 | 708 | 348 | 360 |
+
+![D12](figures/D12.png) ([PDF](figures/D12.pdf))
+
+## D13 — Boom-bust: each cell-count crash follows a necrosis wave by ~84 h (lysis of the starved cohort)
+
+**Question:** Is every crash (cells falling > 10 % per 12 h sample) preceded by a necrosis wave (> 2000 new necrotic cells per sample), after loss of perfused sprouts? Mechanism: docs/LITERATURE_NOTES.md 2026-12-02.
+
+**Runs:** 43 (`20261201T225008Z_d9148ae7`), 44 (`20261201T223342Z_995b33ff`), 45 (`20261201T223840Z_82b06617`)
+
+**Log entry:** "2026-12-01 — First angiogenesis runs…" in `docs/EXPERIMENT_LOG.md`
+
+Wave = more than 2000 new necrotic cells between 12 h samples (onset shown, dotted). Bust = consecutive samples each losing more than 10 % of cells (triangle: last sample before the fall).
+
+| run | wave onsets [h] | bust starts [h] | cells lost [%] | lag after last wave [h] |
+|---|---|---|---|---|
+| 43 | 504  732  948  984 | 588   840  1044 | 57  28  32 | 84  108   60 |
+| 44 | 552   900  1116  1152 | 636  672  708  984 | 43  17  39  39 | 84  120  156   84 |
+| 45 | 372   816  1044 | 456   480   900  1152 | 56  34  48  27 | 84  108   84  108 |
+
+![D13](figures/D13.png) ([PDF](figures/D13.pdf))
+

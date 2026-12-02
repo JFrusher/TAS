@@ -43,6 +43,36 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | R_0 | `params.abm.R0` | 0.15 | mm | initial spheroid radius | SPEC.md §2.3 |
 | N_0 | (derived) | 199 | – | hex packing inside R_0 (SPEC: ~150–200) | derived |
 | r_cell | `params.abm.r_cell` | 0.01 | mm | cell radius (20 µm diameter) | [Assumed] |
+| τ_void | `params.abm.tau_void` | 1/k_lys ≈ 33 | h | enclosed-void closing time: each step removes dt/τ_void of the void area | [Assumed — Phase Sweep Range]; gradual necrotic volume loss per [Bull2020]; default ties it to the necrotic dissolution rate k_lys (Phase 2 step 2.0b, D6/D7) |
+| P_in | `params.vasc.P_in` | 3333 | Pa | inlet pressure: y = 0 end of each parent vessel (25 mmHg) | [Owen2009] Table 3; arrangement: researcher decision 2026-12-01 (revised: pressure falls along each parent) |
+| P_out | `params.vasc.P_out` | 2000 | Pa | outlet pressure: y = Ly end of each parent vessel (15 mmHg) | [Owen2009] Table 3 |
+| Q_perfused | `params.vasc.Q_perfused` | 1e-12 | mm³/s | numerical floor for 'carries flow' (O2 source, perfused count): blind sprouts ~1e-19 (round-off), capillary loop ~1e-5 | numerical tolerance, not a physical parameter |
+| H_in | `params.vasc.H_in` | 0.45 | – | inflow discharge haematocrit (uniform under symmetric splitting) | [Owen2009] Table 3 |
+| µ_plasma | `params.vasc.mu_plasma` | 1.2e-3 | Pa·s | plasma viscosity; blood viscosity = µ_plasma·µ_rel(R, H) ([Owen2009] Eqs. 19–21 = [Pries1994] Eqs. 5, 9, 10) | [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; read as 1.2 cP; neither [Pries1994] nor [Pries2001] states a value] |
+| r_min | `params.vasc.r_min` | 1e-3 | mm | smallest radius that carries flow; collapsed radii below it snap to 0 | [Owen2009] Table 3 R_MIN |
+| σ_collapse | `params.vasc.sigma_collapse` | 3.3e3 | Pa | stress that would bring the radius to zero: r_eff = r0·max(0, 1 − σ/σ_collapse) (SPEC 2.4); with the r_min snap, flow actually stops at σ_collapse·(1 − r_min/r0) (0.875 σ_collapse for 8 µm, 0.75 for 4 µm) | [Assumed — Phase Sweep Range 2–8 kPa]: no literature threshold; luminal pressure 25 mmHg [Owen2009], tumour stresses 0.37–8 kPa [Stylianopoulos2012] |
+| τ_crit | `params.vasc.wss_crit` | 0.833 | Pa | wall shear stress below which the pruning timer runs (8.33 dyn/cm²) | [Owen2009] Table 3 (Owen's τ_w = RΔP/L vs Poiseuille rΔP/(2L): factor-2 notation to confirm) |
+| T_prune | `params.vasc.T_prune` | 66.7 | h | time a segment survives under-perfused or collapsed (4000 min) | [Owen2009] Table 3 |
+| k_s | `params.vasc.k_s` | 1.15 | – | shrinking tendency in the adaptation stimulus S = S_h + S_m − k_s ([Owen2009] Eqs. 1–3, reduced [Pries2001] law, conducted stimuli neglected) | [Owen2009] Table 3 |
+| k_p | `params.vasc.k_p` | 1.0 | – | weight of the pressure-dependent WSS set point τ_e(P) in S_h | [Owen2009] Table 3; τ_e(P) = [Owen2009] Eq. 22 = [Pries2001], P in mmHg, τ in dyn/cm², log10 |
+| k_m | `params.vasc.k_m` | 5/3 | – | metabolic stimulus weight, S_m = k_m·log10(Q_ref/(Q·H) + 1) | [Owen2009] Table 3 |
+| τ_ref | `params.vasc.tau_ref` | 0 | dyn/cm² | offset in S_h = log10(τ_w + τ_ref) | [Owen2009] Table 3 |
+| Q_ref | `params.vasc.Q_ref` | 6.667e-4 | mm³/s | metabolic reference flow (4e-5 cm³/min) | [Owen2009] Table 3 |
+| ε_t | `params.vasc.eps_adapt` | 1e-2 | – | adaptation pseudo-time step R ← R(1 + ε_t·S) | [Owen2009] Table 3 uses 1e-4. 1e-2 is a numerical choice: converged radii do not depend on ε_t at a fixed stimulus tolerance (`tests/science/test_radius_adaptation.m`: network radii agree to 1.2e-4 for ε_t = 1e-2 vs 1e-4); 1e-4 needs thousands of iterations per step |
+| R_reltol | `params.vasc.R_reltol` | 1e-4 | – | stop when max \|ΔR/R\| < R_reltol, i.e. \|S\| < R_reltol/ε_t = 0.01 (stricter than Owen's \|S\| < 1); radius error 0.8 % on a single vessel | [Owen2009] Table 3 |
+| R_max | `params.vasc.r_max` | 0.05 | mm | largest adapted radius | [Owen2009] Table 3 R_MAX |
+| – | `params.vasc.adapt_max_iter` | 2e5 | – | iteration cap; hitting it raises `relax_vessel_network:converge` | [Assumed — numerical guard] |
+| K_v | `params.vasc.K_v` | 1e-2 | – | VEGF half-saturation of the sprouting rate dt·p_sprout·v/(v + K_v) ([Owen2009] Eq. 7) | [Assumed — Phase Sweep Range]; Owen's V_sprout = 0.001 is in other VEGF units. Parent vessels see v ≈ 7e-5 during dormancy (run 35), so v ≪ K_v and the rate is dt·p_sprout·v/K_v: only p_sprout/K_v matters. **Decision 2026-12-01: p_sprout/K_v is a Phase 3 phase-diagram axis**; 1e-2 is a labelled default, not a calibration |
+| v_thresh | `params.vasc.v_thresh` | 0 | – | VEGF below which no sprout starts (SPEC 2.4) | [Assumed — 0: the saturating rate needs no threshold] |
+| d_notch | `params.vasc.d_notch` | 0.2 | mm | Delta–Notch exclusion radius around a sprout | [Owen2009] R_ex = 5 lattice sites × 40 µm |
+| T_branch | `params.vasc.T_branch` | 18 | h | branching age: a tip branches only when its sprout is older than this | [Anderson1998] Sect. 4.2, ψ = 0.5 × τ (1.5 days) = 0.75 days |
+| k_branch | `params.vasc.k_branch` | 1/18 | 1/h | branching rate of a mature tip at saturating VEGF, × v/(K_v + v) | [Assumed — Phase Sweep Range 0.01–0.2]: [Anderson1998] P_b is per time step and the step is never stated |
+| r_sprout | `params.vasc.r_sprout` | 4e-3 | mm | radius of a new sprout | [Assumed — capillary scale] |
+| D_tip | `params.vasc.D_tip` | 3.2e-3 | mm²/h | tip random motility (53.3 µm²/min) | [Owen2009] Table 4 |
+| χ_tip | `params.vasc.chi_tip` | 0.256 | mm²/h per unit v | chemotactic coefficient: tip drift χ∇v | [Assumed — Phase Sweep Range]: scale D_tip·γ from [Owen2009] Table 4 (γ = 8e4 µm per Owen VEGF unit; units do not transfer) |
+| r_anast | `params.vasc.r_anast` | 0.02 | mm | anastomosis capture radius ("same lattice site" off-lattice) | [Owen2009] half of the 40 µm lattice spacing |
+| envelope radius | `params.metrics.envelope_radius` | 0.2 | mm | closing radius defining the tumour envelope; open-cavity area = envelope minus enclosed mask (observable only) | [Assumed — measurement scale] (decision 2.0d) |
+| mask closing half-width | derived: 2·`r_cell` (`compute_tumor_masks`) | 0.02 | mm | bridges gaps between cell centres up to ~two cell diameters; 3×3 pixels at dx 20 µm, 5×5 at 10 µm | [Assumed — derived from r_cell] (Phase 2 step 2.0a; evidence in `tests/science/test_mask_grid_independence.m`) |
 | T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
 | c_hyp | `params.abm.c_hyp` | 0.25 | – | hypoxic threshold (~10 mmHg) | [HockelVaupel2001] |
 | c_nec | `params.abm.c_nec` | 0.05 | – | necrotic threshold (~2 mmHg) | [Assumed] |
@@ -60,9 +90,9 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 
 | Symbol | MATLAB field | Value | Unit | Meaning | Source |
 |---|---|---|---|---|---|
-| x_parent | `params.vasc.x_parent` | [0.8, 5.2] | mm | parent vessel x-positions | SPEC.md §2.3 |
+| x_parent | `params.vasc.x_parent` | [2.0, 4.0] | mm | parent vessel x-positions | SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
 | r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
-| p_sprout | `params.vasc.p_sprout` | 0 | 1/h | sprouting off for Gate 1 | SPEC.md §6 |
+| p_sprout | `params.vasc.p_sprout` | 0 (Phase 2 runs: 0.02) | 1/h | maximum sprouting rate per perfused vessel node; 0 = angiogenesis off (Gate 1) | [Owen2009] Table 4 (0.333e-3 /min) |
 
 Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r_anast`, `sigma_collapse`, `T_prune`) are added with the vascular modules that use them.
 
@@ -82,4 +112,4 @@ Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r
 | seed | `params.seed` | uint32(1) | – | `rng(seed, 'twister')` | CLAUDE.md §4 |
 
 ## Citation keys
-All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007.
+All keys resolve in `CITATION.bib`: Folkman1971, Anderson1998, Owen2009, Drasdo2005, Stylianopoulos2012, Grote1977, MacGabhann2004, Jain2014, Greenspan1972, Greenspan1976 (Darcy tissue flow, `src/pde/solve_tissue_pressure.m`), Helmlinger1997, HockelVaupel2001, Mombach2005 (γ sweep range), Holash1999 (host-bed regression, `src/vasculature/update_host_bed.m`), Krogh1919, LeVeque2007, Bull2020 (void closing time), Pries1994 (in vivo blood viscosity law), Pries2001 (read; radius adaptation, not used).

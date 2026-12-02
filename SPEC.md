@@ -49,7 +49,7 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
 ---
 
 ### 2.3 Discrete Tumor Cell ABM Layer (`src/abm/`)
-* **Representation:** Off-lattice center-based agents (or hybrid lattice-occupancy with continuous repulsion forces) initialized as a small avascular spheroid cluster ($R_0 \approx 150\ \mu\text{m}$, ~150–200 cells) at the domain center, surrounded by two parent host vessels at $x = 0.8\text{ mm}$ and $x = 5.2\text{ mm}$.
+* **Representation:** Off-lattice center-based agents (or hybrid lattice-occupancy with continuous repulsion forces) initialized as a small avascular spheroid cluster ($R_0 \approx 150\ \mu\text{m}$, ~150–200 cells) at the domain center, surrounded by two parent host vessels at $x = 2.0\text{ mm}$ and $x = 4.0\text{ mm}$ (0.8/5.2 mm until 2026-12-01: VEGF, decay length 0.23 mm, never reached them; see docs/PHASE2_PLAN.md 2.10).
 * **Cell Phenotypic States:**
   1. **Proliferative (`STATE_PROLIF = 1`):** $c(\mathbf{x}_i) \ge c_{\text{hyp}}$ and local mechanical compressive stress $\sigma_i < \sigma_{\text{arrest}}$. Advances internal cell-cycle timer $\tau_i$; divides when $\tau_i \ge T_{\text{cycle}}$.
   2. **Quiescent / Hypoxic (`STATE_HYPOX = 2`):** $c_{\text{nec}} \le c(\mathbf{x}_i) < c_{\text{hyp}}$ (or stress-arrested). Halts cell-cycle progression and secretes VEGF. Reversible if re-oxygenated.
@@ -69,7 +69,8 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
   4. **Perfusion & Stress-Induced Vessel Collapse (`update_vessel_perfusion.m`):**
      * Connected components linking inlet and outlet parent vessels conduct blood flow (solved via Poiseuille resistor network $\Delta P = R_{\text{hyd}} Q$, where $R_{\text{hyd}} \propto r^{-4}$).
      * **Solid-Stress Feedback:** Local tumor compressive stress $\sigma(\mathbf{x})$ reduces effective vessel radius $r_{\text{eff}} = r_0 \max\left(0, 1 - \frac{\sigma}{\sigma_{\text{collapse}}}\right)$ (`[Jain2014]`, `[Stylianopoulos2012]`).
-     * **Pruning:** Vessel segments with zero perfusion ($Q_v = 0$) or collapsed radius ($r_{\text{eff}} \le r_{\text{min}}$) for longer than $T_{\text{prune}}$ regress and are removed.
+     * **Pruning:** Vessel segments whose wall shear stress stays below $\tau_{\text{crit}}$ (which includes $Q_v = 0$ and collapse) for longer than $T_{\text{prune}}$ regress and are removed (`[Owen2009]`; replaces the original $Q_v = 0$ / $r_{\text{eff}} \le r_{\text{min}}$ rule).
+     * **Radius adaptation (implemented and tested 2026-12-02; not in the time step by researcher decision, see docs/PHASE2_PLAN.md 2.11b):** flowing segments relax to the reduced structural-adaptation equilibrium of `[Owen2009]` Eqs. 1–3 (`[Pries2001]`, conducted stimuli neglected), iterated with flow and stress collapse until max |ΔR/R| < R_reltol (`src/engine/relax_vessel_network.m`).
 
 ---
 
