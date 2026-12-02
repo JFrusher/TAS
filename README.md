@@ -210,7 +210,7 @@ The suite (unit and science tests) passes 65/65 with 100 % line coverage over `s
 <p align="center">
   <img src="docs/readme/kymograph.png" width="850" alt="Kymograph of the dominant cell state against distance from the tumour centroid and time for runs 43-45.">
 </p>
-<p align="center"><sub><b>Kymograph</b>: the most numerous cell state at each distance from the centroid (20 µm bins) and snapshot (48 h). Black: R<sub>eff</sub> of the closed tumour mass. After each network collapse, a necrotic core opens (run 43, 528–576 h, r ≲ 0.8 mm) and is cleared at the next crash. Cells extend well beyond R<sub>eff</sub> (to ~3 mm): these are cells outside the closed mass.</sub></p>
+<p align="center"><sub><b>Kymograph</b>: the most numerous cell state at each distance from the centroid (40 µm bins, 2 dx) and snapshot (48 h). Black: R<sub>eff</sub> of the closed tumour mass. After each network collapse, a necrotic core opens (run 43, 528–576 h, r ≲ 0.8 mm) and is cleared at the next crash. Cells extend well beyond R<sub>eff</sub> (to ~3 mm): these are cells outside the closed mass.</sub></p>
 
 **Mechanism of the boom and bust.** Deterministic replays of runs 44 and 45 (bitwise equal to the
 recorded snapshots) show that no flowing sprout ever reaches the pruning shear stress (largest 0.34 Pa

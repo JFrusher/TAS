@@ -31,8 +31,8 @@ tmax = max(arrayfun(@(s) max(s.t), series));
 hb = patch([0 tmax tmax 0], [1 1 2 2], [0.9 0.9 0.9], 'edgecolor', 'none');
 h = zeros(1, numel(series));
 for k = 1:numel(series), h(k) = plot(series(k).t, series(k).D, sty{k}{:}); end
-xlabel('t [h]'); ylabel('D = 2 R_{eff} [mm]'); title('diameter (grey: Gate 1 band 1-2 mm)'); grid on; box on;
-legend([h hb], [labels, {'Gate 1 band'}], 'location', 'northwest');
+xlabel('t [h]'); ylabel('D = 2 R_{eff} [mm]'); title('diameter (grey: 1-2 mm band)'); grid on; box on;
+legend([h hb], [labels, {'1-2 mm band'}], 'location', 'northwest');
 subplot(1, 2, 2); hold on;
 for k = 1:numel(series)
     t = series(k).t; dR = 1e3 * diff(series(k).D / 2) ./ diff(t);
