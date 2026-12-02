@@ -41,11 +41,12 @@ or through survival signals other than shear, the model cannot say.
 
 \section{Limitations}
 \label{sec:disc-limitations}
+The limitations follow mostly from the assumptions of \cref{sec:assumptions}.
 \begin{itemize}
-  \item \textbf{Two dimensions.} The domain is a slice. Diffusion from a line source decays differently
+  \item \textbf{Two dimensions} (\cref{ass:2d}). The domain is a slice. Diffusion from a line source decays differently
         from a point source in three dimensions, a 2D network has fewer paths around a closed vessel,
         and the dormant size should be compared with spheroids as an equivalent diameter, not directly.
-  \item \textbf{Assumed parameters.} Many rates and thresholds are assumed or sweep values
+  \item \textbf{Assumed parameters} (\cref{ass:params}). Many rates and thresholds are assumed or sweep values
         (\cref{app:parameters}); among them the oxygen transfer coefficients, the necrotic threshold,
         the cell mechanics and the chemotactic coefficient. The regime map tests the sensitivity to some
         of them, not all.
@@ -56,13 +57,16 @@ or through survival signals other than shear, the model cannot say.
         radius. Once bays of the boundary seal and reopen, $\Reff$ jumps for a step
         (\cref{sec:void-rule-history,sec:res-grid}), so diameters late in a run are less reliable than
         cell counts.
-  \item \textbf{Necrotic cavities.} Voids close at a rate set by necrotic dissolution, a choice settled by
+  \item \textbf{Necrotic cavities} (\cref{ass:tissue}). Voids close at a rate set by necrotic dissolution, a choice settled by
         recorded experiments (\cref{sec:void-rule-history}) rather than measured.
-  \item \textbf{Oxygen delivery by flow alone.} A vessel supplies oxygen only while it carries flow,
-        and haematocrit is the same in every segment. There is no partial delivery and no haematocrit
+  \item \textbf{Oxygen delivery by flow alone} (\cref{ass:o2-flow}). A vessel supplies oxygen only while
+        it carries flow, thin sprouts supply as much as parent vessels, and haematocrit is the same in
+        every segment. There is no partial delivery and no haematocrit
         splitting at junctions.
   \item \textbf{Domain size.} Run~43 reached the edge of the \SI{6}{\milli\metre} domain at
         \SI{1061}{\hour}, so late vascular growth is limited by the box.
+  \item \textbf{Uniform cells} (\cref{ass:cells}). Every cell follows the same rules, so the model
+        has no clonal selection, for instance of cells that tolerate hypoxia.
   \item \textbf{Replicates.} Most conditions have three seeds, enough to separate the effect of
         $\gammat$ but not to resolve small differences, such as the grid-refinement window
         (\cref{sec:res-grid}).

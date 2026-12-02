@@ -1,6 +1,6 @@
 %% ============================================================================
 %% report/glossary.tex
-%% Abbreviations, glossary terms and the list of symbols.
+%% Abbreviations and glossary terms. Symbols: Appendix D (sec:symbols-master).
 %% Use \gls{key} in the text (first use expands abbreviations); \glspl{key} for plurals.
 %% Symbol units follow config/default_params.m and docs/PARAMETER_TABLE.md.
 %% ============================================================================
@@ -37,37 +37,3 @@
   description={fusion of a sprout tip with another vessel or sprout, closing a perfusable loop}}
 \newglossaryentry{host-bed}{name={host capillary bed},
   description={pre-existing host microvasculature supplying oxygen, which regresses irreversibly under the tumour footprint}}
-
-%% ---- Symbols (unit in the `symbol' field; printed by the symbolunits style) -
-\newglossaryentry{sym-c}{type=symbols, sort={c}, name={\ensuremath{\Oxy}},
-  description={oxygen concentration, normalised by vessel oxygen}, symbol={--}}
-\newglossaryentry{sym-v}{type=symbols, sort={v}, name={\ensuremath{\Vegf}},
-  description={VEGF concentration (normalised)}, symbol={--}}
-\newglossaryentry{sym-Dc}{type=symbols, sort={Dc}, name={\ensuremath{\Dc}},
-  description={oxygen diffusivity in tissue}, symbol={\si{\milli\metre\squared\per\hour}}}
-\newglossaryentry{sym-Dv}{type=symbols, sort={Dv}, name={\ensuremath{\Dv}},
-  description={VEGF diffusivity}, symbol={\si{\milli\metre\squared\per\hour}}}
-\newglossaryentry{sym-chyp}{type=symbols, sort={chyp}, name={\ensuremath{\chyp}},
-  description={hypoxic threshold}, symbol={--}}
-\newglossaryentry{sym-cnec}{type=symbols, sort={cnec}, name={\ensuremath{\cnec}},
-  description={anoxic (necrotic) threshold}, symbol={--}}
-\newglossaryentry{sym-Tnec}{type=symbols, sort={Tnec}, name={\ensuremath{\Tnec}},
-  description={anoxia duration before necrosis}, symbol={\si{\hour}}}
-\newglossaryentry{sym-Tcycle}{type=symbols, sort={Tcycle}, name={\ensuremath{\Tcycle}},
-  description={cell-cycle duration}, symbol={\si{\hour}}}
-\newglossaryentry{sym-rcell}{type=symbols, sort={rcell}, name={\ensuremath{\rcell}},
-  description={cell radius}, symbol={\si{\milli\metre}}}
-\newglossaryentry{sym-Reff}{type=symbols, sort={Reff}, name={\ensuremath{\Reff}},
-  description={effective tumour radius, $\sqrt{A/\pi}$ from the enclosed area $A$}, symbol={\si{\milli\metre}}}
-\newglossaryentry{sym-gamma}{type=symbols, sort={gamma}, name={\ensuremath{\gammat}},
-  description={tissue surface-tension coefficient in the Laplace--Young boundary pressure}, symbol={\si{\milli\metre\cubed\per\hour}}}
-\newglossaryentry{sym-kappa}{type=symbols, sort={kappa}, name={\ensuremath{\kappa}},
-  description={boundary curvature}, symbol={\si{\per\milli\metre}}}
-\newglossaryentry{sym-sigma}{type=symbols, sort={sigma}, name={\ensuremath{\sigma}},
-  description={compressive cell stress}, symbol={\si{\pascal}}}
-\newglossaryentry{sym-sigarrest}{type=symbols, sort={sigmaarrest}, name={\ensuremath{\sigarrest}},
-  description={compressive stress at which proliferation arrests}, symbol={\si{\pascal}}}
-\newglossaryentry{sym-dx}{type=symbols, sort={dx}, name={\ensuremath{\dx}},
-  description={grid spacing}, symbol={\si{\milli\metre}}}
-\newglossaryentry{sym-dt}{type=symbols, sort={dt}, name={\ensuremath{\dtbio}},
-  description={biological time step}, symbol={\si{\hour}}}

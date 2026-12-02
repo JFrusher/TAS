@@ -42,6 +42,48 @@ run can continue from an invalid state.
   \label{fig:architecture}
 \end{figure}
 
+\section{Model assumptions}
+\label{sec:assumptions}
+The model rests on the following assumptions. \Cref{sec:disc-limitations} discusses what each one
+costs.
+\begin{assumption}[Two-dimensional tissue]
+  \label{ass:2d}
+  The tissue is a thin slice: cells, fields and vessels live in one plane, and the third dimension
+  enters only through the parameters.
+\end{assumption}
+\begin{assumption}[Quasi-steady oxygen]
+  \label{ass:o2-steady}
+  Oxygen reaches steady state within each step, since it relaxes in about \SI{4.5}{\second} against a
+  step of \SI{0.5}{\hour} (\cref{sec:oxygen}).
+\end{assumption}
+\begin{assumption}[Uniform cells]
+  \label{ass:cells}
+  All tumour cells share one parameter set. A cell's state depends only on the oxygen in its pixel,
+  its own compressive stress and its anoxia timer; there is no genetic or epigenetic heterogeneity.
+\end{assumption}
+\begin{assumption}[Tissue as a viscous liquid]
+  \label{ass:tissue}
+  On time scales of hours the tumour body behaves as an incompressible liquid with a surface tension:
+  area freed by necrosis is closed by Darcy flow, and enclosed voids close at the rate of necrotic
+  dissolution (\cref{sec:tissue-flow}).
+\end{assumption}
+\begin{assumption}[Oxygen delivery by flow]
+  \label{ass:o2-flow}
+  A vessel segment releases oxygen only while it carries flow, at the same permeability whatever its
+  radius, and haematocrit is the same in every flowing segment.
+\end{assumption}
+\begin{assumption}[Host tissue]
+  \label{ass:host}
+  The host capillary bed supplies oxygen outside the tumour and regresses irreversibly under the tumour
+  footprint. The two parent vessels are fixed, with pressures of \SI{25}{mmHg} and \SI{15}{mmHg} held at
+  their ends.
+\end{assumption}
+\begin{assumption}[Parameters]
+  \label{ass:params}
+  Where no measurement exists, a rate or threshold is assumed and labelled as such in
+  \cref{app:parameters}; the most influential of them are swept rather than fixed.
+\end{assumption}
+
 \section{Spatial domain and discretisation}
 \label{sec:domain}
 The domain is a \SI{6}{\milli\metre} square, discretised into $300 \times 300$ square pixels of side
@@ -147,7 +189,13 @@ it is mapped to measured aggregate rounding through $\gammat = (\sigma/\eta)R^{2
 which places the neural-retina value at \SI{1.8e-4}{\milli\metre\cubed\per\hour}; the default
 \SI{3e-5}{\milli\metre\cubed\per\hour} is the smallest tested value that gives a dormant window of at least \SI{200}{\hour}, and the explicit
 step is stable below $\gammat_{\max} = \ell_{s}^{3}\e^{3/2}/(3^{3/2}\dtbio) \approx \SI{3.7e-4}{\milli\metre\cubed\per\hour}$
-(\cref{eq:code-gamma-max}). The flow acts on the main body only, so a shed cell moves by mechanics alone.
+(\cref{eq:code-gamma-max}).
+
+\paragraph{Detached cells.} The flow acts on the main body only: a cell that breaks off the boundary
+moves by contact mechanics alone. Without this rule one run (Q) crashed once cells began to detach.
+Rerun on the same seed with the rule, its diameter series is bitwise identical for all 48 samples up to
+\SI{564}{\hour} and first differs at \SI{576}{\hour}, the time of the first detached cell
+(\decision{D3}), so the rule changes nothing before shedding starts.
 
 \subsection{Development of the void rule}
 \label{sec:void-rule-history}
@@ -264,6 +312,55 @@ the timer reaches $T_{\mathrm{prune}} = \SI{66.7}{\hour}$ \parencite{Owen2009}
 (\repofile{src/vasculature/adapt_vessel_radii.m}) but left out of the time step, for the reasons given
 in \cref{sec:res-boom-bust}.
 
+\section{Numerical implementation}
+\label{sec:numerics}
+\paragraph{Solvers.} Every field is found by a sparse direct solve of a linear system that is rebuilt
+each step from the current cells and vessels. The oxygen system (\cref{eq:oxygen}) is linear in
+$\Oxy$, with non-negative uptake and supply; its matrix is therefore an M-matrix, and
+$0 \le \Oxy \le \cblood$ holds without clipping. \gls{vegf} uses one backward-Euler step
+(\cref{eq:vegf}), which is unconditionally stable. The tissue-flow potential (\cref{eq:darcy}) is a
+Poisson problem with Dirichlet data on the tumour boundary, and the vessel pressures solve the
+Kirchhoff balance of \cref{eq:poiseuille} with fixed pressures at the ends of the parent vessels
+(\repofile{src/vasculature/solve_vessel_flow.m}). The only explicit update with a stability limit is the
+curvature term of the tissue flow, stable for $\gammat < \gammat_{\max}$ (\cref{sec:tissue-flow}).
+Contact mechanics is relaxed by ten Jacobi sweeps per step, each over the pairs found by a cell-list
+search with bins one interaction range wide (\repofile{src/abm/find_neighbor_pairs.m}).
+
+\paragraph{Guards.} The code checks the conditions that the methods above rely on and stops the run
+with a named error when one fails (\cref{tab:guards}), rather than clipping or continuing. A run that
+stops this way records itself as crashed, with its last valid state (\cref{sec:runrecords}).
+\begin{table}[tbp]
+  \centering
+  \caption[Error guards]{Conditions checked at run time. Each stops the run with the named error.}
+  \label{tab:guards}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    Error & Condition \\
+    \midrule
+    \texttt{step\_oxygen\_pde:noSource} & no oxygen source anywhere (the problem would be singular) \\
+    \texttt{step\_oxygen\_pde:bounds} & oxygen not finite or outside $[0, \cblood]$ \\
+    \texttt{step\_vegf\_pde:bounds} & \gls{vegf} not finite or negative \\
+    \texttt{apply\_tissue\_flow:tensionUnstable} & $\gammat > \gammat_{\max}$, the explicit stability bound \\
+    \texttt{solve\_tissue\_pressure:edge} & the tumour mask touches the domain edge \\
+    \texttt{solve\_tissue\_pressure:sinkOutside} & a flow sink lies outside the tumour \\
+    \texttt{project\_cells\_to\_grid:outside} & a cell centre has left the domain \\
+    \texttt{compute\_solid\_stress:coincident} & two cell centres coincide \\
+    \texttt{solve\_vessel\_flow:bc}, \texttt{:bcNode} & missing, non-finite or invalid boundary pressures \\
+    \texttt{solve\_vessel\_flow:length} & a vessel segment of zero length \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Randomness.} One Mersenne-Twister stream, seeded once at the start of a run
+(\repofile{src/engine/set_sim_rng.m}), drives every random choice: initial cycle ages, division
+directions, sprout initiation, tip noise and branching. Its state is part of every checkpoint, so a
+resumed run draws the same numbers as an uninterrupted one (\cref{sec:runrecords}).
+
+\paragraph{Cost.} A \SI{1200}{\hour} run on the $300 \times 300$ grid takes 2\,400 steps and about
+\SI{2.5}{\hour} on one machine (run~40), or about \SI{3.75}{\second} per step.
+\TODO{Share of each step taken by the field solves, mechanics and vessels (profile pending).}
+
 \section{Observables}
 \label{sec:observables}
 \begin{definition}[Effective radius and dormant window]
@@ -277,7 +374,64 @@ in \cref{sec:res-boom-bust}.
   (\cref{eq:code-modes}). The instability onset is the first snapshot with $\max_{l \ge 2} A_{l} > 0.1$, and
   the dominant mode is the $l$ attaining that maximum.
 \end{definition}
-\TODO{Shedding and the regime-map observables, once implemented.}
+\begin{definition}[Restart]
+  \label{def:restart}
+  Growth restarts at the first time the total cell count exceeds 1.5 times its value at
+  \SI{288}{\hour}, inside the dormant plateau of every run. This measure replaced the end of the dormant
+  window, which cannot score runs whose growth resumes before a window is accepted; the factor and
+  reference time are a researcher decision, made after the angiogenesis runs and recorded with them
+  (\decision{D12}).
+\end{definition}
+\begin{definition}[Crash and necrosis wave]
+  \label{def:crash}
+  On the \SI{12}{\hour} sample grid, a crash is a fall of more than \SI{10}{\percent} in the total cell
+  count between consecutive samples, and a necrosis wave is a gain of more than 2\,000 necrotic cells
+  between consecutive samples (\decision{D13}).
+\end{definition}
+\TODO{Shed-cell observables, once implemented.}
+
+\section{Regime map design}
+\label{sec:regime-design}
+The regime map asks which combination of transport, angiogenic drive and vessel mechanics decides
+whether a tumour stays dormant, switches briefly or breaks out. Each parameter set is reduced to three
+dimensionless groups:
+\begin{equation}
+  \mathrm{Da}_{\mathrm{O_2}} = \frac{k_{c}L_{0}^{2}}{\Dc} = \Bigl(\frac{L_{0}}{\ell}\Bigr)^{2}, \qquad
+  \Pi_{\mathrm{VEGF}} = \frac{p_{\mathrm{sprout}}}{K_{v}}\,\hat{v}_{\mathrm{par}}\,\Tcycle, \qquad
+  \Pi_{\sigma} = \frac{\sigarrest}{\sigma_{\mathrm{collapse}}},
+  \label{eq:groups}
+\end{equation}
+with $L_{0} = \SI{1}{\milli\metre}$ the size of a dormant tumour. $\mathrm{Da}_{\mathrm{O_2}}$ compares
+oxygen consumption with diffusion over that size; at the defaults it is about 111, so oxygen cannot
+reach the core of a millimetre-sized tumour without vessels. $\Pi_{\mathrm{VEGF}}$ is the expected number
+of sprouts started per cell cycle at a parent vessel, with $\hat{v}_{\mathrm{par}}$ the steady \gls{vegf}
+at the parent vessels per unit secretion. Below saturation the sprouting rate of \cref{eq:sprout} depends
+on $p_{\mathrm{sprout}}$ and $K_{v}$ only through their ratio, which is why the ratio is the angiogenic
+axis (a researcher decision). $\Pi_{\sigma}$ compares the stress that arrests cells with the stress that
+closes vessels; at the defaults it is about 1.8, so a vessel closes at a lower stress than the one
+that stops the cells around it dividing.
+
+\paragraph{Sweep.} The first map varies $p_{\mathrm{sprout}}/K_{v}$ and $\sigma_{\mathrm{collapse}}$
+(\SIrange{2}{8}{\kilo\pascal}) over four levels each, with three seeds per point: 48 recorded runs of
+\SI{1200}{\hour}. The other groups stay at their defaults; $\gammat$, the branching rate and
+$\tau_{\mathrm{void}}$ are the next axes once the first map shows where the boundaries lie.
+\TODO{Levels of $p_{\mathrm{sprout}}/K_{v}$; the value of $\hat{v}_{\mathrm{par}}$.}
+\TODO{The sweep uses an \SI{8}{\milli\metre} domain ($400 \times 400$ pixels), since run~43 reached the
+edge of the \SI{6}{\milli\metre} box, and oxygen release weighted by vessel radius; update
+\cref{sec:domain,ass:o2-flow} when these are in the code.}
+
+\paragraph{Regimes.} Each run is assigned one of three regimes from its trajectory up to
+\SI{1200}{\hour}:
+\begin{description}
+  \item[Dormant plateau] no perfused new vessels, and the tumour stays at its avascular plateau.
+  \item[Aborted switch] sprouts form but perfusion fails or collapses under stress, so the tumour stays
+        near the plateau or alternates between growth and loss (boom and bust, \cref{def:crash}).
+  \item[Vascular breakout] perfused new vessels reach the core and growth continues past the plateau
+        (\cref{def:restart}).
+\end{description}
+Size is measured by cell count and closed area rather than $\Reff$, which jumps when bays seal
+(\cref{sec:disc-limitations}).
+\TODO{Thresholds of the classifier, once implemented.}
 
 \section{Verification strategy}
 \label{sec:verification}

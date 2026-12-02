@@ -14,6 +14,12 @@ theory; the vessel network conserves flow at every junction to \num{4.9e-14} of 
 identical parameters and seed give bitwise-identical runs, with and without angiogenesis, also across
 a kill and restart.
 
+A vessel closes once the cell stress around it exceeds $\sigma_{\mathrm{collapse}}$, and the flow
+diverts through the remaining branches (\repofile{tests/science/test_vessel_collapse.m}). With
+angiogenesis on, two runs with the same seed grow bitwise-identical networks (314 sprout nodes after
+\SI{20}{\hour}), and a different seed grows a different one
+(\repofile{tests/science/test_seed_determinism.m}).
+
 \section{Avascular dormancy}
 \label{sec:res-dormancy}
 
@@ -77,25 +83,8 @@ The same comparison with the instant void sink gave \SI{276}{\hour} against \SI{
   \label{fig:d10}
 \end{figure}
 
-\subsection{Detached cells}
-\label{sec:res-shedding}
-Cells that break off the boundary are moved by contact mechanics only, not by the tissue flow of the
-main body (\cref{sec:tissue-flow}). Before this rule, one run (Q) crashed once cells began to detach. Rerun on the same seed with the rule, its diameter
-series is bitwise identical for all 48 samples up to \SI{564}{\hour} and first differs at
-\SI{576}{\hour}, the time of the first detached cell (\decision{D3}). The rule therefore changes
-nothing before shedding starts.
-
 \section{The angiogenic switch}
 \label{sec:res-switch-section}
-
-\subsection{Flow, collapse and determinism of the network}
-\label{sec:res-network-checks}
-The Poiseuille network conserves flow at every junction to \num{4.9e-14} of the largest flow
-(\repofile{tests/science/test_poiseuille_network.m}). A vessel closes once the cell stress around it
-exceeds $\sigma_{\mathrm{collapse}}$ and the flow diverts through the remaining branches
-(\repofile{tests/science/test_vessel_collapse.m}). With angiogenesis on, two runs with the same seed
-grow bitwise-identical networks (314 sprout nodes after \SI{20}{\hour}), and a different seed grows a
-different one (\repofile{tests/science/test_seed_determinism.m}).
 
 \subsection{The avascular control with the parent vessels moved}
 \label{sec:res-control}
@@ -126,9 +115,7 @@ $D = 1.04$--\SI{1.11}{\milli\metre}.
 
 The planned measure of the restart, the end of the dormant window, cannot score these runs: growth
 resumes before the window detector accepts a window, and the diameter jumps when a bay of the tumour
-seals or reopens. The restart is therefore measured from the cell count, as the first time the total
-exceeds 1.5 times the count at \SI{288}{\hour} (a researcher decision, made after the runs and
-recorded with them). By this measure angiogenesis restarts growth on every seed, 492, 312 and
+seals or reopens. The restart is therefore measured from the cell count (\cref{def:restart}). By this measure angiogenesis restarts growth on every seed, 492, 312 and
 \SI{360}{\hour} earlier than the matched control (324, 516 and \SI{348}{\hour} against 816, 828 and
 \SI{708}{\hour}; \cref{fig:d12}; \decision{D12}). Run~43 stopped at \SI{1061}{\hour} when the tumour,
 growing along the corridor between the parent vessels, reached the edge of the
@@ -149,9 +136,8 @@ supports a larger tumour.
   \centering
   \includegraphics[width=\textwidth]{D12.pdf}
   \caption[Angiogenesis against the matched avascular control]{Total cells against time for each
-    seed, angiogenesis (orange) against the matched control (blue), with the restart marked (top), and
-    perfused sprout segments in the angiogenesis run (bottom). Restart: first time the cell count
-    exceeds 1.5 times its value at \SI{288}{\hour}.}
+    seed, angiogenesis (orange) against the matched control (blue), with the restart
+    (\cref{def:restart}) marked (top), and perfused sprout segments in the angiogenesis run (bottom).}
   \label{fig:d12}
 \end{figure}
 
@@ -159,8 +145,7 @@ supports a larger tumour.
 \label{sec:res-boom-bust}
 After the restart the vascular tumours do not grow steadily. They expand and then lose 17--57\,\% of
 their cells within a few samples, repeatedly (\cref{fig:d13}; \decision{D13}). All 11 crashes on
-runs 43--45 (cells falling by more than 10\,\% between \SI{12}{\hour} samples) follow a necrosis wave
-(more than 2\,000 new necrotic cells between samples). The first crash after each wave comes 60 to
+runs 43--45 follow a necrosis wave (\cref{def:crash}). The first crash after each wave comes 60 to
 \SI{108}{\hour} after the wave begins, most often \SI{84}{\hour} (5 of 8). The other three are later
 losses from the same dying cohort, at 108 to \SI{156}{\hour}. The lag matches the time needed to lyse
 the dead cells, since a necrotic cell is removed once its area has shrunk to 0.09 of the original at

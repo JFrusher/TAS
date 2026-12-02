@@ -247,26 +247,11 @@
 \crefname{equation}{Equation}{Equations}
 
 %% ---------------------------------------------------------------------------
-%% 16. Glossary, abbreviations and list of symbols (glossaries-extra, no external indexer)
+%% 16. Glossary and abbreviations (glossaries-extra, no external indexer)
 %% ---------------------------------------------------------------------------
-\usepackage[abbreviations, symbols, toc, nogroupskip, nopostdot=false]{glossaries-extra}
+\usepackage[abbreviations, toc, nogroupskip, nopostdot=false]{glossaries-extra}
 \setabbreviationstyle{long-short}
 \makenoidxglossaries
-% Symbols list: Symbol | Description | Unit (the unit is stored in the entry's `symbol' field).
-\newglossarystyle{symbolunits}{%
-  \setglossarystyle{long3col}%
-  \renewenvironment{theglossary}%
-    {\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}
-                         >{\raggedright\arraybackslash}p{0.60\textwidth}
-                         >{\raggedright\arraybackslash}p{0.18\textwidth}@{}}}%
-    {\end{longtable}}%
-  \renewcommand*{\glossaryheader}{%
-    \toprule\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\\midrule\endhead
-    \bottomrule\endfoot}%
-  \renewcommand*{\glossentry}[2]{%
-    \glstarget{##1}{\glossentryname{##1}} & \glossentrydesc{##1} & \glossentrysymbol{##1}\tabularnewline}%
-  \renewcommand*{\subglossentry}[3]{\glossentry{##2}{##3}}%
-}
 % Entries are read at the end of this file (section 19): they use the notation macros of section 17.
 
 %% ---------------------------------------------------------------------------
