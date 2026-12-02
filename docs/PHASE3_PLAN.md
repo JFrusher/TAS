@@ -6,7 +6,7 @@ plus the items deferred from Phase 2. Same rules as Phase 2: literature basis fi
 test, science test where physics changes; recorded runs only through `experiments/`.
 
 ## 3.0 Carry-over fixes (before any sweep)
-- [ ] **Domain size.** Run 43 reached the y = Ly edge at 1061 h (`project_cells_to_grid:outside`): a 6 mm
+- [x] **Domain size.** Done 2026-12-02: Lx = Ly = 8 mm, parents at x = 3 / 5 mm. Run 43 reached the y = Ly edge at 1061 h (`project_cells_to_grid:outside`): a 6 mm
   domain is too small for vascular growth to 1200 h. Options: (a) larger domain (8–10 mm; cost grows with
   Nx·Ny, run 40 took 2.5 h at 300²); (b) keep 6 mm and treat edge contact as a censored end point.
   **Decision (researcher, 2026-12-02): 8 mm domain** (Lx = Ly = 8 mm, 400² at dx 20 µm, ~2× runtime). The
@@ -14,9 +14,9 @@ test, science test where physics changes; recorded runs only through `experiment
 - [ ] **Late size from cells and A_closed, not the hole-filled D** (runs 39, D10): D includes sealed bays.
   Add the seal-flicker filter (run 34: a channel at the closing width seals and unseals on alternate
   steps), e.g. a time filter or hysteresis on the enclosed mask.
-- [ ] **VEGF uptake by tip cells** (deferred in 2.9; SPEC §2.4 lists it): needs a second vessel map in
+- [x] **VEGF uptake by tip cells** Done 2026-12-02: VEGF uptake uses every vessel node (blind sprouts and tips included), radius-weighted ([Anderson1998] endothelial uptake); O2 supply uses perfused nodes only. Originally: (deferred in 2.9; SPEC §2.4 lists it): needs a second vessel map in
   `step_vegf_pde`. Literature basis: [Owen2009] VEGF consumption by vessels.
-- [ ] **O2 release: radius weighting.** Checked 2026-12-02 against [Owen2009] Eq. (5): the vessel source is
+- [x] **O2 release: radius weighting.** Done 2026-12-02 (`compute_vessel_source_map`, weight r_eff/r0_vessel; `tests/science/test_vessel_radius_supply.m`: a 4 µm sprout delivers 0.61× a parent at the default P_c, 0.40× in the transfer-limited limit, both as the line-source solution predicts). Checked 2026-12-02 against [Owen2009] Eq. (5): the vessel source is
   2πR·P_c·(C_blood − C) with C_blood ∝ haematocrit, and a vessel with zero flow has zero haematocrit and
   "cannot deliver oxygen" (p. 694); haematocrit splits symmetrically, so every flowing vessel has H_in. So
   Owen's source is also on/off by flow: our binary switch, and the boom–bust it drives (D13), is faithful.

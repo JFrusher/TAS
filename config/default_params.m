@@ -31,12 +31,12 @@ function params = default_params()
 % ========================================================================
 
 % --- domain ------------------------------------------------------------------
-params.domain.Lx = 6.0;                 % domain width [mm] (SPEC 2.1)
-params.domain.Ly = 6.0;                 % domain height [mm]
+params.domain.Lx = 8.0;                 % domain width [mm]; SPEC 2.1 had 6 mm, enlarged 2026-12-02 (run 43 reached the edge at 1061 h)
+params.domain.Ly = 8.0;                 % domain height [mm]
 params.domain.dx = 0.02;                % grid spacing [mm] (20 um)
 params.domain.dy = 0.02;                % grid spacing [mm] (must equal dx)
-params.domain.Nx = round(params.domain.Lx / params.domain.dx);   % [-] 300
-params.domain.Ny = round(params.domain.Ly / params.domain.dy);   % [-] 300
+params.domain.Nx = round(params.domain.Lx / params.domain.dx);   % [-] 400
+params.domain.Ny = round(params.domain.Ly / params.domain.dy);   % [-] 400
 
 % --- time --------------------------------------------------------------------
 params.time.t_end         = 1200;       % horizon [h] (~50 days, SPEC 5.2)
@@ -77,7 +77,7 @@ params.abm.E_cell       = 1.0e3;        % cell elastic modulus for stress readou
 params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation arrest [Pa] [Helmlinger1997]
 
 % --- vasculature (Phase 1: parent vessels only) ------------------------------
-params.vasc.x_parent  = [2.0, 4.0];     % parent host vessel x-positions [mm]; SPEC 2.3 had 0.8/5.2, moved 2026-12-01 so VEGF reaches them (gap to the dormant edge ~0.45 mm = 2 VEGF decay lengths)
+params.vasc.x_parent  = [3.0, 5.0];     % parent host vessel x-positions [mm]: 1 mm either side of the centre (gap to the plateau edge ~0.45 mm = 2 VEGF decay lengths); was [2, 4] in the 6 mm domain, SPEC 2.3 had 0.8/5.2
 params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
 params.vasc.p_sprout  = 0;              % maximum sprouting rate per vessel node [1/h]; 0 = angiogenesis off (Gate 1); Phase 2 runs: 0.02 (0.333e-3 /min) [Owen2009] Table 4
 params.vasc.K_v       = 1e-2;           % VEGF half-saturation for sprouting [-] [Assumed — Phase Sweep Range]; during dormancy v << K_v, so only p_sprout/K_v matters: a Phase 3 phase-diagram axis (researcher decision 2026-12-01)

@@ -63,6 +63,18 @@ a unit test of every branch, a science test against an analytical limit, and one
 The literature for k_apo, K_cyc and k_reg is to be found and verified. No value or citation is added
 until it is checked. Values without a source are labelled `[Assumed — Phase Sweep Range]`.
 
+**Literature check (2 Dec 2026):**
+- Alarcón et al. 2003 (J Theor Biol 225:257, DOI 10.1016/S0022-5193(03)00244-3), cell rules in §3.1 read: cells below an
+  O2 threshold go quiescent and the cycle length is fixed. It gives no rate law for an O2-dependent cycle,
+  and no apoptosis rate. So it does not supply K_cyc or k_apo.
+- [Holash1999] (abstract): co-opted host vessels regress, and the tumour becomes secondarily avascular.
+  This is a qualitative basis for the regression rule only. The abstract gives no time scale.
+- [Holmgren1995]: dormancy as proliferation balanced by apoptosis. Qualitative basis for k_apo.
+- Macklin et al. 2012 (DOI 10.1016/j.jtbi.2012.02.002) has a calibrated apoptosis rate. Its parameter table was not
+  reachable, so it is not cited.
+- Outcome: k_apo, K_cyc and k_reg take the §6 defaults, labelled `[Assumed — Phase Sweep Range]`. The
+  qualitative rules cite [Holmgren1995] and [Holash1999].
+
 ### 1.3 Final-model baseline and ablations
 - **Baseline:** avascular × 5 seeds and vascular × 5 seeds, at 8 mm with every mechanism on (10 runs).
 - **Ablations:**

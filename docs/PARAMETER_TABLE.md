@@ -8,7 +8,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 
 | Symbol | MATLAB field | Value | Unit | Meaning | Source |
 |---|---|---|---|---|---|
-| L_x, L_y | `params.domain.Lx`, `.Ly` | 6.0 | mm | domain size | SPEC.md §2.1 |
+| L_x, L_y | `params.domain.Lx`, `.Ly` | 8.0 | mm | domain size | SPEC.md §2.1 had 6 mm; 8 mm from 2026-12-02 (researcher decision; run 43 reached the 6 mm edge at 1061 h) |
 | Δx, Δy | `params.domain.dx`, `.dy` | 0.02 | mm | grid spacing (≈ one cell diameter) | SPEC.md §2.1 |
 | N_x, N_y | `params.domain.Nx`, `.Ny` | 300 | – | grid cells (derived L/Δx) | derived |
 | T_end | `params.time.t_end` | 1200 | h | horizon (~50 d) | SPEC.md §5.2 |
@@ -23,7 +23,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 |---|---|---|---|---|---|
 | D_c | `params.pde.D_c` | 7.2 (= 2.0e-9 m²/s) | mm²/h | O2 diffusivity in tumor tissue | [Grote1977] |
 | c_blood | `params.pde.c_blood` | 1 | – | vessel O2 (normalization) | definition |
-| P_c | `params.pde.P_c` | 1.0e4 | 1/h | parent-vessel O2 transfer coeff. (permeability × S/V) | [Assumed] |
+| P_c | `params.pde.P_c` | 1.0e4 | 1/h | O2 transfer coeff. (permeability × S/V) of a vessel of radius r0_vessel; a vessel of radius r_eff transfers P_c·r_eff/r0_vessel ([Owen2009] Eq. 5, 2πR) | [Assumed] |
 | P_host | `params.pde.P_host` | 500 | 1/h | host capillary-bed O2 supply; zero in grid cells holding a tumor cell | [Assumed] |
 | λ_c,host | `params.pde.lambda_c_host` | 100 | 1/h | host tissue O2 consumption (host c → P/(P+λ) ≈ 0.83) | [Assumed] |
 | k_uptake,c | `params.pde.k_uptake_c` | 800 | 1/h | viable tumor O2 uptake at full packing; gives L = √(D_c/k) ≈ 95 µm | [Assumed] |
@@ -90,7 +90,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 
 | Symbol | MATLAB field | Value | Unit | Meaning | Source |
 |---|---|---|---|---|---|
-| x_parent | `params.vasc.x_parent` | [2.0, 4.0] | mm | parent vessel x-positions | SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
+| x_parent | `params.vasc.x_parent` | [3.0, 5.0] | mm | parent vessel x-positions (1 mm either side of the centre) | [2.0, 4.0] in the 6 mm domain; SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
 | r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
 | p_sprout | `params.vasc.p_sprout` | 0 (Phase 2 runs: 0.02) | 1/h | maximum sprouting rate per perfused vessel node; 0 = angiogenesis off (Gate 1) | [Owen2009] Table 4 (0.333e-3 /min) |
 

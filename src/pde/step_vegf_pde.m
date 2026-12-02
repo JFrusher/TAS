@@ -19,7 +19,7 @@ function v = step_vegf_pde(v, c, grid, vessel_map, params)
 %   - Coupled Modules:   src/vasculature/initiate_sprouts.m (reads v)
 %   - Verification Test: tests/test_mass_conservation.m
 %
-% INPUTS:       v [Ny x Nx] VEGF at t [-]; c [Ny x Nx] O2 [-]; grid.phi_hyp [-]; vessel_map [-]; params
+% INPUTS:       v [Ny x Nx] VEGF at t [-]; c [Ny x Nx] O2 [-]; grid.phi_hyp [-]; vessel_map [-] endothelial radius weight r_eff/r0_vessel of all vessel nodes (compute_vessel_source_map, all); params
 % OUTPUTS:      v [Ny x Nx] VEGF at t + dt_pde [-]
 % ASSUMPTIONS:  Backward Euler is unconditionally stable, so no CFL limit applies; the
 %               matrix is an M-matrix, so v >= 0 holds without clipping. Uptake acts on

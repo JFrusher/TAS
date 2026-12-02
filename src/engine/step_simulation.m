@@ -19,17 +19,18 @@ function state = step_simulation(state, params)
 % INPUTS:       state at t; params
 % OUTPUTS:      state at t + dt_bio
 % ASSUMPTIONS:  Order: vasculature (collapse, flow, pruning, sprouting, migration, anastomosis; uses the previous
-%               step's VEGF) -> fields from current cells and perfused vessels -> phenotypes -> division -> lysis ->
+%               step's VEGF) -> fields from current cells and vessels (O2 from perfused ones, VEGF uptake by all, both weighted by radius) -> phenotypes -> division -> lysis ->
 %               tissue flow (lysis losses + rate-limited voids) -> mechanics.
 %               fields.sigma lags mechanics by one step (deposited at step start).
 % ========================================================================
 grid = project_cells_to_grid(state.cells, params);
 state.vessels = step_vasculature(state.vessels, state.fields.v, grid, params);   % VEGF from the previous step
-vmap = compute_vessel_source_map(state.vessels, params);
+o2map = compute_vessel_source_map(state.vessels, params, 'perfused');   % O2 only from vessels that carry flow
+vegfmap = compute_vessel_source_map(state.vessels, params, 'all');       % every endothelial cell takes up VEGF
 state.fields.sigma = grid.sigma;
 state.fields.host_bed = update_host_bed(state.fields.host_bed, grid, params);
-state.fields.c = step_oxygen_pde(grid, vmap, state.fields.host_bed, params);
-state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vmap, params);
+state.fields.c = step_oxygen_pde(grid, o2map, state.fields.host_bed, params);
+state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vegfmap, params);
 
 cells = update_cell_states(state.cells, state.fields.c, params);
 cells = divide_cells(cells, params);

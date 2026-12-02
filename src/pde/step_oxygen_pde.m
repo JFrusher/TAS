@@ -22,7 +22,7 @@ function c = step_oxygen_pde(grid, vessel_map, host_bed, params)
 %   - Verification Test: tests/test_krogh_diffusion_limit.m, tests/test_mass_conservation.m
 %
 % INPUTS:       grid.phi_total, grid.phi_viable [Ny x Nx] cell area fractions [-];
-%               vessel_map [Ny x Nx] perfused-vessel indicator [-];
+%               vessel_map [Ny x Nx] perfused-vessel radius weight r_eff/r0_vessel [-] (compute_vessel_source_map, perfused);
 %               host_bed [Ny x Nx] surviving host capillary bed in {0,1}; params
 % OUTPUTS:      c [Ny x Nx] normalized oxygen [-]
 % ASSUMPTIONS:  O2 relaxes in L^2/D_c ~ 0.14 h over 1 mm << dt_bio = 0.5 h, so dc/dt = 0
