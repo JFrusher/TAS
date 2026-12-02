@@ -35,11 +35,13 @@ test, science test where physics changes; recorded runs only through `experiment
   (counted in `step_simulation`, kept in `state.counts`).
 
 ## 3.1 Metrics (`src/metrics/`)
-- [ ] `classify_switch_regime.m` (SPEC §5.2). Proposed measures from Phase 2: restart time by cell count
+- [x] `classify_switch_regime.m` (SPEC §5.2). Done 2026-12-02 with the RESEARCH_PLAN 4.4 rules and an added
+  `AVASCULAR_RESTART` label (restart without perfused sprouts); thresholds in `params.regime`. Originally: Proposed measures from Phase 2: restart time by cell count
   (D12: first time cells exceed 1.5× the count at the plateau reference); boom–bust count by D13 (waves
   and crashes) as the measurable form of "cyclic sprout-and-prune oscillations" in `ABORTED_OSCILLATORY`;
   size thresholds on cells / A_closed (3.0), not R_eff from the hole-filled area.
-- [ ] `compute_dimensionless_groups.m` (SPEC §5.1). Da_O2 and Π_σ are well defined. **Π_VEGF is not:** its
+- [x] `compute_dimensionless_groups.m` (SPEC §5.1). Done 2026-12-02: Da_O2, Π_VEGF, Π_σ, ℓ_O2, ℓ_V; SPEC §5.1
+  amended; unit-rescaling science test. Originally: Da_O2 and Π_σ are well defined. **Π_VEGF is not:** its
   formula divides by v_thresh, which is 0 in the defaults (the saturating rate needs no threshold). The
   sprouting rate during dormancy is dt·p_sprout·v/K_v, so only p_sprout/K_v matters (researcher decision
   2026-12-01: p_sprout/K_v is a phase-diagram axis). **Decision (researcher, 2026-12-02): Π_VEGF is based on

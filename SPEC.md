@@ -158,8 +158,9 @@ angiogenic-switch-engine/
 To test data collapse across parameter sweeps, every parameter set is mapped onto three core dimensionless numbers:
 1. **Oxygen Damköhler Number ($\text{Da}_{O_2}$):** Ratio of maximum cellular oxygen consumption rate to diffusive oxygen transport across a characteristic $L_0 = 1\text{ mm}$ lesion scale:
    $$\text{Da}_{O_2} = \frac{k_{\text{uptake},c} \, \rho_{\max} \, L_0^2}{D_c \, c_{\text{blood}}}$$
-2. **Angiogenic Recruitment Number ($\Pi_{\text{VEGF}}$):** Ratio of hypoxic VEGF production/chemotactic drive to VEGF decay and sprouting threshold:
-   $$\Pi_{\text{VEGF}} = \frac{k_{\text{sec},v} \, \rho_{\max}}{\lambda_v \, v_{\text{thresh}}} \cdot \frac{s_{\text{tip}} \, T_{\text{cycle}}}{L_0}$$
+2. **Angiogenic Recruitment Number ($\Pi_{\text{VEGF}}$):** expected sprouts per vessel node per cell cycle at the saturated hypoxic VEGF level, in the linear regime $v \ll K_v$ (*amended 2026-12-02, researcher decision*: the original form divided by $v_{\text{thresh}} = 0$):
+   $$\Pi_{\text{VEGF}} = \frac{p_{\text{sprout}}}{K_v} \cdot \frac{k_{\text{sec},v}}{\lambda_v} \cdot T_{\text{cycle}}$$
+   The parent-vessel gap $g$ enters the analysis as $\Pi_{\text{VEGF}}\, e^{-g/\ell_V}$, $\ell_V = \sqrt{D_v/\lambda_v}$ (docs/RESEARCH_PLAN.md 4.2). With $c$ normalised ($c_{\text{blood}} = 1$, $\rho_{\max} = 1$), $\text{Da}_{O_2} = k_{\text{uptake},c} L_0^2 / D_c$.
 3. **Mechano-Vascular Compliance Ratio ($\Pi_{\sigma}$):** Ratio of characteristic tumor solid compressive stress to vessel collapse threshold:
    $$\Pi_{\sigma} = \frac{\sigma_{\text{arrest}}}{\sigma_{\text{collapse}}}$$
 
@@ -168,6 +169,7 @@ Each trajectory of duration $T_{\text{end}}$ (e.g., $T_{\text{end}} = 1200\text{
 * **Regime 1 (`DORMANT_PLATEAU`):** Total perfused neo-vessel length $L_{\text{perf}}(T_{\text{end}}) \approx 0$ AND final effective radius $R_{\text{eff}}(T_{\text{end}}) < 1.3\text{ mm}$ with late-time growth rate $\frac{dR_{\text{eff}}}{dt} < 0.2\ \mu\text{m/h}$.
 * **Regime 2 (`ABORTED_OSCILLATORY`):** Sprouting occurred ($\max_t L_{\text{sprout}}(t) > 0.5\text{ mm}$), but sustained perfusion failed to establish or collapsed under solid stress, keeping $R_{\text{eff}}(T_{\text{end}}) < 1.5\text{ mm}$ or exhibiting cyclic sprout-and-prune oscillations.
 * **Regime 3 (`VASCULAR_BREAKOUT`):** Functional anastomosed neo-vessels perfuse the tumor core ($Q_{\text{neo}}(T_{\text{end}}) > Q_{\text{crit}}$), relieving core hypoxia and driving sustained expansion past $R_{\text{eff}} > 1.5\text{ mm}$.
+* *Amended 2026-12-02 (researcher decision, docs/RESEARCH_PLAN.md 4.4):* the implemented classifier uses cell counts, not the hole-filled $R_{\text{eff}}$. With $N_{\text{ref}}$ the cell count at `params.regime.t_ref_h`: restart = first time $N > 1.5 N_{\text{ref}}$ (D12); crash = a run of samples each losing > 10 % of cells (D13). `DORMANT_PLATEAU`: no perfused sprout and no restart. `AVASCULAR_RESTART` (added): restart without perfused sprouts, the boundary instability. `VASCULAR_BREAKOUT`: perfused sprouts, restart, $N > 2 N_{\text{ref}}$ at the end and fewer than 2 crashes. Otherwise `ABORTED_OSCILLATORY`.
 
 ---
 

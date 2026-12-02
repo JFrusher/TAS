@@ -118,6 +118,14 @@ params.gate.slope_halfwidth_h = 24;     % half-width of the local dR/dt fit [h]
 
 % --- observables -----------------------------------------------------------------
 params.metrics.envelope_radius = 0.2;   % closing radius defining the tumour envelope for open-cavity area [mm] [Assumed — measurement scale, decision 2.0d]
+params.metrics.L0 = 1.0;                % characteristic lesion scale for Da_O2 [mm] (SPEC 5.1) [Folkman1971]
+
+% --- regime classifier (RESEARCH_PLAN 4.4); frozen from the baseline runs before Map A -------------
+params.regime.t_ref_h         = 288;    % plateau reference time for the cell count N_ref [h] [Assumed — D12 value at 6 mm; re-fixed from the 8 mm baseline]
+params.regime.restart_factor  = 1.5;    % restart = first time cells exceed this x N_ref [-] (researcher decision D12)
+params.regime.breakout_factor = 2.0;    % breakout = cells stay above this x N_ref to the end [-] (RESEARCH_PLAN 4.4)
+params.regime.crash_frac      = 0.1;    % crash = consecutive samples each losing more than this fraction of cells [-] (D13)
+params.regime.min_crashes     = 2;      % aborted switch if at least this many crashes [-] (RESEARCH_PLAN 4.4)
 
 % --- reproducibility -------------------------------------------------------------
 params.seed = uint32(1);                % RNG seed for rng(seed, 'twister')

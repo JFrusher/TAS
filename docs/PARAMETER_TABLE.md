@@ -72,6 +72,12 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | χ_tip | `params.vasc.chi_tip` | 0.256 | mm²/h per unit v | chemotactic coefficient: tip drift χ∇v | [Assumed — Phase Sweep Range]: scale D_tip·γ from [Owen2009] Table 4 (γ = 8e4 µm per Owen VEGF unit; units do not transfer) |
 | r_anast | `params.vasc.r_anast` | 0.02 | mm | anastomosis capture radius ("same lattice site" off-lattice) | [Owen2009] half of the 40 µm lattice spacing |
 | envelope radius | `params.metrics.envelope_radius` | 0.2 | mm | closing radius defining the tumour envelope; open-cavity area = envelope minus enclosed mask (observable only) | [Assumed — measurement scale] (decision 2.0d) |
+| lesion scale L0 | `params.metrics.L0` | 1.0 | mm | length scale of Da_O2 (SPEC 5.1) | [Folkman1971] 1–2 mm limit |
+| plateau reference | `params.regime.t_ref_h` | 288 | h | time of the reference cell count N_ref for restart/breakout | [Assumed — D12 value at 6 mm; re-fixed from the 8 mm baseline before Map A] |
+| restart factor | `params.regime.restart_factor` | 1.5 | – | restart = first time cells exceed this × N_ref | researcher decision D12 |
+| breakout factor | `params.regime.breakout_factor` | 2.0 | – | breakout = cells above this × N_ref at the end | RESEARCH_PLAN 4.4 |
+| crash fraction | `params.regime.crash_frac` | 0.1 | – | crash = consecutive samples each losing more than this fraction of cells | decision D13 |
+| crashes to abort | `params.regime.min_crashes` | 2 | – | aborted switch if at least this many crashes | RESEARCH_PLAN 4.4 |
 | mask closing half-width | derived: 2·`r_cell` (`compute_tumor_masks`) | 0.02 | mm | bridges gaps between cell centres up to ~two cell diameters; 3×3 pixels at dx 20 µm, 5×5 at 10 µm | [Assumed — derived from r_cell] (Phase 2 step 2.0a; evidence in `tests/science/test_mask_grid_independence.m`) |
 | T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
 | c_hyp | `params.abm.c_hyp` | 0.25 | – | hypoxic threshold (~10 mmHg) | [HockelVaupel2001] |
