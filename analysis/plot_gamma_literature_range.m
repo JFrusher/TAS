@@ -27,6 +27,6 @@ for k = 1:numel(lit)
 end
 set(gca, 'xscale', 'log', 'ytick', [1 2], 'yticklabel', {'tested runs', 'literature [Mombach2005]'});
 ylim([0.5 3.5]); xlim([1e-5 3e-2]); xlabel('\gamma [mm^3/h]'); grid on; box on;
-title(sprintf('green: Phase 2 sweep range; dashed: Gate 1 minimum (%g); red: explicit-step bound (%.2g)', gamma_gate_min, gamma_max));
+title(sprintf('green: sweep range; dashed: smallest \\gamma with a 200 h window (%g); red: explicit-step bound (%.2g)', gamma_gate_min, gamma_max));
 export_figure(f, out_png);
 end

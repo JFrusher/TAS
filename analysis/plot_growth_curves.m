@@ -22,7 +22,7 @@ f = figure('visible', 'off', 'position', [0 0 1500 420]);
 subplot(1, 3, 1); hold on;
 patch([0 t(end) t(end) 0], [1 1 2 2], [0.9 0.9 0.9], 'edgecolor', 'none');
 plot(t, 2 * R, 'color', oi(1, :), 'linewidth', 2);
-xlabel('t [h]'); ylabel('D = 2 R_{eff} [mm]'); title('diameter (grey: Gate 1 band)'); grid on; box on;
+xlabel('t [h]'); ylabel('D = 2 R_{eff} [mm]'); title('diameter (grey: 1-2 mm band)'); grid on; box on;
 subplot(1, 3, 2); hold on;
 dR = 1e3 * diff(R) ./ diff(t);
 w = min(5, numel(dR) - 1);                         % Octave: 2 <= window < length
