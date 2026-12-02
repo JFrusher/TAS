@@ -15,10 +15,13 @@ test, science test where physics changes; recorded runs only through `experiment
   steps), e.g. a time filter or hysteresis on the enclosed mask.
 - [ ] **VEGF uptake by tip cells** (deferred in 2.9; SPEC §2.4 lists it): needs a second vessel map in
   `step_vegf_pde`. Literature basis: [Owen2009] VEGF consumption by vessels.
-- [ ] **O2 release sensitivity.** The source is binary per node (|Q| > Q_perfused), so one pruned bridge
-  switches a whole region off, and that drives the boom–bust (D13). A sensitivity check with a graded
-  source (by flow or haematocrit) shows whether the boom–bust is robust to this modelling choice.
-  Literature basis to find first.
+- [ ] **O2 release: radius weighting.** Checked 2026-12-02 against [Owen2009] Eq. (5): the vessel source is
+  2πR·P_c·(C_blood − C) with C_blood ∝ haematocrit, and a vessel with zero flow has zero haematocrit and
+  "cannot deliver oxygen" (p. 694); haematocrit splits symmetrically, so every flowing vessel has H_in. So
+  Owen's source is also on/off by flow: our binary switch, and the boom–bust it drives (D13), is faithful.
+  The difference is the 2πR factor: `compute_vessel_source_map` gives every flowing node the same P_c, so a
+  4 µm sprout supplies as much as a 10 µm parent (Owen: 0.4×). Candidate fix: weight the map by r_eff/r0_vessel
+  (parents unchanged). Changes O2 supply, so it needs a decision, a science test and reruns.
 - [ ] **Shed-cell and mode-phase observables** in `src/metrics` (open task from Phase 1).
 
 ## 3.1 Metrics (`src/metrics/`)
