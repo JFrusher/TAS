@@ -126,7 +126,19 @@ recorded with them). By this measure angiogenesis restarts growth on every seed,
 \SI{360}{\hour} earlier than the matched control (324, 516 and \SI{348}{\hour} against 816, 828 and
 \SI{708}{\hour}; \cref{fig:d12}; \decision{D12}). Run~43 stopped at \SI{1061}{\hour} when the tumour,
 growing along the corridor between the parent vessels, reached the edge of the
-\SI{6}{\milli\metre} domain.
+\SI{6}{\milli\metre} domain. \Cref{fig:vessels} shows one switch in space: perfused sprouts enter the
+tumour, it nearly doubles, the sprouts are pruned and most of the new cells die, and a later network
+supports a larger tumour.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{vessel_snapshots.pdf}
+  \caption[Tumour and vessels through one switch]{Run~45 (seed~3) at 336, 432, 480 and
+    \SI{816}{\hour}. At \SI{336}{\hour} perfused sprouts (red) enter the tumour; by \SI{432}{\hour} it has
+    grown from 4\,987 to 9\,448 cells; at \SI{480}{\hour} the sprout bridges have been pruned, the starved
+    cohort has died and been lysed, and 2\,855 cells remain; at \SI{816}{\hour} a new network supports a
+    much larger tumour.}
+  \label{fig:vessels}
+\end{figure}
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{D12.pdf}
@@ -171,7 +183,32 @@ bridge carries a flow set by the rest of the network, so widening it lowers its 
 ($\tau_w \propto Q/R^3$). The drive is the metabolic stimulus: \textcite{Owen2009} use a reference
 flow of \SI{40}{\nano\litre\per\minute}, about 200 times the \SI{0.198}{\nano\litre\per\minute} that
 \textcite{Pries2001} fitted to real networks. Adaptation is therefore left out of the time step, and
-the boom and bust is reported as behaviour of the model. \textcite{Owen2009} report the same pattern:
+the boom and bust is reported as behaviour of the model.
+
+The network itself cycles with the tumour (\cref{fig:network}). Sprout length and the number of
+independent loops build up and then collapse: run~43 carries \SI{227}{\milli\metre} of sprouts and 181
+loops at \SI{480}{\hour} and \SI{27}{\milli\metre} and 14 loops at \SI{576}{\hour}. Only part of the
+network carries flow; at the run~43 peak, \SI{48}{\milli\metre} of the \SI{227}{\milli\metre}. Each
+network collapse comes before a fall in the cell count, as the mechanism above requires. In space
+(\cref{fig:kymograph}), each collapse opens a necrotic core (run~43, 528--\SI{576}{\hour}, out to a
+radius of about \SI{0.8}{\milli\metre}) that is cleared at the next crash. Cells also reach far beyond
+$\Reff$, up to about \SI{3}{\milli\metre} from the centroid; these lie outside the closed tumour mass.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{network.pdf}
+  \caption[Network growth and collapse]{Runs 43--45 at every \SI{48}{\hour} snapshot: total cells,
+    sprout length (all, solid; perfused, dashed) and the number of independent loops $E - V + C$ (edges
+    minus nodes plus connected components; each anastomosis adds one).}
+  \label{fig:network}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{kymograph.pdf}
+  \caption[Kymograph of cell state]{Most numerous cell state at each distance from the centroid
+    (\SI{40}{\micro\metre} bins) and snapshot (\SI{48}{\hour}) for runs 43--45. Black line: $\Reff$ of
+    the closed tumour mass.}
+  \label{fig:kymograph}
+\end{figure} \textcite{Owen2009} report the same pattern:
 ``periods of relative stagnation followed by sudden expansions in tumour size''.
 \begin{figure}[tbp]
   \centering

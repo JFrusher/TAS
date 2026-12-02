@@ -32,7 +32,17 @@ $\dtbio = \SI{0.5}{\hour}$ and runs last \SI{1200}{\hour} (50~days). Two parent 
 vertically, at $x = 0.8$ and \SI{5.2}{\milli\metre} in runs up to~39 and at $x = 2.0$ and
 \SI{4.0}{\milli\metre} from run~40 on, moved closer so that \gls{vegf} (decay length \SI{0.23}{\milli\metre})
 reaches them from the dormant tumour edge (\paramref{vasc.x_parent}); the tumour starts as a disc of radius
-\SI{0.15}{\milli\metre} at the centre.
+\SI{0.15}{\milli\metre} at the centre (\cref{fig:fields}).
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{domain_fields.pdf}
+  \caption[Geometry and fields]{Geometry and fields in run~45 at \SI{432}{\hour}. The parent vessels run
+    vertically at $x = 2.0$ and \SI{4.0}{\milli\metre}, with pressure falling from \SI{25}{mmHg} at $y = 0$
+    to \SI{15}{mmHg} at $y = \SI{6}{\milli\metre}$; white lines are perfused vessels. Left: oxygen,
+    depleted inside the tumour. Right: \gls{vegf}, secreted by hypoxic cells and decaying within about
+    \SI{0.23}{\milli\metre}.}
+  \label{fig:fields}
+\end{figure}
 
 \section{Oxygen transport}
 \label{sec:oxygen}
