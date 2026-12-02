@@ -16,6 +16,43 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-12-02 — Final-model baseline at 8 mm: runs 47–56 (HYPOTHESIS AWAITING APPROVAL)
+- **run_id / git_commit:** filled in by the runner at launch / simulation code 9f2fa80 (or later, clean). Launched together
+  through `experiments/run_phase_sweep.m` (sweep `baseline_8mm`, 4 workers, 1 BLAS thread each).
+  - 47–51: avascular (p_sprout = 0), seeds 1–5.
+  - 52–56: angiogenesis (p_sprout = 0.02 /h, as runs 43–45), seeds 1–5 (seed-matched to 47–51).
+  - Everything else at `default_params` (t_end 1200 h, dx 20 µm, dt 0.5 h).
+- **Hypothesis:**
+  - **H1, plateau survives the new mechanisms (47–51).** Each avascular seed reaches a dormant window (D in 1–2 mm,
+    |dR/dt| < 0.2 µm/h, ≥ 200 h; `compute_dormant_window`) with a necrotic core and proliferating rim throughout.
+    Refuted if fewer than 4 of 5 seeds pass.
+  - **H2, smaller plateau.** Apoptosis and the slower rim cycle lower the net birth rate in the rim, so the mean
+    plateau D is below the 1.117 mm of runs 40–42. Refuted if the 5-seed mean is ≥ 1.117 mm. The size of the
+    shift is not predicted: no balance formula yet includes k_apo or K_cyc. Deriving one is E5's job.
+  - **H3, later plateau.** Co-opted host bed supplies O2 under the tumour for ~1/k_reg = 168 h, so hypoxia, and
+    with it the plateau, starts later than the 240–324 h of runs 40–42. Refuted if the mean window start is
+    ≤ 324 h. The probe on the small test domain (0 vs 449 hypoxic cells at 20 h) motivates this.
+  - **H4, the switch survives (52–56).** On at least 4 of 5 seeds, a perfused sprout node lies inside the
+    tumour's enclosed mask by 600 h, and growth restarts earlier than in the seed-matched control. Restart =
+    first time cells exceed 1.5× the count at the reference time (D12); the reference time is the mean
+    window start of 47–51, rounded to a 12 h sample.
+  - **Not predicted, reported:**
+    - crash count per vascular run (D13 rule);
+    - regime label from `classify_switch_regime`, with params.regime.t_ref_h set to the reference time above;
+    - shed cells, edge-mode amplitudes, cumulative births, deaths and lysed cells;
+    - runtime per run;
+    - any domain-edge contact, which is recorded as a censored end point.
+- **Uses of the result:**
+  - Freezes `params.regime.t_ref_h` and the classifier thresholds before Map A.
+  - Sets the Map A gap levels from the measured plateau radius.
+  - Decides whether single-run speed-ups are worth doing (PERFORMANCE_PLAN B).
+- **Change vs. previous run:** 8 mm domain; parents at x = 3.0 / 5.0 mm; radius-weighted O2 supply; VEGF uptake
+  by all endothelium; apoptosis (k_apo 2.9e-3 /h); O2-dependent cycle (K_cyc 0.25); host-bed co-option
+  (k_reg 1/168 /h). All are assumed values (RESEARCH_PLAN 1.2). Runs 40–45 otherwise.
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-02
+- **Takeaway:** pending.
+
 ### 2026-12-01 — First angiogenesis runs (Phase 2 step 2.11): runs 40–45
 - **run_id / git_commit:** 40 `20261201T222016Z_f413a36a` (control, seed 1), 41 `20261201T220941Z_de2acf3c` (control, seed 2), 42 `20261201T222211Z_8d272219` (control, seed 3), 43 `20261201T225008Z_d9148ae7` (angiogenesis, seed 1), 44 `20261201T223342Z_995b33ff` (angiogenesis, seed 2), 45 `20261201T223840Z_82b06617` (angiogenesis, seed 3) / 259a513 (simulation code clean). All self-recorded. Run 43 crashed at 1061 h and recorded itself (`project_cells_to_grid:outside`); its process then stalled for an hour printing `comparison_growth.pdf` in the report pack after writing every per-run record, and was stopped; the report pack was rebuilt separately.
 - **Hypothesis:**
