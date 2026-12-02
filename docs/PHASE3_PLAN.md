@@ -1,7 +1,7 @@
 # Phase 3 plan — Metrics, phase-space sweeps & scaling analysis (DRAFT)
 
-**Status:** Claude draft, 2026-12-02, for researcher review. Nothing here is decided unless marked
-"Decision". Scope from SPEC §6 Phase 3 (metrics, `run_phase_sweep`, phase diagram, scaling collapse),
+**Status:** Claude draft, 2026-12-02; researcher decisions of 2026-12-02 recorded below (marked
+"Decision"). Order: 3.0 fixes (O2 radius weighting, domain, metrics) → 3.1 → 3.2 → 3.3. Scope from SPEC §6 Phase 3 (metrics, `run_phase_sweep`, phase diagram, scaling collapse),
 plus the items deferred from Phase 2. Same rules as Phase 2: literature basis first, then code, unit
 test, science test where physics changes; recorded runs only through `experiments/`.
 
@@ -9,7 +9,8 @@ test, science test where physics changes; recorded runs only through `experiment
 - [ ] **Domain size.** Run 43 reached the y = Ly edge at 1061 h (`project_cells_to_grid:outside`): a 6 mm
   domain is too small for vascular growth to 1200 h. Options: (a) larger domain (8–10 mm; cost grows with
   Nx·Ny, run 40 took 2.5 h at 300²); (b) keep 6 mm and treat edge contact as a censored end point.
-  **Decision needed.**
+  **Decision (researcher, 2026-12-02): 8 mm domain** (Lx = Ly = 8 mm, 400² at dx 20 µm, ~2× runtime). The
+  avascular control (Gate 1) is re-checked once in the 8 mm domain before the sweep.
 - [ ] **Late size from cells and A_closed, not the hole-filled D** (runs 39, D10): D includes sealed bays.
   Add the seal-flicker filter (run 34: a channel at the closing width seals and unseals on alternate
   steps), e.g. a time filter or hysteresis on the enclosed mask.
@@ -21,7 +22,10 @@ test, science test where physics changes; recorded runs only through `experiment
   Owen's source is also on/off by flow: our binary switch, and the boom–bust it drives (D13), is faithful.
   The difference is the 2πR factor: `compute_vessel_source_map` gives every flowing node the same P_c, so a
   4 µm sprout supplies as much as a 10 µm parent (Owen: 0.4×). Candidate fix: weight the map by r_eff/r0_vessel
-  (parents unchanged). Changes O2 supply, so it needs a decision, a science test and reruns.
+  (parents unchanged). Changes O2 supply, so it needs a science test and reruns.
+  **Decision (researcher, 2026-12-02): fix it first**, before the sweeps: weight by r_eff/r0_vessel, add a
+  science test, then rerun the angiogenesis seeds once to see whether the switch (D12) and boom–bust (D13)
+  change.
 - [ ] **Shed-cell and mode-phase observables** in `src/metrics` (open task from Phase 1).
 
 ## 3.1 Metrics (`src/metrics/`)
@@ -32,8 +36,9 @@ test, science test where physics changes; recorded runs only through `experiment
 - [ ] `compute_dimensionless_groups.m` (SPEC §5.1). Da_O2 and Π_σ are well defined. **Π_VEGF is not:** its
   formula divides by v_thresh, which is 0 in the defaults (the saturating rate needs no threshold). The
   sprouting rate during dormancy is dt·p_sprout·v/K_v, so only p_sprout/K_v matters (researcher decision
-  2026-12-01: p_sprout/K_v is a phase-diagram axis). Proposal: redefine Π_VEGF around p_sprout/K_v.
-  **Decision needed.** Unit tests against hand values; science test that groups are invariant under a
+  2026-12-01: p_sprout/K_v is a phase-diagram axis). **Decision (researcher, 2026-12-02): Π_VEGF is based on
+  p_sprout/K_v**: Π_VEGF = (p_sprout/K_v)·(VEGF at the parent vessels per unit secretion)·T_cycle, the expected
+  sprouts per cell cycle at the vessels. SPEC §5.1 to be updated with the definition. Unit tests against hand values; science test that groups are invariant under a
   consistent unit rescaling.
 
 ## 3.2 Sweep driver (`experiments/run_phase_sweep.m`)
@@ -45,8 +50,10 @@ test, science test where physics changes; recorded runs only through `experiment
   - γ_tension 3e-5 to 3.7e-4 mm³/h (D4);
   - k_branch 0.01–0.2 /h, χ_tip, τ_void (secondary).
 - [ ] **Compute budget.** A dx 20 µm run takes ~2.5 h; 3 axes × 4 levels × 3 seeds = 192 runs ≈ 480 CPU-h
-  (~5 days on 4 cores). Octave runs `parfor` serially, so parallelism is across processes. **Decision
-  needed:** number of axes and levels.
+  (~5 days on 4 cores). Octave runs `parfor` serially, so parallelism is across processes.
+  **Decision (researcher, 2026-12-02): first sweep 2 axes × 4 levels × 3 seeds = 48 runs**, axes p_sprout/K_v
+  and σ_collapse (Π_σ); ~5 h per run at 8 mm, ~60 h on 4 cores. Extend (γ, finer levels) once the first
+  phase diagram shows where the boundaries are.
 
 ## 3.3 Analysis (`analysis/`)
 - [ ] `plot_phase_diagram.m`: regime per grid point, seed agreement shown.
