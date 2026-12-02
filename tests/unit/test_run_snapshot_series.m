@@ -60,6 +60,7 @@ S = load(fullfile(d, 'crash_state.mat'));
 assert(S.results.history(end).t == 3 && isequal([S.results.snapshots.t], [1 2 3]) && S.results.final_state.t == 3);
 assert(all(S.results.final_state.cells.pos(:) > 0 & S.results.final_state.cells.pos(:) < 0.5));   % truly last good state
 assert(exist(fullfile(d, 'crash_state.mat.dvc'), 'file') == 2);
+assert(numel(dir(fullfile(repo, 'results', 'checkpoints', '*.mat'))) == 0);   % a crash deletes its checkpoint too
 rep = fileread(fullfile(d, 'REPORT.md'));
 assert(~isempty(strfind(rep, '| status | crashed |')) && ~isempty(strfind(rep, 'figures/shape_metrics.png')));
 nb = fileread(fullfile(repo, 'docs', 'NOTEBOOK.md'));
