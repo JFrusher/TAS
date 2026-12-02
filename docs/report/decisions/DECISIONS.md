@@ -203,3 +203,20 @@ Onset is sampled every 48 h (snapshot interval).
 
 ![D10](figures/D10.png) ([PDF](figures/D10.pdf))
 
+## D11 — Avascular control with the parents at x = 2.0 / 4.0 mm: Gate 1 window on 2 of 3 seeds
+
+**Question:** With sprouting off and the parents moved, is each seed dormant for 195-325 h at D within 2 % of 1.117 mm?
+
+**Runs:** 40 (`20261201T222016Z_f413a36a`), 41 (`20261201T220941Z_de2acf3c`), 42 (`20261201T222211Z_8d272219`)
+
+**Log entry:** "2026-12-01 — First angiogenesis runs…" in `docs/EXPERIMENT_LOG.md`
+
+| all | n | mean | SD | 95 % CI | censored |
+|---|---|---|---|---|---|
+| dormant window [h] | 3 | 264 | 63.5 | [106, 422] | 0 |
+| D in window [mm] | 3 | 1.12 | 0.00215 | [1.11, 1.12] | 0 |
+| onset [h] | 3 | 560 | 73.3 | [378, 742] | 0 |
+| D at end [mm] | 3 | 2.54 | 0.232 | [1.97, 3.12] | 0 |
+
+![D11](figures/D11.png) ([PDF](figures/D11.pdf))
+
