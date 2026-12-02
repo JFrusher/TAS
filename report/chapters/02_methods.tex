@@ -76,7 +76,9 @@ Oxygen relaxes on a time scale far below $\dtbio$, so it is solved at quasi-stea
   \label{eq:oxygen}
 \end{equation}
 where $H$ is the host capillary bed (\gls{host-bed}) and $\chi_{v}$ marks perfused vessels. Symbols: \cref{sec:symbols-master}; discrete form: \cref{eq:code-oxygen}.
-\TODO{Parameter values and sources (\cref{app:parameters}); derivation of the quasi-steady assumption.}
+Oxygen relaxes over its diffusion length $\ell = \sqrt{\Dc/k_{c}} \approx \SI{95}{\micro\metre}$ in
+$\ell^{2}/\Dc = 1/k_{c} \approx \SI{4.5}{\second}$, about 400 times shorter than $\dtbio$, so the field is
+at steady state for the cells at every step. Parameter values and sources are in \cref{app:parameters}.
 
 \section{VEGF transport}
 \label{sec:vegf}

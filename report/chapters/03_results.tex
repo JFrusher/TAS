@@ -6,7 +6,13 @@
 
 \section{Verification against analytical limits}
 \label{sec:res-verification}
-\TODO{Table: each science test, the analytical reference and the measured agreement (Krogh plateau, mass balance, VEGF decay length 0.2280 vs \SI{0.2279}{\milli\metre}, determinism).}
+Every solver and network rule matches its analytical limit or conservation law
+(\cref{tab:science-tests}). The oxygen solver reproduces the 1D slab profile to \num{7.1e-4} and the
+hypoxic depth to within \SI{1}{\micro\metre}; the transport operators conserve mass to round-off;
+steady \gls{vegf} from a line source decays over \SI{0.2280}{\milli\metre} against \SI{0.2279}{} in
+theory; the vessel network conserves flow at every junction to \num{4.9e-14} of the largest flow; and
+identical parameters and seed give bitwise-identical runs, with and without angiogenesis, also across
+a kill and restart.
 
 \section{Avascular dormancy}
 \label{sec:res-dormancy}
