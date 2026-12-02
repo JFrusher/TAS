@@ -46,6 +46,8 @@ end
 system(sprintf('pkill -9 -f "[%c]%s"', repo(1), repo(2:end)));      % B's command line holds the repo path; [/] keeps pkill's own shell out
 pause(1);
 assert(numel(rows()) == 1, 'B finished before it was killed; lengthen t_end');
+fid = fopen(fullfile(repo, 'docs', 'note.md'), 'w'); fprintf(fid, 'docs-only commit\n'); fclose(fid);
+gitc('git add docs && git -c user.name=t -c user.email=t@t commit -q -m docs');   % run 46: a docs commit must not orphan the checkpoint
 out = evalc('idB = run_snapshot_series(''resumed'', p, repo);');
 assert(~isempty(strfind(out, 'Resuming from checkpoint')), 'relaunch did not resume');
 assert(numel(dir(fullfile(ck_dir, '*.mat'))) == 0);

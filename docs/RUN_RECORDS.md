@@ -35,8 +35,10 @@ Goal: every simulation run can be found, understood and reproduced later. That m
    **A killed run is not a crash.** A container restart (SIGKILL) gives the runner no chance to record anything, so
    no record is written, which is correct, since the model did not fail. Instead the runner checkpoints: at every snapshot it
    writes its loop state (state, history, snapshots, step, RNG state, runtime) atomically to
-   `results/checkpoints/<params hash>_<commit>.mat` (ignored by Git). **Relaunch the same runner with the same
-   params on the same commit and it resumes from the checkpoint**, ending bitwise equal to an uninterrupted run
+   `results/checkpoints/<params hash>_<code hash>.mat` (ignored by Git), where the code hash covers only the
+   committed `src/`, `config/` and `experiments/` trees (`src/sweeps/hash_code_tree.m`). **Relaunch the same runner
+   with the same params on the same simulation code and it resumes from the checkpoint**, even after commits to docs,
+   analysis or records (run 46 lost 480 h when the key was the whole commit), ending bitwise equal to an uninterrupted run
    (`tests/science/test_checkpoint_resume.m` kills a run with `kill -9` and checks this). The record's
    `runtime_sec` includes the time before the kill. A restart therefore costs at most one snapshot interval of
    work. The checkpoint is deleted once the run records (completed or crashed: a model error would recur on
