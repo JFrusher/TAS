@@ -40,8 +40,11 @@ Seeds and sweep points are independent, so 4 Octave processes can run at once, e
      count for all recorded runs (1), then re-check `tests/science/test_seed_determinism.m` with it. Earlier runs
      used the default thread count, so a replay of an old run might differ at round-off. This needs
      checking once, not assuming.
-  3. *Container reclaim.* The container restarted at 11:23 while the session was idle and killed run 46.
-     Four parallel runs lose four runs' work at once. Keep the session active (15-min check-ins) during batches.
+  3. *Container restarts.* The container restarted at 11:23 and 11:35 (the second while the session was active),
+     killing run 46 twice; cause not found (memory ruled out: a dx 10 µm probe peaked at 909 MB of 16 GB).
+     **Done:** `run_snapshot_series` now checkpoints at every snapshot and resumes on relaunch, bitwise equal
+     (docs/RUN_RECORDS.md rule 4), so a restart costs at most one snapshot interval per run. A batch runner
+     still has to relaunch its unfinished runs after a restart.
   4. *Memory:* 16 GB. One dx 20 µm run is small, but measure peak memory in P0 before running 4 dx 10 µm runs.
 
 ### B. Make one run faster (algorithmic, not multi-core)
