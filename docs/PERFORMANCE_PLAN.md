@@ -1,6 +1,6 @@
 # Performance plan: using all 4 cores
 
-Status: **draft for researcher decisions (2026-12-02). No code written.** Speed figures marked *unmeasured*
+Status: **decisions made 2026-12-02 (see the end). No code written yet.** Speed figures marked *unmeasured*
 are expectations from the code structure; step P0 measures them before anything is built.
 
 ## Where the time goes (evidence so far)
@@ -82,3 +82,10 @@ science tests rerun and a recorded before/after comparison.
 2. Fix all recorded runs to 1 BLAS thread? This is needed for bitwise determinism across batch sizes.
 3. Record step: lock file, or run in parallel and record one at a time?
 4. Consider B (single-run speed-ups) only after P0, or not at all?
+
+## Researcher decisions (2026-12-02)
+
+1. A, parallel runs: **approved**.
+2. Every recorded run pinned to 1 BLAS thread: **yes**.
+3. Recording: **lock file**; each run records itself through `experiments/record_run.m` while holding the lock.
+4. B, single-run speed-ups: **after profiling** one run (planned after run 46).
