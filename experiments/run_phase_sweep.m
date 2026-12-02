@@ -50,7 +50,7 @@ for k = 1:n
     end
 end
 if exist('OCTAVE_VERSION', 'builtin')
-    exe = 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 octave-cli --no-gui -q --eval';
+    exe = 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 octave-cli --no-gui --no-window-system -q --eval';   % no DISPLAY: fltk cannot print invisible figures
 else
     exe = 'matlab -singleCompThread -batch';
 end

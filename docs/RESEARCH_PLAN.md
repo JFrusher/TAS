@@ -93,6 +93,12 @@ until it is checked. Values without a source are labelled `[Assumed — Phase Sw
   proxy (PO2/PO2,ref → c/c_blood); (b) keep Owen's reduced law (no conducted stimulus) with Pries' fitted
   Table 1 values (k_p 0.68, k_m 0.70, k_s 1.72, τ_ref 0.103 dyn/cm², Q_ref 0.198 nL/min). Adaptation is also
   still outside the time step (PHASE2_PLAN 2.11b), so either option needs that decision too.
+- **Observed (2 Dec 2026, unrecorded probe, small test domain):** with k_reg = 1/(7 d) a 0.3 mm spheroid has
+  no hypoxic cells, no VEGF and no sprouts in its first 20 h (min c 0.31); with k_reg = Inf it has 449 hypoxic
+  cells and 332 sprout nodes. Co-option therefore delays hypoxia, and with it the switch, by up to ~1/k_reg.
+  The k_reg default is assumed, so the baseline should report this, and k_reg may need to be a map axis.
+- Smoke run (unrecorded, 2 Dec 2026): defaults at 8 mm with p_sprout 0.02, 48 h in 170 s, no error; 411 births,
+  65 apoptotic deaths (≈ k_apo × 500 cells × 48 h), host bed under the tumour 0.75 (= exp(−48/168)).
 - Ablation switches: k_apo = 0, K_cyc = 0, k_reg = Inf each restore the earlier model exactly (k_apo = 0 draws
   no random numbers).
 
