@@ -11,10 +11,10 @@
 %   - Upstream Inputs:   results/runs/<id>/{snapshots,crash_state}.mat; config/default_params.m
 %   - Downstream Callers:report/chapters (figures and numbers); docs/REPORT_REVIEW.md
 %   - Coupled Modules:   analysis/compute_plateau_sensitivity.m, compute_birth_death_balance.m,
-%                        compute_restart_sensitivity.m, export_figure.m
+%                        compute_restart_sensitivity.m, compute_oxygen_depths.m, export_figure.m
 %   - Verification Test: tests/unit/test_review_evidence.m
 %
-% OUTPUTS:      docs/report/review/{plateau_sensitivity.csv, balance.csv, restart_sensitivity.csv,
+% OUTPUTS:      docs/report/review/{plateau_sensitivity.csv, balance.csv, restart_sensitivity.csv, oxygen_depths.csv,
 %               plateau_sensitivity.{png,pdf}, balance.{png,pdf}, SUMMARY.md}
 % ASSUMPTIONS:  Run lists are the recorded runs of the decision registry (analysis/decision_registry.m).
 %               The gamma runs (D2) used the instant void sink; they are kept here only to test whether
@@ -123,6 +123,21 @@ for s = 1:3
 end
 fclose(fid);
 
+%% 4. Oxygen depths below the edge at the plateau (compared with [Grimes2014]: 232 +- 22 um)
+fid = fopen(fullfile(out, 'oxygen_depths.csv'), 'w');
+fprintf(fid, 'run,t_h,R_eff_mm,depth_c_nec_um,depth_c_hyp_um\n');
+Dn = [];
+for i = [1 2 3 5 6 7]
+    [h, ~, sn] = load_history(root, avasc{i, 2});
+    for tq = [384 432 480 528]
+        s = sn([sn.t] == tq); Re = h([h.t] == tq).R_eff;
+        dd = compute_oxygen_depths(s.c, p.domain.dx, mean(s.cells.pos, 1), Re, [p.abm.c_nec, p.abm.c_hyp]);
+        fprintf(fid, '%s,%g,%.4f,%.0f,%.0f\n', avasc{i, 1}, tq, Re, 1e3 * dd);
+        Dn(end + 1, :) = 1e3 * dd; %#ok<AGROW>
+    end
+end
+fclose(fid);
+
 %% Summary
 fid = fopen(fullfile(out, 'SUMMARY.md'), 'w');
 fprintf(fid, '# Review evidence (analysis only)\n\nBuilt by `analysis/build_review_evidence.m` from recorded runs.\n\n');
@@ -132,6 +147,8 @@ fprintf(fid, '- Avascular plateau length at 0.1 / 0.2 / 0.4 um/h: %s h (runs 35-
 fprintf(fid, '- Birth-death balance (run 35, every snapshot): `balance.csv`.\n');
 fprintf(fid, '- Restart advance over t_ref {240, 288, 336} h x factor {1.25, 1.5, 2}, 3 seeds: min %.0f h, median %.0f h, max %.0f h; positive in %d of %d.\n', ...
     min(adv), median(adv), max(adv), nnz(adv > 0), numel(adv));
+fprintf(fid, '- Oxygen depth below the edge at 384-528 h (runs 35-37, 40-42, 24 snapshots): below c_nec %.0f-%.0f um (median %.0f; %d of %d snapshots have no ring below c_nec once averaged, as oxygen recovers in the emptied core); below c_hyp %.0f-%.0f um. Grimes2014 diffusion limit: 232 +- 22 um.\n', ...
+    min(Dn(:, 1)), max(Dn(:, 1)), median(Dn(~isnan(Dn(:, 1)), 1)), nnz(isnan(Dn(:, 1))), rows(Dn), min(Dn(:, 2)), max(Dn(:, 2)));
 fclose(fid);
 fprintf('review evidence written to %s\n', out);
 

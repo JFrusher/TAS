@@ -8,7 +8,7 @@ function test_review_evidence()
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   analysis/compute_plateau_sensitivity.m, compute_birth_death_balance.m,
-%                        compute_restart_sensitivity.m
+%                        compute_restart_sensitivity.m, compute_oxygen_depths.m
 %   - Downstream Callers:tests/run_all_tests.m
 %   - Coupled Modules:   src/metrics/compute_dormant_window.m
 %   - Verification Test: (this file)
@@ -41,5 +41,9 @@ try
 catch e
     assert(strcmp(e.identifier, 'compute_restart_sensitivity:tref'));
 end
+% Oxygen depths: c = r^2 on a 1 mm disc, R_eff 0.5 -> c < 0.04 inside r < 0.2, c < 0.16 inside r < 0.4.
+[X, Y] = meshgrid(((1:100) - 0.5) * 0.01); c = (X - 0.5).^2 + (Y - 0.5).^2; c(c < 0.001) = 1;   % recovered core
+d = compute_oxygen_depths(c, 0.01, [0.5 0.5], 0.5, [0.04 0.16 1e-9]);
+assert(abs(d(1) - 0.3) <= 0.01 && abs(d(2) - 0.1) <= 0.01 && isnan(d(3)));
 fprintf('test_review_evidence: passed\n');
 end
