@@ -54,11 +54,53 @@ seeds each; replace \cref{fig:d2} and the numbers above, and report the plateau 
 
 \section{A linear-stability estimate of the onset}
 \label{sec:stab-linear}
-A perturbation of wavenumber $k$ on a boundary of radius $R$ grows if the proliferating rim drives it
-faster than tension relaxes it. Tension relaxes a mode at a rate that grows as $\gammat k^{3}$ in a
-Hele-Shaw description, which the model reproduces for a single relaxing bump (\cref{app:verification}).
-The fingering onset should then move with $\gammat$ in the same way as this relaxation rate, and the
-fastest-growing wavelength should be set by the rim thickness.
-\TODO{Derive the growth rate of a boundary mode for the model's birth, death and tension terms; compare
-the predicted onset and wavelength with the measured onsets (384, 544, \SI{720}{\hour}) and with the number
-of fingers at onset.}
+\paragraph{The base state.} On a disc of radius $R$ the boundary pressure $\gammat\kappa = \gammat/R$ is
+uniform, so it moves no cell: the plateau radius and the necrotic core are set by oxygen, birth, death and
+lysis alone. This is why the plateau diameter barely moves with $\gammat$ (\cref{sec:stab-gamma}).
+
+\paragraph{Relaxation by tension.} Perturb the boundary to $r = R + \delta\cos l\theta$ with
+$\delta \ll R$. To first order its curvature is $\kappa = 1/R + \delta(l^{2}-1)\cos l\theta / R^{2}$, and the
+interior pressure that matches it is $P_{1} = \gammat\delta(l^{2}-1)(r/R)^{l}\cos l\theta / R^{2}$. Darcy
+flow, $\vec{u} = -\nabla P$, then moves the boundary at
+\begin{equation}
+  \frac{\mathrm{d}\delta}{\mathrm{d}t} = -\frac{\gammat\, l(l^{2}-1)}{R^{3}}\,\delta ,
+  \label{eq:stab-relax}
+\end{equation}
+the one-phase Hele-Shaw rate, which tends to $\gammat k^{3}$ with $k = l/R$ \parencite{Greenspan1976}. The
+model reproduces it for a single bump (\cref{app:verification}), but its smoothed curvature delivers only a
+fraction $f_l \le 1$ of the ideal amplitude.
+
+\paragraph{Growth rate and critical tension.} Call $a_l$ the rate at which the rim's birth, death and lysis
+drive mode $l$. It has no closed form for this model, so it is measured from runs at $\gammat = 0$. Because
+\cref{eq:stab-relax} is linear and the base state does not depend on $\gammat$, the two effects add:
+\begin{equation}
+  \sigma_l = a_l - f_l\,\gammat\,\frac{l(l^{2}-1)}{R^{3}} ,
+  \qquad
+  \gammat_{\mathrm{crit}} = \max_{l:\,a_l>0} \frac{a_l R^{3}}{f_l\, l(l^{2}-1)} .
+  \label{eq:stab-sigma}
+\end{equation}
+The plateau is linearly stable when $\gammat > \gammat_{\mathrm{crit}}$. If $a_l$ grows in proportion to
+$l$ and $f_l \approx 1$, the fastest mode satisfies $l^{*2} = (cR^{3}/\gammat + 1)/3$ with $a_l = c\,l$, so
+stronger tension should give fewer, wider fingers. At the default $\gammat$ and $R \approx
+\SI{0.55}{\milli\metre}$, tension relaxes mode 6 in about \SI{26}{\hour} and mode 3 in about
+\SI{230}{\hour}, against a cell-cycle rate of $\ln 2/T_{\mathrm{cycle}} = \SI{0.029}{\per\hour}$: tension
+and growth compete over exactly the modes the edge metric sees.
+
+\paragraph{Onset.} If mode $l$ has relative amplitude $\varepsilon_{0,l}$ when the core forms at
+$t_{\mathrm{core}}$ and then grows at $\sigma_l$, the boundary has fingered when some mode reaches
+$A_{\mathrm{on}} = 0.1$:
+\begin{equation}
+  t_{\mathrm{onset}} = t_{\mathrm{core}} + \min_{l:\,\sigma_l>0} \frac{\ln(A_{\mathrm{on}}/\varepsilon_{0,l})}{\sigma_l} .
+  \label{eq:stab-onset}
+\end{equation}
+The delay after $t_{\mathrm{core}}$ scales as $1/\sigma_{l^{*}}$, so it should diverge as $\gammat$
+approaches $\gammat_{\mathrm{crit}}$, consistent with the plateaus still open at \SI{1200}{\hour} at the
+largest $\gammat$.
+
+\paragraph{Test.} The estimate is tested without fitting the runs it predicts. The drive $a_l$ and
+amplitudes $\varepsilon_{0,l}$ come from the $\gammat = 0$ runs, fitted to $\ln A_l(t)$ over the
+\SI{96}{\hour} after the core forms; $f_l$ is measured at the plateau radius on the run grid; and
+\cref{eq:stab-sigma,eq:stab-onset} then predict the onset and the dominant mode at each $\gammat > 0$.
+\TODO{Fit $a_l$ from the $\gammat = 0$ runs of the rerun sweep, measure $f_l$ at $R \approx
+\SI{0.55}{\milli\metre}$, $\Delta x = \SI{20}{\micro\metre}$, and compare the predicted onsets and $l^{*}$
+with the measured ones.}
