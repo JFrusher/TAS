@@ -11,8 +11,11 @@ test, science test where physics changes; recorded runs only through `experiment
   Nx·Ny, run 40 took 2.5 h at 300²); (b) keep 6 mm and treat edge contact as a censored end point.
   **Decision (researcher, 2026-12-02): 8 mm domain** (Lx = Ly = 8 mm, 400² at dx 20 µm, ~2× runtime). The
   avascular control (Gate 1) is re-checked once in the 8 mm domain before the sweep.
-- [ ] **Late size from cells and A_closed, not the hole-filled D** (runs 39, D10): D includes sealed bays.
-  Add the seal-flicker filter (run 34: a channel at the closing width seals and unseals on alternate
+- [x] **Late size from cells and A_closed, not the hole-filled D** (runs 39, D10): D includes sealed bays.
+  Done 2026-12-02: no seal-flicker filter is added. The regime classifier (§3.1) reads cell counts and
+  A_closed, which a flickering seal does not change; only the hole-filled R_eff flickers, and it is not a
+  classifier input. The band-free plateau needs no code: `compute_dormant_window` with `gate.D_band_mm = [0 Inf]`.
+  Originally: add the seal-flicker filter (run 34: a channel at the closing width seals and unseals on alternate
   steps), e.g. a time filter or hysteresis on the enclosed mask.
 - [x] **VEGF uptake by tip cells** Done 2026-12-02: VEGF uptake uses every vessel node (blind sprouts and tips included), radius-weighted ([Anderson1998] endothelial uptake); O2 supply uses perfused nodes only. Originally: (deferred in 2.9; SPEC §2.4 lists it): needs a second vessel map in
   `step_vegf_pde`. Literature basis: [Owen2009] VEGF consumption by vessels.
@@ -26,7 +29,10 @@ test, science test where physics changes; recorded runs only through `experiment
   **Decision (researcher, 2026-12-02): fix it first**, before the sweeps: weight by r_eff/r0_vessel, add a
   science test, then rerun the angiogenesis seeds once to see whether the switch (D12) and boom–bust (D13)
   change.
-- [ ] **Shed-cell and mode-phase observables** in `src/metrics` (open task from Phase 1).
+- [x] **Shed-cell and mode-phase observables** in `src/metrics` (open task from Phase 1). Done 2026-12-02:
+  every history sample (12 h) now carries `N_shed` (cells outside the largest enclosed body), `edge_modes`
+  (A_2..A_13 from `compute_edge_modes`) and the cumulative event counts `n_born`, `n_died`, `n_removed`
+  (counted in `step_simulation`, kept in `state.counts`).
 
 ## 3.1 Metrics (`src/metrics/`)
 - [ ] `classify_switch_regime.m` (SPEC §5.2). Proposed measures from Phase 2: restart time by cell count

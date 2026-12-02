@@ -17,7 +17,7 @@ function state = step_simulation(state, params)
 %   - Verification Test: tests/test_seed_determinism.m
 %
 % INPUTS:       state at t; params
-% OUTPUTS:      state at t + dt_bio
+% OUTPUTS:      state at t + dt_bio; state.counts.born/died/removed accumulate this step's divisions, necrotic transitions and lysed removals
 % ASSUMPTIONS:  Order: vasculature (collapse, flow, pruning, sprouting, migration, anastomosis; uses the previous
 %               step's VEGF) -> fields from current cells and vessels (O2 from perfused ones, VEGF uptake by all, both weighted by radius) -> phenotypes -> division -> lysis ->
 %               tissue flow (lysis losses + rate-limited voids) -> mechanics.
@@ -33,8 +33,13 @@ state.fields.c = step_oxygen_pde(grid, o2map, state.fields.host_bed, params);
 state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vegfmap, params);
 
 cells = update_cell_states(state.cells, state.fields.c, params);
+state.counts.died = state.counts.died + nnz(cells.state == 3 & state.cells.state ~= 3);   % cumulative event counts
+n = numel(cells.state);
 cells = divide_cells(cells, params);
+state.counts.born = state.counts.born + numel(cells.state) - n;
+n = numel(cells.state);
 [cells, lost] = lyse_necrotic_cells(cells, params);
+state.counts.removed = state.counts.removed + n - numel(cells.state);
 cells.pos = apply_tissue_flow(cells.pos, lost, project_cells_to_grid(cells, params).phi_total, params);
 [cells.pos, cells.sigma] = compute_solid_stress(cells.pos, cells.radius, params);
 project_cells_to_grid(cells, params);                 % fail fast: a step that moves a cell out of the domain fails itself, so no runner commits it

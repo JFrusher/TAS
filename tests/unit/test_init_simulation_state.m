@@ -25,3 +25,4 @@ assert(all(s.fields.v(:) == 0) && all(s.fields.sigma(:) == 0));
 assert(isequal(s.fields.host_bed == 0, project_cells_to_grid(s.cells, p).phi_total > 0));
 assert(min(s.fields.c(:)) >= 0 && max(s.fields.c(:)) <= 1);
 assert(size(s.cells.pos, 1) > 0 && isfield(s.vessels, 'nodes') && isfield(s.vessels, 'edges'));
+assert(isequal(s.counts, struct('born', 0, 'died', 0, 'removed', 0)));
