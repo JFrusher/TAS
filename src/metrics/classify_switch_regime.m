@@ -19,6 +19,8 @@ function r = classify_switch_regime(h, params)
 %               without perfused sprouts: the boundary instability), 'ABORTED_OSCILLATORY' (perfused sprouts, but
 %               >= min_crashes crashes or cells not held above breakout_factor x N_ref), 'VASCULAR_BREAKOUT';
 %               r.N_ref [-], r.t_restart_h [h] (Inf if none), r.n_crashes [-], r.perfused [logical]
+% ASSUMPTIONS:  Cells = N_prolif + N_hyp + N_nec. A history ending early (edge contact) is classified on the
+%               samples it has (censored end point). t_ref_h must be a sample time.
 % PARAMETERS & UNITS:
 %   - t_ref_h [h], restart_factor, breakout_factor, crash_frac [-], min_crashes [-]
 % ========================================================================

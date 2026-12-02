@@ -16,6 +16,9 @@ function g = compute_dimensionless_groups(params)
 %   - Coupled Modules:   src/metrics/classify_switch_regime.m
 %   - Verification Test: tests/unit/test_compute_dimensionless_groups.m, tests/science/test_group_unit_invariance.m
 %
+% INPUTS:       params (pde, abm, vasc, metrics.L0)
+% OUTPUTS:      g — struct of the groups and decay lengths below
+% ASSUMPTIONS:  Linear sprouting regime v << K_v; c normalised to c_blood = 1 and phi_max = 1.
 % PARAMETERS & UNITS:
 %   - Da_O2 = k_uptake_c*L0^2/D_c [-]: O2 consumption over diffusion across L0 (c normalised, c_blood = 1, phi <= 1)
 %   - Pi_VEGF = (p_sprout/K_v)*(k_sec_v/lambda_v)*T_cycle [-]: expected sprouts per vessel node per cell cycle

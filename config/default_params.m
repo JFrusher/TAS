@@ -50,6 +50,7 @@ params.pde.D_c           = 2.0e-9 * 1e6 * 3600;  % O2 diffusivity [mm^2/h] = 7.2
 params.pde.c_blood       = 1.0;         % vessel O2, normalization [-]
 params.pde.P_c           = 1.0e4;       % parent-vessel O2 transfer coeff P*S/V [1/h] [Assumed]
 params.pde.P_host        = 500;         % host capillary-bed O2 supply coeff [1/h] [Assumed]
+params.pde.k_reg         = 1 / 168;     % host capillary-bed regression rate under the tumour [1/h] (1/7 d) [Assumed — Phase Sweep Range; [Holash1999] qualitative]; Inf = immediate
 params.pde.lambda_c_host = 100;         % host tissue O2 consumption [1/h] [Assumed]
 params.pde.k_uptake_c    = 800;         % viable tumor O2 uptake at full packing [1/h] [Assumed]
 params.pde.D_v           = 1.0e-11 * 1e6 * 3600; % VEGF diffusivity [mm^2/h] = 0.036 [MacGabhann2004]
@@ -75,6 +76,8 @@ params.abm.eps_adh      = 0.1;          % adhesion range as fraction of contact 
 params.abm.n_mech_iter  = 10;           % mechanics relaxation iterations per dt_bio [-] [Assumed]
 params.abm.E_cell       = 1.0e3;        % cell elastic modulus for stress readout [Pa] [Assumed]
 params.abm.sigma_arrest = 6.0e3;        % compressive stress for proliferation arrest [Pa] [Helmlinger1997]
+params.abm.k_apo        = 0.1 * log(2) / params.abm.T_cycle; % apoptosis rate of viable cells [1/h] (2.9e-3) [Assumed — Phase Sweep Range; [Holmgren1995] qualitative]; 0 = off
+params.abm.K_cyc        = params.abm.c_hyp; % O2 half-saturation of cell-cycle speed [-] [Assumed — Phase Sweep Range]; 0 = fixed T_cycle
 
 % --- vasculature (Phase 1: parent vessels only) ------------------------------
 params.vasc.x_parent  = [3.0, 5.0];     % parent host vessel x-positions [mm]: 1 mm either side of the centre (gap to the plateau edge ~0.45 mm = 2 VEGF decay lengths); was [2, 4] in the 6 mm domain, SPEC 2.3 had 0.8/5.2

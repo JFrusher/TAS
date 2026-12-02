@@ -75,6 +75,27 @@ until it is checked. Values without a source are labelled `[Assumed — Phase Sw
 - Outcome: k_apo, K_cyc and k_reg take the §6 defaults, labelled `[Assumed — Phase Sweep Range]`. The
   qualitative rules cite [Holmgren1995] and [Holash1999].
 
+**Implementation status (2 Dec 2026):**
+- Apoptosis: `src/abm/apply_apoptosis.m`, on by default (k_apo = 2.9e-3 /h); unit test + `test_apoptosis_decay`
+  (survivors follow exp(−k t), 0.2 sd). The planned N(t) = N0·exp((ln2/T − k)t) test was replaced by this one:
+  synchronous division makes N(t) a staircase, so the hazard is tested directly.
+- O2-dependent cycle: in `update_cell_states`, speed c/(c+K_cyc) **scaled to 1 at c_blood**, so T_cycle keeps
+  its meaning at full O2 and the calibrated k_lys and γ are not shifted. *Deviation from the §6 wording for
+  approval:* with this scaling the cycle at c = c_hyp runs at 0.625× full speed, not 0.5×. `test_o2_cell_cycle`
+  checks the division time at c = 0.3, 0.5, 1 to within one dt.
+- Host co-option and regression: `update_host_bed` now decays covered bed at k_reg = 1/168 /h (k_reg = Inf
+  is the old immediate rule). Parent-segment regression inside the tumour is **not** implemented (it would cut the
+  inlet/outlet; needs a separate decision).
+- Fitted radius adaptation (Pries2001 with conducted stimulus): **not implemented; needs a decision.** The
+  conducted signal J_c = Σ(J_c,down + S_m)·exp(−L_s/L) and the metabolic signal S_m = log[1 + J_m/(Q + Q_ref)]
+  ([Pries2001] p. H1018) are driven by J_m, which grows along each segment by L_s(1 − PO2/PO2,ref). This model
+  has no intravascular PO2 (vessels hold c_blood). Options: (a) use the tissue c at the segment as the PO2
+  proxy (PO2/PO2,ref → c/c_blood); (b) keep Owen's reduced law (no conducted stimulus) with Pries' fitted
+  Table 1 values (k_p 0.68, k_m 0.70, k_s 1.72, τ_ref 0.103 dyn/cm², Q_ref 0.198 nL/min). Adaptation is also
+  still outside the time step (PHASE2_PLAN 2.11b), so either option needs that decision too.
+- Ablation switches: k_apo = 0, K_cyc = 0, k_reg = Inf each restore the earlier model exactly (k_apo = 0 draws
+  no random numbers).
+
 ### 1.3 Final-model baseline and ablations
 - **Baseline:** avascular × 5 seeds and vascular × 5 seeds, at 8 mm with every mechanism on (10 runs).
 - **Ablations:**

@@ -9,7 +9,7 @@ function state = step_simulation(state, params)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/abm/project_cells_to_grid.m, src/engine/step_vasculature.m, src/vasculature/compute_vessel_source_map.m,
 %                        src/vasculature/update_host_bed.m,
-%                        src/pde/step_oxygen_pde.m, src/pde/step_vegf_pde.m, src/abm/update_cell_states.m,
+%                        src/pde/step_oxygen_pde.m, src/pde/step_vegf_pde.m, src/abm/update_cell_states.m, src/abm/apply_apoptosis.m,
 %                        src/abm/divide_cells.m, src/abm/lyse_necrotic_cells.m, src/abm/apply_tissue_flow.m,
 %                        src/abm/compute_solid_stress.m
 %   - Downstream Callers:src/engine/run_single_simulation.m, tests/test_seed_determinism.m
@@ -33,6 +33,7 @@ state.fields.c = step_oxygen_pde(grid, o2map, state.fields.host_bed, params);
 state.fields.v = step_vegf_pde(state.fields.v, state.fields.c, grid, vegfmap, params);
 
 cells = update_cell_states(state.cells, state.fields.c, params);
+cells = apply_apoptosis(cells, params);
 state.counts.died = state.counts.died + nnz(cells.state == 3 & state.cells.state ~= 3);   % cumulative event counts
 n = numel(cells.state);
 cells = divide_cells(cells, params);

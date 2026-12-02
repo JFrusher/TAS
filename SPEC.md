@@ -54,6 +54,7 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
   1. **Proliferative (`STATE_PROLIF = 1`):** $c(\mathbf{x}_i) \ge c_{\text{hyp}}$ and local mechanical compressive stress $\sigma_i < \sigma_{\text{arrest}}$. Advances internal cell-cycle timer $\tau_i$; divides when $\tau_i \ge T_{\text{cycle}}$.
   2. **Quiescent / Hypoxic (`STATE_HYPOX = 2`):** $c_{\text{nec}} \le c(\mathbf{x}_i) < c_{\text{hyp}}$ (or stress-arrested). Halts cell-cycle progression and secretes VEGF. Reversible if re-oxygenated.
   3. **Necrotic (`STATE_NECROTIC = 3`):** $c(\mathbf{x}_i) < c_{\text{nec}}$ sustained for duration $> T_{\text{nec}}$. Irreversible; ceases oxygen consumption and VEGF secretion, undergoes slow volume dissolution/clearance at rate $k_{\text{lys}}$.
+  *Added 2026-12-02 (docs/RESEARCH_PLAN.md 1.2):* viable cells also die by apoptosis at rate $k_{\text{apo}}$ (entering state 3 and the same clearance); the cycle timer advances at speed $\frac{c}{c+K_{\text{cyc}}}\cdot\frac{c_{\text{blood}}+K_{\text{cyc}}}{c_{\text{blood}}}$; the host capillary bed under the tumour footprint regresses at rate $k_{\text{reg}}$ (co-option, `[Holash1999]`).
 * **Mechanical Crowding & Solid Stress (`compute_solid_stress.m`):**
   * Pairwise short-range repulsive Hertz/Morse forces resolve cell-cell overlap (`[Drasdo2005]`).
   * Local compressive solid stress tensor/scalar $\sigma(\mathbf{x})$ is projected onto the continuum grid via kernel density / virial stress summation so vascular segments experience local mechanical compression.

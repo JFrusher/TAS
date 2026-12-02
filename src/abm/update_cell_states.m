@@ -14,11 +14,13 @@ function cells = update_cell_states(cells, c, params)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/pde/step_oxygen_pde.m (c), src/abm/compute_solid_stress.m (cells.sigma)
 %   - Downstream Callers:src/engine/step_simulation.m
-%   - Coupled Modules:   src/abm/divide_cells.m (reads age), src/abm/lyse_necrotic_cells.m
-%   - Verification Test: tests/test_krogh_diffusion_limit.m
+%   - Coupled Modules:   src/abm/divide_cells.m (reads age), src/abm/lyse_necrotic_cells.m, src/abm/apply_apoptosis.m
+%   - Verification Test: tests/unit/test_update_cell_states.m, tests/science/test_o2_cell_cycle.m, tests/science/test_krogh_diffusion_limit.m
 %
 % INPUTS:       cells; c [Ny x Nx] O2 [-]; params
 % OUTPUTS:      cells with updated state (1 prolif, 2 hypoxic/quiescent, 3 necrotic), age, hyp_time
+% CYCLE SPEED:  age advances by dt*(c/(c+K_cyc))*((c_blood+K_cyc)/c_blood): T_cycle at c_blood, slower as O2 falls
+%               (2026-12-02, RESEARCH_PLAN 1.2; K_cyc [-] [Assumed — Phase Sweep Range]); K_cyc = 0 restores a fixed T_cycle
 % ASSUMPTIONS:  O2 sampled at the grid cell holding the cell centre. hyp_time resets on
 %               re-oxygenation (necrosis needs *sustained* anoxia). Necrosis is irreversible.
 % ========================================================================
@@ -37,5 +39,6 @@ prolif = alive & ~necrotic & cx >= a.c_hyp & cells.sigma < a.sigma_arrest;  % Re
 cells.state(necrotic) = 3;
 cells.state(alive & ~necrotic & ~prolif) = 2;                 % hypoxic or stress-arrested
 cells.state(prolif) = 1;
-cells.age(prolif) = cells.age(prolif) + dt;                    % cycle halts outside state 1
+cp = cx(prolif);
+cells.age(prolif) = cells.age(prolif) + dt * (cp ./ (cp + a.K_cyc)) * ((params.pde.c_blood + a.K_cyc) / params.pde.c_blood);   % cycle speed c/(c+K_cyc), 1 at c_blood; halts outside state 1
 end

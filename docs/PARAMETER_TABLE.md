@@ -25,6 +25,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | c_blood | `params.pde.c_blood` | 1 | – | vessel O2 (normalization) | definition |
 | P_c | `params.pde.P_c` | 1.0e4 | 1/h | O2 transfer coeff. (permeability × S/V) of a vessel of radius r0_vessel; a vessel of radius r_eff transfers P_c·r_eff/r0_vessel ([Owen2009] Eq. 5, 2πR) | [Assumed] |
 | P_host | `params.pde.P_host` | 500 | 1/h | host capillary-bed O2 supply; zero in grid cells holding a tumor cell | [Assumed] |
+| k_reg | `params.pde.k_reg` | 1/168 | 1/h | host-bed regression rate under the tumour footprint (co-option ~7 d); Inf = immediate (rule before 2026-12-02), 0 = none | [Holash1999] mechanism, [Assumed — Phase Sweep Range] value (RESEARCH_PLAN 6.3) |
 | λ_c,host | `params.pde.lambda_c_host` | 100 | 1/h | host tissue O2 consumption (host c → P/(P+λ) ≈ 0.83) | [Assumed] |
 | k_uptake,c | `params.pde.k_uptake_c` | 800 | 1/h | viable tumor O2 uptake at full packing; gives L = √(D_c/k) ≈ 95 µm | [Assumed] |
 | D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
@@ -84,6 +85,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | c_nec | `params.abm.c_nec` | 0.05 | – | necrotic threshold (~2 mmHg) | [Assumed] |
 | T_nec | `params.abm.T_nec` | 6 | h | sustained anoxia before necrosis | [Assumed] |
 | k_lys | `params.abm.k_lys` | 0.03 | 1/h | necrotic area dissolution rate | [Greenspan1972] mechanism, [Assumed — calibrated] value |
+| k_apo | `params.abm.k_apo` | 0.1·ln2/T_cycle = 2.9e-3 | 1/h | apoptosis rate of viable cells; 0 = off (ablation) | [Holmgren1995] mechanism, [Assumed — Phase Sweep Range] value (RESEARCH_PLAN 6.1) |
+| K_cyc | `params.abm.K_cyc` | 0.25 (= c_hyp) | – | O2 half-saturation of cycle speed c/(c+K_cyc), scaled to 1 at c_blood; 0 = fixed T_cycle (ablation) | [Assumed — Phase Sweep Range] (RESEARCH_PLAN 6.2; Alarcón et al. 2003 checked, gives no rate law) |
 | – | `params.abm.r_min_frac` | 0.3 | – | necrotic cell removed below this radius fraction | [Assumed] |
 | k_repulsion | `params.abm.k_repulsion` | 0.25 | – | fraction of pair gap error relaxed per mechanics iteration (μ k Δt_mech) | [Drasdo2005] form, [Assumed] value |
 | β_adh | `params.abm.beta_adh` | 0.2 | – | adhesion / repulsion stiffness ratio. Was 0.5 for runs I–O; restored 2026-11-30: 0.5 packs cells to 0.65× contact and shrinks the plateau below the band | [Drasdo2005] form, [Assumed] value |
