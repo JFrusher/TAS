@@ -31,6 +31,7 @@ assert(~isequal(s1.cells.pos, s3.cells.pos));
 
 %% Gate 2: bitwise reproducibility with angiogenesis on (sprouting, migration, anastomosis, pruning draw random numbers)
 g = p; g.vasc.p_sprout = 50; g.abm.R0 = 0.3;    % hypoxic core (O2 diffusion length ~95 um) secretes VEGF; strong sprouting
+g.pde.k_reg = Inf;                              % immediate host regression: with co-option (1/7 d) a 0.3 mm spheroid is not hypoxic within 20 h, so no sprouts
 a1 = init_simulation_state(g); for k = 1:nsteps, a1 = step_simulation(a1, g); end
 a2 = init_simulation_state(g); for k = 1:nsteps, a2 = step_simulation(a2, g); end
 ns = nnz(~a1.vessels.nodes.is_parent);

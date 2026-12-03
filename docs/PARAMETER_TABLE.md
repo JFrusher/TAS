@@ -2,13 +2,13 @@
 
 Source of truth for values: `config/default_params.m`. Model units: **mm**, **h**. Oxygen is normalized by vessel O2 (`c_blood = 1`; with vessel pO2 ≈ 40 mmHg, c = 0.25 ≈ 10 mmHg). VEGF is normalized (dimensionless).
 
-`[Assumed]` = no single literature source fixes this value; it is a modelling choice (and a phase-sweep axis later). `[Assumed — calibrated]` = tuned so that Gate 1 (1–2 mm avascular plateau) holds; see `tests/science/test_krogh_diffusion_limit.m`.
+`[Assumed]` = no single literature source fixes this value; it is a modelling choice (and a phase-sweep axis later). `[Assumed — calibrated]` = tuned so that Gate 1 (1–2 mm avascular plateau) holds; see the Gate 1 runs in `docs/EXPERIMENT_LOG.md`.
 
 ## Domain & time
 
 | Symbol | MATLAB field | Value | Unit | Meaning | Source |
 |---|---|---|---|---|---|
-| L_x, L_y | `params.domain.Lx`, `.Ly` | 6.0 | mm | domain size | SPEC.md §2.1 |
+| L_x, L_y | `params.domain.Lx`, `.Ly` | 8.0 | mm | domain size | SPEC.md §2.1 had 6 mm; 8 mm from 2026-12-02 (researcher decision; run 43 reached the 6 mm edge at 1061 h) |
 | Δx, Δy | `params.domain.dx`, `.dy` | 0.02 | mm | grid spacing (≈ one cell diameter) | SPEC.md §2.1 |
 | N_x, N_y | `params.domain.Nx`, `.Ny` | 300 | – | grid cells (derived L/Δx) | derived |
 | T_end | `params.time.t_end` | 1200 | h | horizon (~50 d) | SPEC.md §5.2 |
@@ -23,8 +23,9 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 |---|---|---|---|---|---|
 | D_c | `params.pde.D_c` | 7.2 (= 2.0e-9 m²/s) | mm²/h | O2 diffusivity in tumor tissue | [Grote1977] |
 | c_blood | `params.pde.c_blood` | 1 | – | vessel O2 (normalization) | definition |
-| P_c | `params.pde.P_c` | 1.0e4 | 1/h | parent-vessel O2 transfer coeff. (permeability × S/V) | [Assumed] |
+| P_c | `params.pde.P_c` | 1.0e4 | 1/h | O2 transfer coeff. (permeability × S/V) of a vessel of radius r0_vessel; a vessel of radius r_eff transfers P_c·r_eff/r0_vessel ([Owen2009] Eq. 5, 2πR) | [Assumed] |
 | P_host | `params.pde.P_host` | 500 | 1/h | host capillary-bed O2 supply; zero in grid cells holding a tumor cell | [Assumed] |
+| k_reg | `params.pde.k_reg` | 1/168 | 1/h | host-bed regression rate under the tumour footprint (co-option ~7 d); Inf = immediate (rule before 2026-12-02), 0 = none | [Holash1999] mechanism, [Assumed — Phase Sweep Range] value (RESEARCH_PLAN 6.3) |
 | λ_c,host | `params.pde.lambda_c_host` | 100 | 1/h | host tissue O2 consumption (host c → P/(P+λ) ≈ 0.83) | [Assumed] |
 | k_uptake,c | `params.pde.k_uptake_c` | 800 | 1/h | viable tumor O2 uptake at full packing; gives L = √(D_c/k) ≈ 95 µm | [Assumed] |
 | D_v | `params.pde.D_v` | 0.036 (= 1.0e-11 m²/s) | mm²/h | VEGF diffusivity (value from SPEC.md; reported values span ~1e-11–1e-10 m²/s — verify against source before Phase 2 sweeps) | [MacGabhann2004] |
@@ -47,6 +48,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | P_in | `params.vasc.P_in` | 3333 | Pa | inlet pressure: y = 0 end of each parent vessel (25 mmHg) | [Owen2009] Table 3; arrangement: researcher decision 2026-12-01 (revised: pressure falls along each parent) |
 | P_out | `params.vasc.P_out` | 2000 | Pa | outlet pressure: y = Ly end of each parent vessel (15 mmHg) | [Owen2009] Table 3 |
 | Q_perfused | `params.vasc.Q_perfused` | 1e-12 | mm³/s | numerical floor for 'carries flow' (O2 source, perfused count): blind sprouts ~1e-19 (round-off), capillary loop ~1e-5 | numerical tolerance, not a physical parameter |
+| o2_map | `params.vasc.o2_map` | 'perfused' | — | rule for the vessel nodes that supply O2: 'perfused' = flowing or parent nodes, weight r_eff/r0_vessel; 'perfused_unweighted' = same nodes, every open segment at weight 1 (ablation A5) | [Owen2009] Eq. 5 (default); ablation switch |
+| vegf_map | `params.vasc.vegf_map` | 'all' | — | rule for the vessel nodes that take up VEGF: 'all' = every endothelial node, weight r_eff/r0_vessel; 'perfused_unweighted' = flowing or parent nodes, weight 1 (ablation A6) | [Anderson1998] (default); ablation switch |
 | H_in | `params.vasc.H_in` | 0.45 | – | inflow discharge haematocrit (uniform under symmetric splitting) | [Owen2009] Table 3 |
 | µ_plasma | `params.vasc.mu_plasma` | 1.2e-3 | Pa·s | plasma viscosity; blood viscosity = µ_plasma·µ_rel(R, H) ([Owen2009] Eqs. 19–21 = [Pries1994] Eqs. 5, 9, 10) | [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; read as 1.2 cP; neither [Pries1994] nor [Pries2001] states a value] |
 | r_min | `params.vasc.r_min` | 1e-3 | mm | smallest radius that carries flow; collapsed radii below it snap to 0 | [Owen2009] Table 3 R_MIN |
@@ -72,12 +75,20 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | χ_tip | `params.vasc.chi_tip` | 0.256 | mm²/h per unit v | chemotactic coefficient: tip drift χ∇v | [Assumed — Phase Sweep Range]: scale D_tip·γ from [Owen2009] Table 4 (γ = 8e4 µm per Owen VEGF unit; units do not transfer) |
 | r_anast | `params.vasc.r_anast` | 0.02 | mm | anastomosis capture radius ("same lattice site" off-lattice) | [Owen2009] half of the 40 µm lattice spacing |
 | envelope radius | `params.metrics.envelope_radius` | 0.2 | mm | closing radius defining the tumour envelope; open-cavity area = envelope minus enclosed mask (observable only) | [Assumed — measurement scale] (decision 2.0d) |
+| lesion scale L0 | `params.metrics.L0` | 1.0 | mm | length scale of Da_O2 (SPEC 5.1) | [Folkman1971] 1–2 mm limit |
+| reference time | `params.regime.t_ref_h` | 408 | h | time of the reference cell count N_ref for restart/breakout | Researcher decision 2026-12-03: mean core onset (first sample with N_anoxic > 50) of the 8 mm avascular baseline, runs 47–51 (`docs/EXPERIMENT_LOG.md`); was 288 h (D12, 6 mm) |
+| restart factor | `params.regime.restart_factor` | 1.5 | – | restart = first time cells exceed this × N_ref | researcher decision D12 |
+| breakout factor | `params.regime.breakout_factor` | 2.0 | – | breakout = cells above this × N_ref at the end | RESEARCH_PLAN 4.4 |
+| crash fraction | `params.regime.crash_frac` | 0.1 | – | crash = consecutive samples each losing more than this fraction of cells | decision D13 |
+| crashes to abort | `params.regime.min_crashes` | 2 | – | aborted switch if at least this many crashes | RESEARCH_PLAN 4.4 |
 | mask closing half-width | derived: 2·`r_cell` (`compute_tumor_masks`) | 0.02 | mm | bridges gaps between cell centres up to ~two cell diameters; 3×3 pixels at dx 20 µm, 5×5 at 10 µm | [Assumed — derived from r_cell] (Phase 2 step 2.0a; evidence in `tests/science/test_mask_grid_independence.m`) |
 | T_cycle | `params.abm.T_cycle` | 24 | h | cell-cycle duration | [Assumed] |
 | c_hyp | `params.abm.c_hyp` | 0.25 | – | hypoxic threshold (~10 mmHg) | [HockelVaupel2001] |
 | c_nec | `params.abm.c_nec` | 0.05 | – | necrotic threshold (~2 mmHg) | [Assumed] |
 | T_nec | `params.abm.T_nec` | 6 | h | sustained anoxia before necrosis | [Assumed] |
 | k_lys | `params.abm.k_lys` | 0.03 | 1/h | necrotic area dissolution rate | [Greenspan1972] mechanism, [Assumed — calibrated] value |
+| k_apo | `params.abm.k_apo` | 0.1·ln2/T_cycle = 2.9e-3 | 1/h | apoptosis rate of viable cells; 0 = off (ablation) | [Holmgren1995] mechanism, [Assumed — Phase Sweep Range] value (RESEARCH_PLAN 6.1) |
+| K_cyc | `params.abm.K_cyc` | 0.25 (= c_hyp) | – | O2 half-saturation of cycle speed c/(c+K_cyc), scaled to 1 at c_blood; 0 = fixed T_cycle (ablation) | [Assumed — Phase Sweep Range] (RESEARCH_PLAN 6.2; Alarcón et al. 2003 checked, gives no rate law) |
 | – | `params.abm.r_min_frac` | 0.3 | – | necrotic cell removed below this radius fraction | [Assumed] |
 | k_repulsion | `params.abm.k_repulsion` | 0.25 | – | fraction of pair gap error relaxed per mechanics iteration (μ k Δt_mech) | [Drasdo2005] form, [Assumed] value |
 | β_adh | `params.abm.beta_adh` | 0.2 | – | adhesion / repulsion stiffness ratio. Was 0.5 for runs I–O; restored 2026-11-30: 0.5 packs cells to 0.65× contact and shrinks the plateau below the band | [Drasdo2005] form, [Assumed] value |
@@ -90,7 +101,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 
 | Symbol | MATLAB field | Value | Unit | Meaning | Source |
 |---|---|---|---|---|---|
-| x_parent | `params.vasc.x_parent` | [2.0, 4.0] | mm | parent vessel x-positions | SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
+| x_parent | `params.vasc.x_parent` | [3.0, 5.0] | mm | parent vessel x-positions (1 mm either side of the centre) | [2.0, 4.0] in the 6 mm domain; SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
 | r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
 | p_sprout | `params.vasc.p_sprout` | 0 (Phase 2 runs: 0.02) | 1/h | maximum sprouting rate per perfused vessel node; 0 = angiogenesis off (Gate 1) | [Owen2009] Table 4 (0.333e-3 /min) |
 

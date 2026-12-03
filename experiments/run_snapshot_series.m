@@ -8,7 +8,7 @@ function run_id = run_snapshot_series(hypothesis, params, root)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   config/default_params.m, src/engine/{init_simulation_state, step_simulation}.m,
-%                        src/metrics/compute_growth_metrics.m, src/sweeps/{get_git_provenance, hash_params}.m,
+%                        src/metrics/compute_growth_metrics.m, src/sweeps/{get_git_provenance, hash_params, hash_code_tree}.m,
 %                        experiments/{record_run, save_checkpoint}.m
 %   - Downstream Callers:developer; experiments/run_baseline_demo.m
 %   - Coupled Modules:   results/run_log.csv, docs/NOTEBOOK.md, docs/EXPERIMENT_LOG.md, docs/RUN_RECORDS.md
@@ -24,8 +24,9 @@ function run_id = run_snapshot_series(hypothesis, params, root)
 % ASSUMPTIONS:  Refuses to start with uncommitted simulation code (src, config, experiments);
 %               record_run refuses if that code changed meanwhile. Records/docs may change mid-run.
 %               Checkpoint/resume: at every snapshot the loop state (state, history, snapshots, step, RNG
-%               state, runtime) goes to results/checkpoints/<params hash>_<commit>.mat. Relaunching the same
-%               params on the same commit resumes from it, bitwise equal to an uninterrupted run
+%               state, runtime) goes to results/checkpoints/<params hash>_<code tree hash>.mat. Relaunching the
+%               same params on the same simulation code resumes from it, even after commits to docs or
+%               analysis, bitwise equal to an uninterrupted run
 %               (tests/science/test_checkpoint_resume.m), so a container restart costs at most one snapshot
 %               interval. The checkpoint is deleted once the run is recorded (completed or crashed).
 % ========================================================================
@@ -48,7 +49,8 @@ dt = params.time.dt_bio;
 snap_every = round(params.time.snapshot_interval / dt);
 save_every = round(params.time.save_interval / dt);
 t0 = tic;
-ck_file = fullfile(root, 'results', 'checkpoints', [hash_params(params) '_' g0.commit(1:12) '.mat']);   % same params, same code
+code_key = hash_code_tree(root, {'src', 'config', 'experiments'});
+ck_file = fullfile(root, 'results', 'checkpoints', [hash_params(params) '_' code_key(1:12) '.mat']);   % same params, same simulation code
 if exist(ck_file, 'file')
     C = load(ck_file);                                    % resume: a container restart killed an earlier launch
     state = C.state; history = C.history; snaps = C.snaps; k0 = C.k; t_before = C.runtime_sec; rng(C.rng_state);

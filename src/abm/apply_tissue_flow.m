@@ -18,7 +18,7 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %                        src/pde/compute_boundary_curvature.m
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/abm/compute_solid_stress.m (relaxes residual overlaps afterwards)
-%   - Verification Test: tests/unit/test_apply_tissue_flow.m, tests/science/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/unit/test_apply_tissue_flow.m
 %
 % INPUTS:       pos [N x 2] mm; lost.pos [M x 2] mm, lost.area [M x 1] mm^2 (lysis this step); params.abm.r_cell (mask);
 %               phi_total [Ny x Nx] occupancy after lysis [-]; params.domain, params.pde.gamma_tension,

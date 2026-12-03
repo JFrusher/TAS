@@ -8,7 +8,7 @@ function ev = plot_boom_bust(H, labels, wave_cells, drop_frac, out_png)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   src/metrics/compute_growth_metrics.m (history: N_prolif, N_hyp, N_nec, N_perfused_sprout_segments)
-%   - Downstream Callers:analysis/build_decision_evidence.m
+%   - Downstream Callers:analysis/build_decision_evidence.m, analysis/evidence_baseline_boom_bust.m (runs 52-56)
 %   - Coupled Modules:   analysis/export_figure.m, analysis/plot_angio_switch.m
 %   - Verification Test: tests/unit/test_decision_stats.m
 %
