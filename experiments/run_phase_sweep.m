@@ -10,7 +10,8 @@ function out = run_phase_sweep(sweep_name, hypothesis, jobs, n_workers, root)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   jobs built from config/default_params.m (later config/sweep_grid_config.m)
 %   - Downstream Callers:top level (researcher), the session watchdog (rerun to resume after a restart)
-%   - Coupled Modules:   experiments/run_sweep_job.m (worker), experiments/run_snapshot_series.m,
+%   - Coupled Modules:   experiments/run_sweep_job.m (worker), experiments/run_snapshot_series.m, src/sweeps/get_boot_id.m,
+%                        src/sweeps/start_worker.m (launch, one BLAS thread), src/sweeps/is_job_alive.m,
 %                        experiments/record_run.m (holds results/.record.lock), src/sweeps/code_changed_since.m
 %   - Verification Test: tests/science/test_phase_sweep_parallel.m
 %
@@ -22,7 +23,9 @@ function out = run_phase_sweep(sweep_name, hypothesis, jobs, n_workers, root)
 %               crash-recorded); running while its pid is alive and that process names the job's file (a pid
 %               reused after a restart does not count); otherwise relaunched (the run resumes from its
 %               checkpoint) up to max_launch times within one boot, then marked failed. Launches are tagged with the
-%               kernel boot id: a container restart kills every job, so it does not count against max_launch. Rerunning with the same arguments after a
+%               boot id (src/sweeps/get_boot_id.m): a restart kills every job, so it does not count against max_launch.
+%               Octave only (Linux or Windows): workers start through system(..., 'async'), which returns their pid;
+%               OMP/OpenBLAS threads are set to 1 in the environment the workers inherit. Rerunning with the same arguments after a
 %               container restart resumes the sweep. Job files are written once: a rerun with other params errors.
 % ========================================================================
 max_launch = 3;
@@ -51,26 +54,26 @@ for k = 1:n
         save(f(k, '.mat'), '-struct', 'J', '-v7');
     end
 end
-if exist('OCTAVE_VERSION', 'builtin')
-    exe = 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 octave-cli --no-gui --no-window-system -q --eval';   % no DISPLAY: fltk cannot print invisible figures
-else
-    exe = 'matlab -singleCompThread -batch';
+if ~exist('OCTAVE_VERSION', 'builtin')
+    error('run_phase_sweep:octave', 'Parallel sweeps need GNU Octave (async worker launch).');
 end
-boot = strtrim(fileread('/proc/sys/kernel/random/boot_id'));   % Linux: the launch below is a POSIX shell line anyway
+boot = get_boot_id();
 status = repmat({'pending'}, 1, n);
 while any(strcmp(status, 'pending') | strcmp(status, 'running'))
     for k = 1:n
         log = read_text(f(k, '.log'));
         if ~isempty(strfind(log, 'NEXT:')), status{k} = 'done';
-        elseif is_alive(f(k, '.pid'), f(k, '.mat')), status{k} = 'running';
+        elseif exist(f(k, '.pid'), 'file') && is_job_alive(str2double(fileread(f(k, '.pid'))), f(k, '.mat'))
+            status{k} = 'running';
         elseif numel(strfind(log, ['boot=' boot])) >= max_launch, status{k} = 'failed';
         else, status{k} = 'pending';
         end
     end
     for k = find(strcmp(status, 'pending'), max(0, n_workers - nnz(strcmp(status, 'running'))))
         cmd = sprintf('addpath(''%s''); run_sweep_job(''%s'')', here, f(k, '.mat'));
-        system(sprintf('(echo "== LAUNCH $(date -u +%%FT%%TZ) boot=%s"; %s "%s") >> "%s" 2>&1 & echo $! > "%s"', ...
-            boot, exe, cmd, f(k, '.log'), f(k, '.pid')));
+        fid = fopen(f(k, '.log'), 'a'); fprintf(fid, '== LAUNCH %s boot=%s\n', datestr(now(), 'yyyy-mm-ddTHH:MM:SS'), boot); fclose(fid);
+        pid = start_worker(cmd, f(k, '.log'));
+        fid = fopen(f(k, '.pid'), 'w'); fprintf(fid, '%d', pid); fclose(fid);
         status{k} = 'running';
         fprintf('launched %s\n', jobs(k).name);
     end
@@ -87,11 +90,4 @@ end
 function s = read_text(p)
 s = '';
 if exist(p, 'file'), s = fileread(p); end
-end
-
-function a = is_alive(pid_file, job_file)
-a = false;
-if exist(pid_file, 'file')
-    a = system(sprintf('ps -p %s -o args= | grep -qF "%s"', strtrim(fileread(pid_file)), job_file)) == 0;
-end
 end
