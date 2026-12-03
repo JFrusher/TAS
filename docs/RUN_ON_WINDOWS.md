@@ -39,9 +39,9 @@ cd C:/path/to/TAS
 addpath('experiments'); check_run_machine
 ```
 
-Every line should say PASS. A FAIL line names what is missing. The two worker lines matter most. They start an
-Octave worker exactly as a sweep does, check that its process can be found, and check that it can save a figure
-without opening a window. If one of them fails, send me the whole output.
+Every line should say PASS. A FAIL line names what is missing. The three worker lines matter most. They start an
+Octave worker through the sweep's own launcher, check that its process can be found, that it can save a figure
+without opening a window, and that it runs one BLAS thread. If one of them fails, send me the whole output.
 
 ## 4. Run a sweep
 
