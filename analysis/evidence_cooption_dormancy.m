@@ -18,6 +18,7 @@
 %   - inner margin 0.2 mm (~2 ell_O2) from the tumour edge and 0.3 mm from a parent; uptake box half-width 0.1 mm
 %   - core onset observed = first 12 h sample with N_anoxic > 50; front = first 0.05 mm shell < 50 % necrotic
 %   - long axis and elongation from the second moments of the enclosed mask [deg from +x, -]
+%   - late growth: half-height of the enclosed mask in strips 0.3 mm either side of the parents and of the midline [mm]
 % ========================================================================
 clear;
 root = fileparts(fileparts(mfilename('fullpath')));
@@ -84,7 +85,20 @@ for i = 1:numel(ids)
     end
     fprintf('  long axis of the tumour at %s h: %s deg from x, elongation %s\n', mat2str(ta), mat2str(ax, 2), mat2str(el, 2));
 
-    % (5) the two candidate plateau conditions: time to reach R_p (runs 40-42 plateau) and g (centre to parent)
+    % (5) after the breakup: does the tumour extend along the parents, between them (midline) or across them?
+    hy = @(m) (max(Y(m)) - min(Y(m))) / 2;                   % half-height of a mask [mm]
+    tl = [576 960 1200]; hp = zeros(size(tl)); hm = hp; wx = hp; fresh = hp;
+    for j = 1:numel(tl)
+        c = s(ts == tl(j)).cells; hb = s(ts == tl(j)).host_bed;
+        g = project_cells_to_grid(c, p); [~, enc] = compute_tumor_masks(g.phi_total, p);
+        hp(j) = hy(enc & dpar < 0.3); hm(j) = hy(enc & abs(X - d.Lx / 2) < 0.3); wx(j) = max(X(enc)) - min(X(enc));
+        far = c.state ~= 3 & min(abs(c.pos(:, 1) - p.vasc.x_parent(1)), abs(c.pos(:, 1) - p.vasc.x_parent(2))) > 0.6;
+        fresh(j) = 100 * mean(hb(sub2ind(size(hb), floor(c.pos(far, 2) / d.dy) + 1, floor(c.pos(far, 1) / d.dx) + 1)) > hstar);
+    end
+    fprintf('  at %s h: half-height within 0.3 mm of a parent %s mm, of the midline %s mm; x-extent %s mm; %% of live cells > 0.6 mm from a parent on h > h*: %s\n', ...
+            mat2str(tl), mat2str(hp, 3), mat2str(hm, 3), mat2str(wx, 3), mat2str(fresh, 2));
+
+    % (6) the two candidate plateau conditions: time to reach R_p (runs 40-42 plateau) and g (centre to parent)
     g_mm = min(abs(p.vasc.x_parent - d.Lx / 2)); Rp = 1.117 / 2;
     tp = t(find(R >= Rp, 1)); tg = t(find(R >= g_mm, 1));
     fprintf('  R reaches R_p = %.2f mm at %g h, g = %.1f mm at %g h -> k_reg critical 1/%.0f h (R_p), 1/%.0f h (g)\n', ...

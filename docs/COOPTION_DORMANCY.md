@@ -2,7 +2,7 @@
 
 The avascular runs of the 8 mm baseline (runs 47–51, `docs/EXPERIMENT_LOG.md` 2026-12-02) have no dormant window on
 any seed. This note explains why, from the model's own equations, and lists the runs that would test the account.
-Every number in §3 is printed by `analysis/evidence_cooption_dormancy.m` from the recorded runs.
+Every number in §3 and §5 is printed by `analysis/evidence_cooption_dormancy.m` from the recorded runs.
 
 Literature basis: [Holash1999] describe tumours that first co-opt host vessels and then lose them to regression,
 which is the mechanism `src/vasculature/update_host_bed.m` adds. The equations below are not from the literature.
@@ -88,13 +88,13 @@ which the k_reg = Inf model stalled (D = 1.1 mm, reached at 180 h here).
 After t* growth slows but does not stop. Between 432 and 528 h the edge moves at 0.5–0.6 µm/h, three times the
 dormancy limit of 0.2 µm/h, at D 2.1–2.25 mm, above the band. Live cells peak at 13 900–14 600 (492–516 h) and
 then fall by 31–35 % to a minimum at 600–624 h, as the front reaches the edge; D there is 1.92–1.97 mm.
-The two lobes on the parents then grow, and D reaches 2.47–2.58 mm by 768 h. No 200 h stretch meets both the band
-and the rate limit.
+The two lobes on the parents then grow along them (§5), and D reaches 2.47–2.58 mm by 768 h. No 200 h stretch meets
+both the band and the rate limit.
 
 ## 5. Open question: what sets the plateau once the core forms?
 
-The account says when the core forms; it does not say whether the tumour then stops. Two conjectures fit the
-baseline equally well. Both use the measured R(t) and h* from §3:
+The account says when the core forms; it does not say whether the tumour then stops. Three conjectures, each using
+the measured R(t) and h* from §3:
 
 - **A. The core must form before the edge reaches the parents:** R(t*) < g, with g = 1.0 mm the distance from the
   centre to a parent. R reaches g at 384–396 h, so A needs 1/k_reg < 170–175 h. The default, 168 h, is on the edge.
@@ -102,10 +102,29 @@ baseline equally well. Both use the measured R(t) and h* from §3:
   (runs 40–42, earlier mechanisms), reached at 180 h, B needs 1/k_reg < 80 h. R_p of the current model is unknown
   until the k_reg = Inf ablation runs.
 
-A third possibility is that no finite k_reg gives a plateau: the outer edge always sits on freshly covered bed, so
-the tumour could keep growing as a ring whose core dies t* behind its edge. The runs in §6 test Eq. 3 and the role
-of the delay. They do not separate A, B and the ring; a run with the parents 2 mm from the centre would show whether
-the surviving lobes need the parents, but none of the three gives a sharp prediction for it yet.
+- **Ring: no finite k_reg gives a plateau.** The outer edge always sits on freshly covered bed, so the tumour could
+  keep growing as a ring whose core dies t* behind its edge.
+
+**After the breakup** (runs 47–51; seed 1 in `results/runs/20261203T091509Z_ce967e80/figures/spatial_snapshots.png`)
+the tumour is two lobes, each centred on a parent, around an emptying centre. Each lobe has a proliferating rim and a
+line of proliferating cells along its parent. From 576 to 960 h:
+
+- **along the parents** the lobes lengthen: the half-height of the tumour within 0.3 mm of a parent grows from
+  0.61–0.70 to 1.43–1.57 mm (2.1–2.4 µm/h per end), and reaches 2.13–2.32 mm at 1200 h;
+- **midway between the parents** the tumour does not grow: the half-height within 0.3 mm of the midline changes by
+  −0.06 to +0.14 mm (0.92–1.15 mm at 960 h); later the ends of the lobes widen into this strip;
+- **across the parents** the lobes reach about 0.9–1.0 mm beyond each parent (x-extent 3.78–4.00 mm at 960 h) and
+  stop: 3.80–3.88 mm at 1200 h on 4 of 5 seeds (4.44 mm on seed 3).
+
+The flanks stop although most live cells more than 0.6 mm from a parent stand on fresh bed: 73–79 % of them sit on
+bed above h* at 960 h (77–87 % at 1200 h). So once its edge has reached the parents, the tumour grows only along
+them, and they run the length of the domain. This is what A assumes, and it counts against the ring: fresh bed under
+an edge does not keep it moving. It does not separate A from B.
+
+The runs in §6 test Eq. 3 and the role of the delay. A run with the parents 2 mm from the centre would separate A
+from the ring: the core forms at R ≈ 1.0 mm (Eq. 3), before the edge reaches the parents. If growth after the core
+needs the parents (A), the edge then stops everywhere, as the midline and the flanks do here, near D ≈ 2 mm; if
+fresh bed is enough (the ring), it keeps growing.
 
 ## 6. Predictions, and the runs that test them
 
