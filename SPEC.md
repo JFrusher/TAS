@@ -144,7 +144,7 @@ angiogenic-switch-engine/
 │   ├── plot_phase_diagram.m      # 2D regime phase map + transition boundary contours
 │   └── plot_scaling_collapse.m   # Dimensionless data collapse & growth exponent fits
 ├── tests/
-│   ├── test_krogh_diffusion_limit.m # Verifies avascular plateau ~1-2 mm when sprouting=0
+│   ├── test_krogh_diffusion_limit.m # Verifies O2 diffusion-consumption against 1D slab and radial solutions
 │   ├── test_poiseuille_network.m   # Verifies flow conservation & stress-induced collapse
 │   ├── test_mass_conservation.m    # Checks PDE flux balance & non-negativity
 │   └── test_seed_determinism.m     # Asserts identical outputs for identical seeds
@@ -181,6 +181,7 @@ Each trajectory of duration $T_{\text{end}}$ (e.g., $T_{\text{end}} = 1200\text{
 2. Implement `src/pde/step_oxygen_pde.m` and `src/abm/` modules (`init_tumor_spheroid.m`, `compute_solid_stress.m`, `update_cell_states.m`).
 3. **Gate 1 Verification (`tests/science/test_krogh_diffusion_limit.m`):** With angiogenesis disabled ($p_{\text{sprout}} = 0$), confirm that an initially growing spheroid reaches a **dormant window**: diameter **1.0–2.0 mm** with $|dR_{\text{eff}}/dt| < 0.2\ \mu$m/h held for **≥ 200 h** (`src/metrics/compute_dormant_window.m`, thresholds in `params.gate`), with a necrotic core and a viable rim throughout, matching analytical reaction–diffusion theory.
    *Amended 2026-11-30 (researcher decision):* the original wording ("arrests at a stable steady state") was replaced. Runs K–O showed that in every model version the tumor edge later develops a physical long-wavelength growth instability (grid-independent, see `docs/EXPERIMENT_LOG.md`). Surface tension delays it but does not remove it. Dormancy duration and the onset time and mode of the instability are reported as observables for the phase diagram.
+   *Amended 2026-12-03 (researcher decision):* the full simulation was removed from this test, which keeps only the analytical O2 checks. The final-model baseline has no dormant window (runs 47–51, `docs/EXPERIMENT_LOG.md`); whether co-option alone removes it is tested by ablation A3 (runs 69–71), an experiment rather than a verification check.
 
 ### Phase 2: Dynamic Vascular Network & Mechano-Perfusion Coupling
 1. Implement `src/pde/step_vegf_pde.m` and `src/vasculature/` modules (`init_host_vessels.m`, `step_sprouting.m`, `resolve_anastomosis.m`, `update_vessel_perfusion.m`).

@@ -11,7 +11,7 @@ function m = compute_growth_metrics(state, params)
 %                        src/abm/largest_component.m, src/metrics/compute_edge_modes.m, state (incl. state.counts) from src/engine/*
 %   - Downstream Callers:src/engine/run_single_simulation.m, experiments/run_snapshot_series.m; Phase 3 classify_switch_regime.m
 %   - Coupled Modules:   none
-%   - Verification Test: tests/unit/test_compute_growth_metrics.m, tests/science/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/unit/test_compute_growth_metrics.m
 %
 % INPUTS:       state (cells, fields.c, vessels); params.domain, params.abm.c_nec, params.metrics.envelope_radius,
 %               params.vasc.Q_perfused

@@ -19,6 +19,7 @@ sd = fullfile(root, 'results', 'sweeps', sweep); mkdir(sd);
 t = 0:12:600;
 for k = 1:numel(specs)
     s = specs(k); params = default_params(); params.vasc.p_sprout = s.p_sprout; params.vasc.x_parent = s.x_parent;
+    params.regime.t_ref_h = 288;                                % pinned: the histories below are laid out around 288 h
     N = 1000 * ones(size(t)); N(t >= s.restart_h) = 3000;
     h = struct('t', num2cell(t), 'N_prolif', num2cell(N), 'N_hyp', 0, 'N_nec', 0, 'R_eff', 0.5, ...
                'N_perfused_sprout_segments', double(s.perfused));

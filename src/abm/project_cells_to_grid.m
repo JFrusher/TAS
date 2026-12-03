@@ -10,7 +10,7 @@ function grid = project_cells_to_grid(cells, params)
 %   - Upstream Inputs:   src/abm/* (cells), config/default_params.m
 %   - Downstream Callers:src/engine/step_simulation.m, src/metrics/compute_growth_metrics.m
 %   - Coupled Modules:   src/pde/step_oxygen_pde.m, src/pde/step_vegf_pde.m (read grid)
-%   - Verification Test: tests/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/unit/test_project_cells_to_grid.m
 %
 % INPUTS:       cells (pos [mm], radius [mm], state, sigma [Pa]); params.domain
 % OUTPUTS:      grid.phi_total, phi_viable, phi_hyp [Ny x Nx] cell area fractions [-];

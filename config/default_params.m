@@ -20,7 +20,7 @@ function params = default_params()
 %   - Upstream Inputs:   None (root of the parameter graph)
 %   - Downstream Callers:src/engine/init_simulation_state.m, src/engine/run_single_simulation.m, tests/*.m
 %   - Coupled Modules:   every src/ module reads its subsystem sub-struct
-%   - Verification Test: tests/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/science/test_krogh_diffusion_limit.m
 %
 % INPUTS:       none
 % OUTPUTS:      params — struct with sub-structs domain, time, pde, abm, vasc, seed
@@ -126,7 +126,7 @@ params.metrics.envelope_radius = 0.2;   % closing radius defining the tumour env
 params.metrics.L0 = 1.0;                % characteristic lesion scale for Da_O2 [mm] (SPEC 5.1) [Folkman1971]
 
 % --- regime classifier (RESEARCH_PLAN 4.4); frozen from the baseline runs before Map A -------------
-params.regime.t_ref_h         = 288;    % plateau reference time for the cell count N_ref [h] [Assumed — D12 value at 6 mm; re-fixed from the 8 mm baseline]
+params.regime.t_ref_h         = 408;    % reference time for the cell count N_ref [h]: mean core onset (first N_anoxic > 50) of the 8 mm avascular baseline, runs 47-51 (researcher decision 2026-12-03)
 params.regime.restart_factor  = 1.5;    % restart = first time cells exceed this x N_ref [-] (researcher decision D12)
 params.regime.breakout_factor = 2.0;    % breakout = cells stay above this x N_ref to the end [-] (RESEARCH_PLAN 4.4)
 params.regime.crash_frac      = 0.1;    % crash = consecutive samples each losing more than this fraction of cells [-] (D13)

@@ -13,7 +13,7 @@
 % ========================================================================
 root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'));
-p = default_params();
+p = default_params(); p.regime.t_ref_h = 288;  % pinned: the hand-built histories below are laid out around 288 h
 t = 0:12:600;                                 % 288 h is sample 25
 mk = @(N, S) struct('t', num2cell(t), 'N_prolif', num2cell(N), 'N_hyp', 0, 'N_nec', 0, 'N_perfused_sprout_segments', num2cell(S));
 flat = 1000 * ones(size(t)); none = zeros(size(t)); some = ones(size(t));

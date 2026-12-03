@@ -16,20 +16,22 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
-### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (DRAFT v2, revised 2026-12-03 after the baseline; awaiting approval)
+### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (revised 2026-12-03 after the baseline)
 - **Why revised:** baseline H1 failed (0 of 5 avascular seeds have a dormant window), so the plateau metrics that
-  A1, A2 and A3 compared against do not exist, and the reference time that A5's restart needs is undefined.
+  A1, A2 and A3 compared against do not exist, and the reference time that A5's restart needed was then undefined.
   `docs/COOPTION_DORMANCY.md` explains the missing plateau (co-opted bed delays the necrotic core to t* = 380 h,
-  when D is already 2.0 mm) and changes A3's prediction. Decisions for the researcher are marked **[decide]**.
-- **run_id / git_commit:** filled in by the runner at launch. Sweep `ablations_8mm` through
+  when D is already 2.0 mm) and changes A3's prediction. The three open decisions were settled on 2026-12-03 as
+  Claude recommended (marked *decided*).
+- **run_id / git_commit:** filled in by the runner at launch. Sweeps `ablations_8mm_avascular` (57–59, 63–65,
+  69–71, launched first, A3 first) and `ablations_8mm_vascular` (the other 15) through
   `experiments/run_phase_sweep.m`, after the baseline (47–56) has been recorded. Seeds 1–3, each seed-matched to
   the baseline run with the same seed and p_sprout. "Vascular" means p_sprout = 0.02 /h; "avascular" means p_sprout = 0.
 
   | Runs | Switched off | Setting | Arm | Reference |
   |---|---|---|---|---|
-  | 57–59 | apoptosis | k_apo = 0, **k_reg = Inf** [decide] | avascular | 69–71 |
+  | 57–59 | apoptosis | k_apo = 0, k_reg = Inf | avascular | 69–71 |
   | 60–62 | apoptosis | k_apo = 0 | vascular | baseline 52–54 |
-  | 63–65 | O2-dependent cycle | K_cyc = 0, **k_reg = Inf** [decide] | avascular | 69–71 |
+  | 63–65 | O2-dependent cycle | K_cyc = 0, k_reg = Inf | avascular | 69–71 |
   | 66–68 | O2-dependent cycle | K_cyc = 0 | vascular | baseline 52–54 |
   | 69–71 | host-bed co-option | k_reg = Inf | avascular | baseline 47–49 |
   | 72–74 | host-bed co-option | k_reg = Inf | vascular | baseline 52–54 |
@@ -42,7 +44,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   code before the switches, and each switch moves that run in the expected direction. The code was merged from
   `claude/ablation-switches` (merge f0320b9) after runs 47–56 were recorded. The other 18 runs need no code
   change.
-  - **'perfused_unweighted' [decide]:** the rule before fff13a3, except that a segment closed by solid stress
+  - **'perfused_unweighted' (decided: as written):** the rule before fff13a3, except that a segment closed by solid stress
     (r_eff = 0) still supplies nothing. Before fff13a3 every parent node supplied, closed or not. Parent segments do
     close at baseline (up to 28 of 798 in runs 52–54, run 53 at 912 h), so the exact old rule would also reopen
     them. The switch as written removes only the radius weighting.
@@ -56,24 +58,24 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     3 seeds, against 0 of 5 at baseline, and the first sample with N_anoxic > 50 earlier than at baseline
     (396–420 h). Refuted if fewer than 2 seeds have a window: then apoptosis or the O2-dependent cycle also
     removes the plateau, and A1/A2 say which.
-  - **A1, apoptosis (57–59), on the A3 background [decide].** With no apoptotic loss the rim's net birth rate
+  - **A1, apoptosis (57–59), on the A3 background (decided).** With no apoptotic loss the rim's net birth rate
     rises, so the plateau D is larger than in 69–71. Testable only if A3 holds; otherwise reported.
     *Why on the A3 background:* at the default k_reg there is no plateau for apoptosis to move, and Eq. 3 of
-    `docs/COOPTION_DORMANCY.md` does not involve k_apo. *Alternative:* keep k_reg at the default and test only
-    that the core onset stays within the baseline spread (weak).
-  - **A2, O2-dependent cycle (63–65), on the A3 background [decide].** Hypoxic but viable rim cells divide at
-    the full rate, so the plateau D is larger than in 69–71. Same condition and alternative as A1.
+    `docs/COOPTION_DORMANCY.md` does not involve k_apo.
+  - **A2, O2-dependent cycle (63–65), on the A3 background (decided).** Hypoxic but viable rim cells divide at
+    the full rate, so the plateau D is larger than in 69–71. Same condition as A1.
   - **A4, co-option, vascular (72–74).** Earlier hypoxia means earlier VEGF, so the first perfused sprout node
     inside the enclosed mask (`first_perfused_sprout_inside`) appears earlier than at baseline (240–288 h on
     seeds 1–3).
-  - **A5, radius weighting (75–77) [decide].** Thin perfused sprouts (r_eff/r0 about 0.4) supply O2 at full
-    weight. As registered, the test was an earlier restart, which needs the baseline reference time that does
-    not exist. *Proposed replacement:* more live cells at 600 h than at baseline (threshold-free).
+  - **A5, radius weighting (75–77).** Thin perfused sprouts (r_eff/r0 about 0.4) supply O2 at full weight, so
+    there are more live cells at 600 h than at baseline. This threshold-free test replaces the registered earlier
+    restart (decided); the restart at the reference time is reported.
   - **A6, VEGF uptake (78–80).** Blind sprouts no longer take up VEGF, so more VEGF reaches the parents and tips.
     The first perfused sprout node inside the tumour appears earlier, and the number of sprout nodes at 600 h is
     larger, than at baseline.
   - **Not predicted, reported for every run:** crash count (D13 rule), shed cells, edge modes, births, deaths,
-    lysis, runtime, domain-edge contact; the regime label only once a reference time is fixed. Also reported: the
+    lysis, runtime, domain-edge contact; restart and regime label at the reference time, 408 h (fixed
+    2026-12-03, baseline addendum). Also reported: the
     vascular-arm effects of A1 and A2 (60–62, 66–68), whose direction has no basis yet.
 - **Uses of the result:**
   - A3 decides whether co-option alone removed the plateau.
@@ -81,14 +83,16 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - Mechanisms with no effect beyond seed spread are candidates to fix rather than sweep.
   - Together with the baseline, fixes the classifier thresholds before Map A (RESEARCH_PLAN 1.3, 3.3).
 - **Change vs. previous run:** one mechanism off per group (table above); A1 and A2 avascular also have
-  k_reg = Inf if approved. Everything else as in runs 47–56.
+  k_reg = Inf. `params.regime.t_ref_h` 288 → 408 h, which only the classifier reads, not the simulation.
+  Everything else as in runs 47–56.
 - **Evidence:** pending.
-- **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03). Awaiting researcher approval.
+- **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
+  recommendation on each open decision.
 - **Takeaway:** pending.
 
-### 2026-12-03 — Parents out of reach of the edge: runs 87–89 (DRAFT, awaiting approval)
-- **run_id / git_commit:** filled in by the runner at launch. Same sweep as runs 81–86, or its own; no code
-  change. Avascular (p_sprout = 0), seeds 1–3, default parameters except the parent positions:
+### 2026-12-03 — Parents out of reach of the edge: runs 87–89
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `parents_2mm`; no code change.
+  Avascular (p_sprout = 0), seeds 1–3, default parameters except the parent positions:
   `vasc.x_parent` = [2, 6] mm, 2 mm from the centre instead of 1 mm.
 - **Why:** after the core forms, the baseline tumour grows only along the parents. The edge away from them stops
   although it stands on fresh bed (`docs/COOPTION_DORMANCY.md` §5). That favours conjecture A (a plateau needs the
@@ -108,14 +112,15 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Uses of the result:** decides between A and the ring. If A holds, the parent distance decides whether the
   avascular tumour has a dormant phase at the default k_reg (it needs g > R(t*) ≈ 1.0 mm), which bears on the gap
   levels of Map A.
-- **Change vs. previous run:** `vasc.x_parent` [3, 5] → [2, 6] mm only (baseline 47–49 otherwise).
+- **Change vs. previous run:** `vasc.x_parent` [3, 5] → [2, 6] mm, and `params.regime.t_ref_h` 288 → 408 h, which
+  the simulation does not read (baseline 47–49 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-03. Awaiting researcher approval.
+- **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03.
 - **Takeaway:** pending.
 
-### 2026-12-03 — Core onset against the regression rate: runs 81–86 (DRAFT, awaiting approval)
-- **run_id / git_commit:** filled in by the runner at launch. Same sweep as the ablations, or its own; no code
-  change. Avascular (p_sprout = 0), seeds 1–3, default parameters except k_reg:
+### 2026-12-03 — Core onset against the regression rate: runs 81–86
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `kreg_8mm`; no code change.
+  Avascular (p_sprout = 0), seeds 1–3, default parameters except k_reg:
   - 81–83: k_reg = 1/48 h;
   - 84–86: k_reg = 1/336 h.
 - **Hypothesis** (`docs/COOPTION_DORMANCY.md` Eq. 3, t* = ln(1/h*)/k_reg with h* = 0.104–0.105 from the baseline):
@@ -130,9 +135,10 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     k_reg = Inf ablation (69–71) has one, but that run has not happened.
 - **Uses of the result:** tests the one quantitative prediction of the co-option account at two other rates; if
   it holds, k_reg sets when the core forms and is a natural axis for the phase map.
-- **Change vs. previous run:** k_reg only (baseline 47–49 otherwise).
+- **Change vs. previous run:** k_reg, and `params.regime.t_ref_h` 288 → 408 h, which the simulation does not read
+  (baseline 47–49 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-03. Awaiting researcher approval.
+- **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03.
 - **Takeaway:** pending.
 
 ### 2026-12-02 — Final-model baseline at 8 mm: runs 47–56
@@ -216,7 +222,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
       (avascular) and 1.08–1.34 mm (vascular) of the edge;
     - the regime label is not computed: it needs the same missing reference time.
 - **Author:** Claude (draft), 2026-12-02; hypothesis approved by Jacob Frusher 2026-12-02; evidence and takeaway
-  drafted by Claude 2026-12-03, awaiting approval.
+  drafted by Claude 2026-12-03, approved by Jacob Frusher 2026-12-03.
 - **Takeaway:** with co-option (1/k_reg = 168 h) the avascular tumour has no dormant window. The bed keeps the
   interior oxygenated until the core forms at about 400 h, when D ≈ 2.0 mm and the edge has reached the parent
   vessels; the tumour then slows, loses a third of its live cells and regrows as two lobes that lengthen along the
@@ -227,6 +233,23 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   reference time the baseline cannot supply (researcher to decide). Next: ablation A3 (k_reg = Inf) tests whether
   co-option alone removed the plateau, and runs 87–89 (parents 2 mm from the centre) whether growth after the
   core needs the parents.
+- **Addendum (2026-12-03, Claude draft; researcher decision 2026-12-03, Jacob Frusher, on Claude's recommendation):
+  the reference time.** The registered reference time, the mean window start of 47–51, does not exist. In its
+  place: the mean core onset of 47–51 (first 12 h sample with N_anoxic > 50: 408 / 420 / 420 / 396 / 396 h), mean
+  408.0 h, a sample time. It is the nearest event of the same kind, the time the avascular tumour stalls: after it
+  the edge slows to 0.5–0.6 µm/h. It is set by bed decay (t* = 379–380 h, `docs/COOPTION_DORMANCY.md` Eq. 3), not
+  by the parent position, so it should carry over to the Map A gaps (runs 87–89, P1, test this).
+  `params.regime.t_ref_h` 288 → 408 h, frozen for Map A. The value was chosen after the restart sensitivity above
+  was seen; it does not decide the outcome, because every reference time from 288 to 432 h gives the same answer.
+  - **H4, restart half, at 408 h: supported, 5 of 5 seeds** (`analysis/evidence_baseline_switch.m`): angiogenesis
+    516–528 h against control 780–804 h, 252–276 h earlier. With the perfusion half, **H4 is supported on 5 of 5
+    seeds** (needs 4).
+  - Regime labels (`classify_switch_regime`, other thresholds as in `default_params`): vascular seed 1
+    VASCULAR_BREAKOUT, seeds 2–5 ABORTED_OSCILLATORY; every control AVASCULAR_RESTART. All ten end at 3.4–4.7× their
+    N_ref, above the 2× breakout factor, so the crash count alone (1 against 2, 2, 3, 2; aborted at 2 or more)
+    splits the vascular runs. The controls' label is glossed "the boundary instability", but these controls regrow
+    as lobes along the parent vessels (`docs/COOPTION_DORMANCY.md` §5). Both points bear on the classifier
+    thresholds, which the ablations help fix before Map A.
 
 ### 2026-12-01 — First angiogenesis runs (Phase 2 step 2.11): runs 40–45
 - **run_id / git_commit:** 40 `20261201T222016Z_f413a36a` (control, seed 1), 41 `20261201T220941Z_de2acf3c` (control, seed 2), 42 `20261201T222211Z_8d272219` (control, seed 3), 43 `20261201T225008Z_d9148ae7` (angiogenesis, seed 1), 44 `20261201T223342Z_995b33ff` (angiogenesis, seed 2), 45 `20261201T223840Z_82b06617` (angiogenesis, seed 3) / 259a513 (simulation code clean). All self-recorded. Run 43 crashed at 1061 h and recorded itself (`project_cells_to_grid:outside`); its process then stalled for an hour printing `comparison_growth.pdf` in the report pack after writing every per-run record, and was stopped; the report pack was rebuilt separately.

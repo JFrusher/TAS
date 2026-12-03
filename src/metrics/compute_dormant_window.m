@@ -10,7 +10,8 @@ function w = compute_dormant_window(t, D, gate)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   history (t [h], D = 2 R_eff [mm]) from src/metrics/compute_growth_metrics.m;
 %                        config/default_params.m (params.gate)
-%   - Downstream Callers:tests/science/test_krogh_diffusion_limit.m (Gate 1)
+%   - Downstream Callers:analysis/evidence_baseline_switch.m, analysis/compute_plateau_sensitivity.m,
+%                        analysis/summarize_run.m, analysis/build_review_evidence.m
 %   - Coupled Modules:   none
 %   - Verification Test: tests/unit/test_compute_dormant_window.m
 %

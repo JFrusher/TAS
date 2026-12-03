@@ -15,7 +15,7 @@ function cells = update_cell_states(cells, c, params)
 %   - Upstream Inputs:   src/pde/step_oxygen_pde.m (c), src/abm/compute_solid_stress.m (cells.sigma)
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/abm/divide_cells.m (reads age), src/abm/lyse_necrotic_cells.m, src/abm/apply_apoptosis.m
-%   - Verification Test: tests/unit/test_update_cell_states.m, tests/science/test_o2_cell_cycle.m, tests/science/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/unit/test_update_cell_states.m, tests/science/test_o2_cell_cycle.m
 %
 % INPUTS:       cells; c [Ny x Nx] O2 [-]; params
 % OUTPUTS:      cells with updated state (1 prolif, 2 hypoxic/quiescent, 3 necrotic), age, hyp_time

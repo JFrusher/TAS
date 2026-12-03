@@ -2,7 +2,7 @@
 
 Source of truth for values: `config/default_params.m`. Model units: **mm**, **h**. Oxygen is normalized by vessel O2 (`c_blood = 1`; with vessel pO2 ≈ 40 mmHg, c = 0.25 ≈ 10 mmHg). VEGF is normalized (dimensionless).
 
-`[Assumed]` = no single literature source fixes this value; it is a modelling choice (and a phase-sweep axis later). `[Assumed — calibrated]` = tuned so that Gate 1 (1–2 mm avascular plateau) holds; see `tests/science/test_krogh_diffusion_limit.m`.
+`[Assumed]` = no single literature source fixes this value; it is a modelling choice (and a phase-sweep axis later). `[Assumed — calibrated]` = tuned so that Gate 1 (1–2 mm avascular plateau) holds; see the Gate 1 runs in `docs/EXPERIMENT_LOG.md`.
 
 ## Domain & time
 
@@ -76,7 +76,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | r_anast | `params.vasc.r_anast` | 0.02 | mm | anastomosis capture radius ("same lattice site" off-lattice) | [Owen2009] half of the 40 µm lattice spacing |
 | envelope radius | `params.metrics.envelope_radius` | 0.2 | mm | closing radius defining the tumour envelope; open-cavity area = envelope minus enclosed mask (observable only) | [Assumed — measurement scale] (decision 2.0d) |
 | lesion scale L0 | `params.metrics.L0` | 1.0 | mm | length scale of Da_O2 (SPEC 5.1) | [Folkman1971] 1–2 mm limit |
-| plateau reference | `params.regime.t_ref_h` | 288 | h | time of the reference cell count N_ref for restart/breakout | [Assumed — D12 value at 6 mm; re-fixed from the 8 mm baseline before Map A] |
+| reference time | `params.regime.t_ref_h` | 408 | h | time of the reference cell count N_ref for restart/breakout | Researcher decision 2026-12-03: mean core onset (first sample with N_anoxic > 50) of the 8 mm avascular baseline, runs 47–51 (`docs/EXPERIMENT_LOG.md`); was 288 h (D12, 6 mm) |
 | restart factor | `params.regime.restart_factor` | 1.5 | – | restart = first time cells exceed this × N_ref | researcher decision D12 |
 | breakout factor | `params.regime.breakout_factor` | 2.0 | – | breakout = cells above this × N_ref at the end | RESEARCH_PLAN 4.4 |
 | crash fraction | `params.regime.crash_frac` | 0.1 | – | crash = consecutive samples each losing more than this fraction of cells | decision D13 |
