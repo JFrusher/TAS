@@ -97,7 +97,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Hypothesis:**
   - **P1, onset unchanged.** The core forms in the deep interior, where only the bed supplies O2 (Eq. 1), so
     moving the parents does not move it. The first 12 h sample with N_anoxic > 50 lies within 15 % of t* plus
-    12 h (t* = 379–381 h: window 310–450 h), as the baseline onsets do (396–420 h). Refuted if any seed falls
+    12 h (t* = 379–380 h: window 310–449 h), as the baseline onsets do (396–420 h). Refuted if any seed falls
     outside.
   - **P2, a plateau returns (A).** After the core forms the edge stops, as the baseline midline did (half-height
     0.92–1.15 mm at 960 h). On at least 2 of 3 seeds there is a plateau of at least 200 h with |dR/dt| < 0.2 µm/h
@@ -121,7 +121,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Hypothesis** (`docs/COOPTION_DORMANCY.md` Eq. 3, t* = ln(1/h*)/k_reg with h* = 0.104–0.105 from the baseline):
   - **C1, onset scales with 1/k_reg.** The first 12 h sample with N_anoxic > 50 lies within 15 % of t* plus
     12 h. For φ_v = 1.22–1.23 (baseline), t* = 108–109 h for 81–83 (window 80–137 h) and 758–761 h for 84–86
-    (window 633–887 h). The baseline onsets (396–420 h against t* = 379–381 h) pass the same rule. Refuted if
+    (window 633–887 h). The baseline onsets (396–420 h against t* = 379–380 h) pass the same rule. Refuted if
     any seed falls outside its window.
   - **C2, a slow regression gives no plateau.** 84–86 have no dormant window: before t* the interior is
     oxygenated and the tumour grows at about 2 µm/h, ten times the dormancy limit, through the whole band.
