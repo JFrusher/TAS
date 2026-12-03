@@ -33,13 +33,19 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   | 66–68 | O2-dependent cycle | K_cyc = 0 | vascular | baseline 52–54 |
   | 69–71 | host-bed co-option | k_reg = Inf | avascular | baseline 47–49 |
   | 72–74 | host-bed co-option | k_reg = Inf | vascular | baseline 52–54 |
-  | 75–77 | O2 radius weighting | every perfused node supplies at weight 1 (rule before fff13a3) | vascular | baseline 52–54 |
-  | 78–80 | VEGF uptake by all endothelium | uptake by perfused nodes only, weight 1 (rule before fff13a3) | vascular | baseline 52–54 |
+  | 75–77 | O2 radius weighting | `vasc.o2_map = 'perfused_unweighted'`: every perfused node supplies at weight 1 | vascular | baseline 52–54 |
+  | 78–80 | VEGF uptake by all endothelium | `vasc.vegf_map = 'perfused_unweighted'`: uptake by perfused nodes only, weight 1 | vascular | baseline 52–54 |
 
-- **Code needed first (75–80):** the last two rules are hard-coded in
-  `src/vasculature/compute_vessel_source_map.m` and have no parameter. They need one switch each in
-  `default_params.m`, with defaults that reproduce the current model bit for bit (a unit test checks this). That
-  code can be committed only after runs 47–56 are recorded. The other 18 runs need no code change.
+- **Code for 75–80 (prepared, not yet merged):** two switches in `default_params.m`, `vasc.o2_map` and
+  `vasc.vegf_map`, name the rule `src/vasculature/compute_vessel_source_map.m` uses for each field. The defaults
+  ('perfused', 'all') are the current model: a 120 h angiogenic run on a small domain is bitwise identical to the
+  code before the switches, and each switch moves that run in the expected direction. The code is on the local
+  branch `claude/ablation-switches` and is merged after runs 47–56 are recorded. The other 18 runs need no code
+  change.
+  - **'perfused_unweighted' [decide]:** the rule before fff13a3, except that a segment closed by solid stress
+    (r_eff = 0) still supplies nothing. Before fff13a3 every parent node supplied, closed or not. Parent segments do
+    close at baseline (up to 28 of 798 in runs 52–54, run 53 at 912 h), so the exact old rule would also reopen
+    them. The switch as written removes only the radius weighting.
 - **Test rule (all hypotheses):** for each metric, take the mean over seeds 1–3 of (ablation − seed-matched
   reference). The effect is supported if it has the predicted sign and its size exceeds twice the SD of that
   metric over the reference seeds (5 baseline seeds, or 3 seeds of 69–71); refuted if the sign is opposite or the
