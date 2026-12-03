@@ -11,7 +11,7 @@ function out = run_phase_sweep(sweep_name, hypothesis, jobs, n_workers, root)
 %   - Upstream Inputs:   jobs built from config/default_params.m (later config/sweep_grid_config.m)
 %   - Downstream Callers:top level (researcher), the session watchdog (rerun to resume after a restart)
 %   - Coupled Modules:   experiments/run_sweep_job.m (worker), experiments/run_snapshot_series.m, src/sweeps/get_boot_id.m,
-%                        src/sweeps/is_job_alive.m,
+%                        src/sweeps/start_worker.m (launch, one BLAS thread), src/sweeps/is_job_alive.m,
 %                        experiments/record_run.m (holds results/.record.lock), src/sweeps/code_changed_since.m
 %   - Verification Test: tests/science/test_phase_sweep_parallel.m
 %
@@ -57,8 +57,6 @@ end
 if ~exist('OCTAVE_VERSION', 'builtin')
     error('run_phase_sweep:octave', 'Parallel sweeps need GNU Octave (async worker launch).');
 end
-exe = sprintf('"%s" --no-gui --no-window-system -q --eval', fullfile(OCTAVE_HOME(), 'bin', 'octave-cli'));   % no window system: fltk cannot print invisible figures
-setenv('OMP_NUM_THREADS', '1'); setenv('OPENBLAS_NUM_THREADS', '1');   % one BLAS thread per worker, inherited
 boot = get_boot_id();
 status = repmat({'pending'}, 1, n);
 while any(strcmp(status, 'pending') | strcmp(status, 'running'))
@@ -74,7 +72,7 @@ while any(strcmp(status, 'pending') | strcmp(status, 'running'))
     for k = find(strcmp(status, 'pending'), max(0, n_workers - nnz(strcmp(status, 'running'))))
         cmd = sprintf('addpath(''%s''); run_sweep_job(''%s'')', here, f(k, '.mat'));
         fid = fopen(f(k, '.log'), 'a'); fprintf(fid, '== LAUNCH %s boot=%s\n', datestr(now(), 'yyyy-mm-ddTHH:MM:SS'), boot); fclose(fid);
-        pid = system(sprintf('%s "%s" >> "%s" 2>&1', exe, cmd, f(k, '.log')), false, 'async');
+        pid = start_worker(cmd, f(k, '.log'));
         fid = fopen(f(k, '.pid'), 'w'); fprintf(fid, '%d', pid); fclose(fid);
         status{k} = 'running';
         fprintf('launched %s\n', jobs(k).name);
