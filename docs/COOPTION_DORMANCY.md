@@ -1,0 +1,114 @@
+# Why the avascular baseline has no plateau: co-option delays the necrotic core
+
+The avascular runs of the 8 mm baseline (runs 47–51, `docs/EXPERIMENT_LOG.md` 2026-12-02) have no dormant window on
+any seed. This note explains why, from the model's own equations, and lists the runs that would test the account.
+Every number in §3 is printed by `analysis/evidence_cooption_dormancy.m` from the recorded runs.
+
+Literature basis: [Holash1999] describe tumours that first co-opt host vessels and then lose them to regression,
+which is the mechanism `src/vasculature/update_host_bed.m` adds. The equations below are not from the literature.
+They follow from this model's O2 source and uptake terms (`src/pde/step_oxygen_pde.m`) and its bed decay rule.
+
+## 1. What changed
+
+Before the baseline, the host capillary bed under the tumour was removed at once (k_reg = Inf). The tumour then
+drew O2 only from the bed outside its edge and from the two parent vessels, so a necrotic core formed once the tumour
+was a few O2 penetration lengths across. Rim growth and core loss balanced at D ≈ 1.1 mm (runs 35–42).
+
+The baseline lets the tumour co-opt the bed: covered bed decays as h = exp(−k_reg t), with 1/k_reg = 168 h, so the
+tissue under the tumour keeps an O2 supply for a while.
+
+## 2. The account
+
+**Local balance.** Deep inside the tumour, more than a few ℓ_O2 ≈ 0.08 mm from its edge and from the parents,
+diffusion is too short-ranged to matter. Supply then equals uptake at each point:
+
+    P h (1 − c) = (k φ_v + λ h) c,   so   c = P h / (k φ_v + (P + λ) h)                    (1)
+
+with P = P_host = 500 /h, λ = λ_c_host = 100 /h, k = k_uptake_c = 800 /h, φ_v the viable cell area fraction
+(averaged over ~ℓ_O2) and c as a fraction of c_blood. `analysis/predict_interior_oxygen.m` evaluates (1).
+
+**Necrosis threshold.** Cells turn anoxic where c < c_nec = 0.05. Setting c = c_nec in (1):
+
+    h* = c_nec k φ_v / (P (1 − c_nec) − c_nec λ)                                          (2)
+
+**Core onset.** Bed covered since t = 0, at the centre, reaches h* at
+
+    t* = ln(1/h*) / k_reg                                                                  (3)
+
+(`analysis/predict_core_onset.m`). With the measured φ_v = 1.22–1.23, h* = 0.104–0.105 and t* = 379–380 h.
+
+**Necrotic front.** The bed at radius r began to decay when the edge passed r. So r turns anoxic t* after the edge
+reached it, and the front follows the edge's past position:
+
+    R_nec(t) = R(t − t*)                                                                   (4)
+
+The front therefore moves at the edge speed of t* earlier, when the tumour grew fast. The current edge is slow, so
+the front catches up with it and the viable shell thins.
+
+**Breakup.** Once the shell is gone, cells survive only where another O2 source is near: the two parent vessels,
+1.0 mm either side of the centre. The tumour splits into two lobes on the parents, an l = 2 shape set by the parent
+geometry rather than by a boundary instability.
+
+## 3. Evidence (runs 47–51, seeds 1–5)
+
+| Test | Prediction | Measured (range over seeds) |
+|---|---|---|
+| (1) in the deep interior, 288 h | c = c_pred | (c − c_pred)/c median +0.067 to +0.071, IQR within [+0.052, +0.090] |
+| (1) in the deep interior, 384 h | c = c_pred | median +0.071 to +0.075, IQR within [+0.057, +0.092] |
+| (3) core onset | 379–380 h | first N_anoxic > 50 at 396–420 h, D 2.01–2.11 mm |
+| (4) R_nec at 432 / 480 / 528 h, t* = observed onset | R(t − t*) | R_nec below R(t − t*) by 0.00–0.07 mm |
+| (4) front speed, 432–528 h | 2.5 µm/h | 2.1–2.6 µm/h; current edge 0.5–0.6 µm/h |
+| breakup mode | l = 2 | first A_l > 0.1 at 540–564 h: l = 2 on 4 seeds, l = 4 on seed 5 (l = 2 from 624 h); A_2 reaches 0.30–0.35 by 720 h, odd modes ≤ 0.11 |
+| survivors on the parents, 672 h | rim near the parents | 75–82 % of proliferating cells within 0.4 mm of a parent, against 54–57 % of tumour area; median O2 0.26–0.28 within 0.2 mm of a parent, 0.09–0.12 beyond 0.6 mm |
+
+Reading the table:
+
+- **(1) holds to 7 %.** Diffusion from the better-supplied edge lifts the interior O2 a little above the local
+  balance, so (1) is slightly low. The bias is the same at 288 h and 384 h and on every seed.
+- **(3) is early by 16–40 h (4–10 %).** Two known biases point the same way. The 7 % bias of (1) delays the true
+  onset by about 12 h. The observable needs 50 anoxic cells and is sampled every 12 h, so it lags the first one.
+- **(4) holds once the observed onset is used.** With the predicted t* = 380 h the front lags R(t − t*) by about
+  0.1 mm; that lag is the onset bias above. With each seed's observed onset, the residual 0.00–0.07 mm is within
+  the 0.05 mm shell width of the front estimate plus 12 h of front motion (0.03 mm).
+- **Breakup.** l = 2 dominates and the surviving proliferating cells sit near the parents, where O2 is 2–3 times
+  the interior level.
+
+## 4. Why there is no plateau
+
+At t* the tumour has D ≈ 2.0 mm, the top of the 1–2 mm dormancy band, and its edge has just reached the parents
+(R = 1.0 mm at 384–396 h). Before t* the interior is oxygenated, so the tumour grows straight through the size at
+which the k_reg = Inf model stalled (D = 1.1 mm, reached at 180 h here). After t* the core removes most of the
+tumour, but the two lobes on the parents keep growing.
+
+## 5. When would a plateau return? Two candidate conditions
+
+The runs so far cannot tell these apart. Both use the measured R(t) and h* from §3.
+
+- **A. The core must form before the edge reaches the parents:** R(t*) < g, with g = 1.0 mm the distance from the
+  centre to a parent. R reaches g at 384–396 h, so A needs 1/k_reg < 170–175 h. The default, 168 h, is on the edge.
+- **B. The core must form before the tumour outgrows its k_reg = Inf plateau:** R(t*) < R_p. With R_p = 0.56 mm
+  (runs 40–42, earlier mechanisms), reached at 180 h, B needs 1/k_reg < 80 h. R_p of the current model is unknown
+  until the k_reg = Inf ablation runs.
+
+Both thresholds assume growth before t* does not depend on k_reg. A faster k_reg lowers O2 sooner, and the
+O2-dependent cycle then slows growth, so both thresholds are conservative.
+
+## 6. Predictions, and the runs that test them
+
+| Run | Prediction | What it tests |
+|---|---|---|
+| k_reg = Inf (ablation A3) | the core forms by diffusion limitation and a plateau returns | the delay is what removes the plateau; also measures R_p of the current model |
+| k_reg = 1/48 h | core onset at t* = 109 h (Eq. 3); a plateau (A and B both satisfied) | Eq. 3 at another k_reg |
+| k_reg = 1/336 h | core onset at t* = 758 h | Eq. 3 at another k_reg; no plateau |
+| default k_reg, parents at x = 2.0 / 6.0 mm (g = 2.0 mm) | A predicts a plateau (R(t*) ≈ 1.0 mm < g); B predicts none (R(t*) > R_p) | decides between A and B |
+
+The onset times use φ_v = 1.22 from the baseline; if the tumour packs differently at another k_reg, recompute h* from
+that run's own φ_v before comparing.
+
+## 7. Limits
+
+- (1) ignores the parents and sprouts, so it is used only more than 0.3 mm from a parent and only in avascular runs.
+- The front estimate uses shells around the cell centroid, which is valid only while the tumour is round
+  (to about 528 h, before the breakup).
+- The account explains why the core is late. It does not give R_p, the rim–core balance of the current model,
+  which still has no closed form (E5).
