@@ -86,6 +86,33 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03). Awaiting researcher approval.
 - **Takeaway:** pending.
 
+### 2026-12-03 — Parents out of reach of the edge: runs 87–89 (DRAFT, awaiting approval)
+- **run_id / git_commit:** filled in by the runner at launch. Same sweep as runs 81–86, or its own; no code
+  change. Avascular (p_sprout = 0), seeds 1–3, default parameters except the parent positions:
+  `vasc.x_parent` = [2, 6] mm, 2 mm from the centre instead of 1 mm.
+- **Why:** after the core forms, the baseline tumour grows only along the parents. The edge away from them stops
+  although it stands on fresh bed (`docs/COOPTION_DORMANCY.md` §5). That favours conjecture A (a plateau needs the
+  core to form before the edge reaches the parents) over the ring (fresh bed alone keeps an edge moving). Here the
+  core forms at R ≈ 1.0 mm, 1 mm short of the parents, so A and the ring predict opposite outcomes.
+- **Hypothesis:**
+  - **P1, onset unchanged.** The core forms in the deep interior, where only the bed supplies O2 (Eq. 1), so
+    moving the parents does not move it. The first 12 h sample with N_anoxic > 50 lies within 15 % of t* plus
+    12 h (t* = 379–381 h: window 310–450 h), as the baseline onsets do (396–420 h). Refuted if any seed falls
+    outside.
+  - **P2, a plateau returns (A).** After the core forms the edge stops, as the baseline midline did (half-height
+    0.92–1.15 mm at 960 h). On at least 2 of 3 seeds there is a plateau of at least 200 h with |dR/dt| < 0.2 µm/h
+    and no size band (`compute_plateau_sensitivity` at 0.2 µm/h), starting after the onset. Refuted if fewer than
+    2 seeds have one; the ring is then favoured.
+  - **Not predicted, reported:** whether the plateau lies in the 1–2 mm band (the baseline midline suggests D
+    near 2 mm, at the top of the band); live cells over time; whether and when the edge reaches the parents.
+- **Uses of the result:** decides between A and the ring. If A holds, the parent distance decides whether the
+  avascular tumour has a dormant phase at the default k_reg (it needs g > R(t*) ≈ 1.0 mm), which bears on the gap
+  levels of Map A.
+- **Change vs. previous run:** `vasc.x_parent` [3, 5] → [2, 6] mm only (baseline 47–49 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-03. Awaiting researcher approval.
+- **Takeaway:** pending.
+
 ### 2026-12-03 — Core onset against the regression rate: runs 81–86 (DRAFT, awaiting approval)
 - **run_id / git_commit:** filled in by the runner at launch. Same sweep as the ablations, or its own; no code
   change. Avascular (p_sprout = 0), seeds 1–3, default parameters except k_reg:

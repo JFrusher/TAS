@@ -121,8 +121,8 @@ bed above h* at 960 h (77–87 % at 1200 h). So once its edge has reached the pa
 them, and they run the length of the domain. This is what A assumes, and it counts against the ring: fresh bed under
 an edge does not keep it moving. It does not separate A from B.
 
-The runs in §6 test Eq. 3 and the role of the delay. A run with the parents 2 mm from the centre would separate A
-from the ring: the core forms at R ≈ 1.0 mm (Eq. 3), before the edge reaches the parents. If growth after the core
+The runs in §6 test Eq. 3 and the role of the delay. A run with the parents 2 mm from the centre (drafted as runs
+87–89 in `docs/EXPERIMENT_LOG.md`) would separate A from the ring: the core forms at R ≈ 1.0 mm (Eq. 3), before the edge reaches the parents. If growth after the core
 needs the parents (A), the edge then stops everywhere, as the midline and the flanks do here, near D ≈ 2 mm; if
 fresh bed is enough (the ring), it keeps growing.
 
