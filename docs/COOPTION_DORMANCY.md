@@ -107,10 +107,10 @@ the surviving lobes need the parents, but none of the three gives a sharp predic
 | Run | Prediction | What it tests |
 |---|---|---|
 | k_reg = Inf (ablation A3) | the core forms by diffusion limitation, well before 396 h, and a plateau returns | whether the delay is what removes the plateau; also measures R_p of the current model |
-| k_reg = 1/48 h | core onset at t* = 109 h (Eq. 3); a plateau if and only if the k_reg = Inf runs have one | Eq. 3 at another k_reg; a short delay acts like none |
-| k_reg = 1/336 h | core onset at t* = 758 h (Eq. 3); no plateau | Eq. 3 at another k_reg |
+| k_reg = 1/48 h | core onset at t* = 108–109 h (Eq. 3); a plateau if and only if the k_reg = Inf runs have one | Eq. 3 at another k_reg; a short delay acts like none |
+| k_reg = 1/336 h | core onset at t* = 758–761 h (Eq. 3); no plateau | Eq. 3 at another k_reg |
 
-The onset times use φ_v = 1.22 from the baseline; each run's own φ_v at its onset gives its own t*. The baseline
+The onset times use φ_v = 1.22–1.23 from the baseline; each run's own φ_v at its onset gives its own t*. The baseline
 onsets lie 4–11 % after t*, and the history is sampled every 12 h, so an onset within 15 % of t* plus 12 h agrees
 with Eq. 3.
 
