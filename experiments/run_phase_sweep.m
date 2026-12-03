@@ -19,8 +19,10 @@ function out = run_phase_sweep(sweep_name, hypothesis, jobs, n_workers, root)
 %               processes; root — repo (default: this repo)
 % OUTPUTS:      out — struct array (name, status 'done'|'failed', run_id), one per job, in job order
 % ASSUMPTIONS:  Re-entrant: a job is done when its log holds the runner's final "NEXT:" line (completed or
-%               crash-recorded); running while its pid is alive; otherwise relaunched (the run resumes from its
-%               checkpoint) up to max_launch times, then marked failed. Rerunning with the same arguments after a
+%               crash-recorded); running while its pid is alive and that process names the job's file (a pid
+%               reused after a restart does not count); otherwise relaunched (the run resumes from its
+%               checkpoint) up to max_launch times within one boot, then marked failed. Launches are tagged with the
+%               kernel boot id: a container restart kills every job, so it does not count against max_launch. Rerunning with the same arguments after a
 %               container restart resumes the sweep. Job files are written once: a rerun with other params errors.
 % ========================================================================
 max_launch = 3;
@@ -54,20 +56,21 @@ if exist('OCTAVE_VERSION', 'builtin')
 else
     exe = 'matlab -singleCompThread -batch';
 end
+boot = strtrim(fileread('/proc/sys/kernel/random/boot_id'));   % Linux: the launch below is a POSIX shell line anyway
 status = repmat({'pending'}, 1, n);
 while any(strcmp(status, 'pending') | strcmp(status, 'running'))
     for k = 1:n
         log = read_text(f(k, '.log'));
         if ~isempty(strfind(log, 'NEXT:')), status{k} = 'done';
-        elseif is_alive(f(k, '.pid')), status{k} = 'running';
-        elseif numel(strfind(log, '== LAUNCH')) >= max_launch, status{k} = 'failed';
+        elseif is_alive(f(k, '.pid'), f(k, '.mat')), status{k} = 'running';
+        elseif numel(strfind(log, ['boot=' boot])) >= max_launch, status{k} = 'failed';
         else, status{k} = 'pending';
         end
     end
     for k = find(strcmp(status, 'pending'), max(0, n_workers - nnz(strcmp(status, 'running'))))
         cmd = sprintf('addpath(''%s''); run_sweep_job(''%s'')', here, f(k, '.mat'));
-        system(sprintf('(echo "== LAUNCH $(date -u +%%FT%%TZ)"; %s "%s") >> "%s" 2>&1 & echo $! > "%s"', ...
-            exe, cmd, f(k, '.log'), f(k, '.pid')));
+        system(sprintf('(echo "== LAUNCH $(date -u +%%FT%%TZ) boot=%s"; %s "%s") >> "%s" 2>&1 & echo $! > "%s"', ...
+            boot, exe, cmd, f(k, '.log'), f(k, '.pid')));
         status{k} = 'running';
         fprintf('launched %s\n', jobs(k).name);
     end
@@ -86,9 +89,9 @@ s = '';
 if exist(p, 'file'), s = fileread(p); end
 end
 
-function a = is_alive(pid_file)
+function a = is_alive(pid_file, job_file)
 a = false;
 if exist(pid_file, 'file')
-    a = system(sprintf('kill -0 %s 2>/dev/null', strtrim(fileread(pid_file)))) == 0;
+    a = system(sprintf('ps -p %s -o args= | grep -qF "%s"', strtrim(fileread(pid_file)), job_file)) == 0;
 end
 end
