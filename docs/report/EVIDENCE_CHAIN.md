@@ -579,3 +579,94 @@
 ![shape_metrics.png](../../results/runs/20261201T225008Z_d9148ae7/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261201T225008Z_d9148ae7/figures/spatial_snapshots.png)
 
+## 2026-12-02 — Final-model baseline at 8 mm: runs 47–56
+
+- **run_id / git_commit:** filled in by the runner at launch / simulation code 9f2fa80 (or later, clean). Launched together
+  through `experiments/run_phase_sweep.m` (sweep `baseline_8mm`, 4 workers, 1 BLAS thread each).
+  - 47–51: avascular (p_sprout = 0), seeds 1–5.
+  - 52–56: angiogenesis (p_sprout = 0.02 /h, as runs 43–45), seeds 1–5 (seed-matched to 47–51).
+  - Everything else at `default_params` (t_end 1200 h, dx 20 µm, dt 0.5 h).
+- **Hypothesis:**
+  - **H1, plateau survives the new mechanisms (47–51).** Each avascular seed reaches a dormant window (D in 1–2 mm,
+    |dR/dt| < 0.2 µm/h, ≥ 200 h; `compute_dormant_window`) with a necrotic core and proliferating rim throughout.
+    Refuted if fewer than 4 of 5 seeds pass.
+  - **H2, smaller plateau.** Apoptosis and the slower rim cycle lower the net birth rate in the rim, so the mean
+    plateau D is below the 1.117 mm of runs 40–42. Refuted if the 5-seed mean is ≥ 1.117 mm. The size of the
+    shift is not predicted: no balance formula yet includes k_apo or K_cyc. Deriving one is E5's job.
+  - **H3, later plateau.** Co-opted host bed supplies O2 under the tumour for ~1/k_reg = 168 h, so hypoxia, and
+    with it the plateau, starts later than the 240–324 h of runs 40–42. Refuted if the mean window start is
+    ≤ 324 h. The probe on the small test domain (0 vs 449 hypoxic cells at 20 h) motivates this.
+  - **H4, the switch survives (52–56).** On at least 4 of 5 seeds, a perfused sprout node lies inside the
+    tumour's enclosed mask by 600 h, and growth restarts earlier than in the seed-matched control. Restart =
+    first time cells exceed 1.5× the count at the reference time (D12); the reference time is the mean
+    window start of 47–51, rounded to a 12 h sample.
+  - **Not predicted, reported:**
+    - crash count per vascular run (D13 rule);
+    - regime label from `classify_switch_regime`, with params.regime.t_ref_h set to the reference time above;
+    - shed cells, edge-mode amplitudes, cumulative births, deaths and lysed cells;
+    - runtime per run;
+    - any domain-edge contact, which is recorded as a censored end point.
+- **Uses of the result:**
+  - Freezes `params.regime.t_ref_h` and the classifier thresholds before Map A.
+  - Sets the Map A gap levels from the measured plateau radius.
+  - Decides whether single-run speed-ups are worth doing (PERFORMANCE_PLAN B).
+- **Change vs. previous run:** 8 mm domain; parents at x = 3.0 / 5.0 mm; radius-weighted O2 supply; VEGF uptake
+  by all endothelium; apoptosis (k_apo 2.9e-3 /h); O2-dependent cycle (K_cyc 0.25); host-bed co-option
+  (k_reg 1/168 /h). All are assumed values (RESEARCH_PLAN 1.2). Runs 40–45 otherwise.
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-02; hypothesis approved by Jacob Frusher 2026-12-02
+- **Takeaway:** pending.
+
+## 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (DRAFT, awaiting approval)
+
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `ablations_8mm` through
+  `experiments/run_phase_sweep.m`, 4 workers, after the baseline (47–56) has finished. Seeds 1–3, each seed-matched to the
+  baseline run with the same seed and p_sprout. "Vascular" means p_sprout = 0.02 /h; "avascular" means p_sprout = 0.
+
+  | Runs | Switched off | Setting | Arm |
+  |---|---|---|---|
+  | 57–59 | apoptosis | k_apo = 0 | avascular |
+  | 60–62 | apoptosis | k_apo = 0 | vascular |
+  | 63–65 | O2-dependent cycle | K_cyc = 0 | avascular |
+  | 66–68 | O2-dependent cycle | K_cyc = 0 | vascular |
+  | 69–71 | host-bed co-option | k_reg = Inf | avascular |
+  | 72–74 | host-bed co-option | k_reg = Inf | vascular |
+  | 75–77 | O2 radius weighting | every perfused node supplies at weight 1 (rule before fff13a3) | vascular |
+  | 78–80 | VEGF uptake by all endothelium | uptake by perfused nodes only, weight 1 (rule before fff13a3) | vascular |
+
+- **Code needed first (75–80):** the last two rules are hard-coded in
+  `src/vasculature/compute_vessel_source_map.m` and have no parameter. They need one switch each in
+  `default_params.m`, with defaults that reproduce the current model bit for bit (a unit test checks this). That
+  code can be committed only after runs 47–56 are recorded. The other 18 runs need no code change.
+- **Test rule (all hypotheses):** for each metric, take the mean over seeds 1–3 of (ablation − seed-matched
+  baseline). The effect is supported if it has the predicted sign and its size exceeds twice the SD of that
+  metric over the 5 baseline seeds; refuted if the sign is opposite or the size is within that spread. Plateau
+  metrics are testable only if baseline H1 holds; otherwise they are reported, not tested.
+- **Hypothesis:**
+  - **A1, apoptosis (57–59).** With no apoptotic loss, the rim's net birth rate rises, so the plateau D is
+    larger than at baseline.
+  - **A2, O2-dependent cycle (63–65).** Hypoxic but viable rim cells divide at the full rate, so the plateau D
+    is larger than at baseline.
+  - **A3, co-option (69–71).** With no co-opted host bed, hypoxia starts as soon as cells cover the bed, so the
+    dormant window starts earlier than at baseline. This is the converse of baseline H3. The probe that motivated
+    it found 449 against 0 hypoxic cells at 20 h on the small test domain.
+  - **A4, co-option, vascular (72–74).** Earlier hypoxia means earlier VEGF, so the first perfused sprout node
+    inside the enclosed mask appears earlier than at baseline. The same probe found 332 against 0 sprout nodes
+    at 20 h.
+  - **A5, radius weighting (75–77).** Thin perfused sprouts (r_eff/r0 about 0.4) supply O2 at full weight, so
+    restart (D12, same reference time as baseline H4) comes earlier than at baseline.
+  - **A6, VEGF uptake (78–80).** Blind sprouts no longer take up VEGF, so more VEGF reaches the parents and tips.
+    The first perfused sprout node inside the tumour appears earlier, and the number of sprout nodes at 600 h is
+    larger, than at baseline.
+  - **Not predicted, reported for every run:** the metrics listed under baseline H4 (crash count, regime label,
+    shed cells, edge modes, births, deaths, lysis, runtime, domain-edge contact). Also reported: the
+    vascular-arm effects of A1 and A2 (60–62, 66–68), whose direction has no basis yet.
+- **Uses of the result:**
+  - Shows which mechanisms move the plateau and the switch.
+  - Mechanisms with no effect beyond seed spread are candidates to fix rather than sweep.
+  - Together with the baseline, fixes the classifier thresholds before Map A (RESEARCH_PLAN 1.3, 3.3).
+- **Change vs. previous run:** one mechanism off per group (table above). Everything else as in runs 47–56.
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-02. Awaiting researcher approval.
+- **Takeaway:** pending.
+
