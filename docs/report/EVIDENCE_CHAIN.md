@@ -638,10 +638,21 @@
     432 h, the angiogenesis run passes 1.5× its reference count before its control on all 5 seeds (t_ref 288 h:
     control 384–396 h, angiogenesis 336–360 h; t_ref 432 h: control 792–828 h, angiogenesis 564–804 h). At 432 h
     the vascular runs hold 1.60–1.72× the live cells of their controls on every seed; at 576 and 1200 h,
-    1.46–2.52× on seeds 1, 2, 3 and 5, but 1.02× and 0.96× on seed 4, which crashes three times. D at 1200 h is
-    3.93–4.82 mm against 3.67–4.30 mm, larger on every seed (by 0.12–1.04 mm).
+    1.46–2.52× on seeds 1, 2, 3 and 5, but 1.02× and 0.96× on seed 4, which is inside a bust both times: between
+    its crashes at 564 and 600 h, and 72 h after a necrosis wave that began at 1128 h while its perfused sprouts
+    fell to zero (by 1176 h; `analysis/evidence_baseline_boom_bust.m`). D at 1200 h is 3.93–4.82 mm against 3.67–4.30 mm, larger on
+    every seed (by 0.12–1.04 mm).
   - **Reported:**
     - crashes (D13 rule) 1 / 2 / 2 / 3 / 2 on vascular seeds 1–5;
+    - what precedes them (`analysis/evidence_baseline_boom_bust.m`; figure
+      `docs/report/figures/boom_bust_baseline.png`): D13's chain, on all 10. Each crash comes 60–108 h after the
+      onset of a necrosis wave (> 2000 new necrotic cells per 12 h), the lag found on runs 43–45. In 14 of 15
+      waves the perfused sprout segments fall below half their 120 h maximum within 48 h of onset (to
+      0.000–0.499 of it); the exception begins 12 h before the end of seed 5 (0.862). The controls have neither:
+      at most 1 174–1 309 new necrotic cells and a 4.8–5.9 % fall in cells per 12 h;
+    - 12 of 16 perfusion collapses start a wave within 48 h. The other 4 are the earliest (276–408 h), when 0, 0,
+      0 and 519 live cells stood on host bed below h* (`docs/COOPTION_DORMANCY.md` Eq. 2): the co-opted bed alone
+      still fed nearly every cell, so losing the sprouts started no wave;
     - at 1200 h, vascular: shed cells 25 / 177 / 104 / 208 / 68; cumulative births 187–228 k, necrotic
       transitions 135–146 k, lysed 112–126 k; edge modes A_2 0.12–0.18, A_3 0.025–0.13, A_4 0.14–0.24
       (avascular breakup modes in `docs/COOPTION_DORMANCY.md` §3);
@@ -656,10 +667,11 @@
   vessels; the tumour then slows, loses a third of its live cells and regrows as two lobes that lengthen along the
   parents, which run the length of the domain. Angiogenesis still enlarges the tumour: perfused sprouts are inside
   by 240–288 h on every seed and every vascular run ends larger than its control, though it grows in boom-and-bust
-  cycles (1–3 crashes per run). The registered restart test and the regime label need a reference time the
-  baseline cannot supply (researcher to decide). Next: ablation A3 (k_reg = Inf) tests whether co-option alone
-  removed the plateau, and runs 87–89 (parents 2 mm from the centre) whether growth after the core needs the
-  parents.
+  cycles (1–3 crashes per run) by D13's chain: the perfused sprouts collapse, a necrosis wave follows and the
+  cell count crashes 60–108 h after the wave starts. The registered restart test and the regime label need a
+  reference time the baseline cannot supply (researcher to decide). Next: ablation A3 (k_reg = Inf) tests whether
+  co-option alone removed the plateau, and runs 87–89 (parents 2 mm from the centre) whether growth after the
+  core needs the parents.
 
 **Run `20261203T090942Z_70f75a3a`** — [report](../../results/runs/20261203T090942Z_70f75a3a/REPORT.md)
 ![growth_curves.png](../../results/runs/20261203T090942Z_70f75a3a/figures/growth_curves.png)
@@ -793,11 +805,11 @@
   | 75–77 | O2 radius weighting | `vasc.o2_map = 'perfused_unweighted'`: every perfused node supplies at weight 1 | vascular | baseline 52–54 |
   | 78–80 | VEGF uptake by all endothelium | `vasc.vegf_map = 'perfused_unweighted'`: uptake by perfused nodes only, weight 1 | vascular | baseline 52–54 |
 
-- **Code for 75–80 (prepared, not yet merged):** two switches in `default_params.m`, `vasc.o2_map` and
+- **Code for 75–80 (merged 2026-12-03):** two switches in `default_params.m`, `vasc.o2_map` and
   `vasc.vegf_map`, name the rule `src/vasculature/compute_vessel_source_map.m` uses for each field. The defaults
   ('perfused', 'all') are the current model: a 120 h angiogenic run on a small domain is bitwise identical to the
-  code before the switches, and each switch moves that run in the expected direction. The code is on the local
-  branch `claude/ablation-switches` and is merged after runs 47–56 are recorded. The other 18 runs need no code
+  code before the switches, and each switch moves that run in the expected direction. The code was merged from
+  `claude/ablation-switches` (merge f0320b9) after runs 47–56 were recorded. The other 18 runs need no code
   change.
   - **'perfused_unweighted' [decide]:** the rule before fff13a3, except that a segment closed by solid stress
     (r_eff = 0) still supplies nothing. Before fff13a3 every parent node supplied, closed or not. Parent segments do

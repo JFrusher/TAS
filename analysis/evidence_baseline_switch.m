@@ -10,6 +10,7 @@
 %   - Downstream Callers:docs/EXPERIMENT_LOG.md (Evidence of the baseline entry)
 %   - Coupled Modules:   src/metrics/compute_dormant_window.m (H1-H3), analysis/first_perfused_sprout_inside.m (H4),
 %                        src/metrics/classify_switch_regime.m (crash count, D13 rule),
+%                        analysis/evidence_baseline_boom_bust.m (what precedes each crash),
 %                        analysis/compute_restart_sensitivity.m (restart against reference time)
 %   - Verification Test: tests/unit/test_first_perfused_sprout_inside.m, tests/unit/test_classify_switch_regime.m,
 %                        tests/unit/test_review_evidence.m (this script only prints what those functions return)

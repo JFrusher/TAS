@@ -10,7 +10,7 @@ function [t_star, h_star] = predict_core_onset(params, phi_v)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   config/default_params.m (pde.P_host, pde.k_uptake_c, pde.lambda_c_host, pde.k_reg, abm.c_nec)
-%   - Downstream Callers:analysis/evidence_cooption_dormancy.m
+%   - Downstream Callers:analysis/evidence_cooption_dormancy.m, analysis/evidence_baseline_boom_bust.m (h*)
 %   - Coupled Modules:   src/pde/step_oxygen_pde.m, src/vasculature/update_host_bed.m
 %   - Verification Test: tests/unit/test_predict_core_onset.m
 %
