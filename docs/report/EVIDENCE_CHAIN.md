@@ -581,10 +581,16 @@
 
 ## 2026-12-02 — Final-model baseline at 8 mm: runs 47–56
 
-- **run_id / git_commit:** filled in by the runner at launch / simulation code 9f2fa80 (or later, clean). Launched together
-  through `experiments/run_phase_sweep.m` (sweep `baseline_8mm`, 4 workers, 1 BLAS thread each).
-  - 47–51: avascular (p_sprout = 0), seeds 1–5.
-  - 52–56: angiogenesis (p_sprout = 0.02 /h, as runs 43–45), seeds 1–5 (seed-matched to 47–51).
+- **run_id / git_commit:** simulation code 12630f9 (clean) for all ten: 47–54 record 12630f9, 55–56 record 15cf99e,
+  whose src/, config/ and experiments/ are identical. Every run restarted from 0 on that code after the launch-cap
+  fix (`experiments/run_phase_sweep.m`: launches counted per boot) and resumed from its own checkpoints after
+  container restarts. Launched together through `experiments/run_phase_sweep.m` (sweep `baseline_8mm`, 4 workers,
+  1 BLAS thread each).
+  - 47–51: avascular (p_sprout = 0), seeds 1–5: 47 `20261203T091509Z_ce967e80`, 48 `20261203T091305Z_ffada043`,
+    49 `20261203T090942Z_70f75a3a`, 50 `20261203T091717Z_e479c2c0`, 51 `20261203T104847Z_7ffeb9db`.
+  - 52–56: angiogenesis (p_sprout = 0.02 /h, as runs 43–45), seeds 1–5 (seed-matched to 47–51):
+    52 `20261203T113705Z_b1867f4d`, 53 `20261203T113955Z_670d8d55`, 54 `20261203T115101Z_44fb62ae`,
+    55 `20261203T163911Z_776d38da`, 56 `20261203T172031Z_e7d322a1`.
   - Everything else at `default_params` (t_end 1200 h, dx 20 µm, dt 0.5 h).
 - **Hypothesis:**
   - **H1, plateau survives the new mechanisms (47–51).** Each avascular seed reaches a dormant window (D in 1–2 mm,
@@ -613,9 +619,107 @@
 - **Change vs. previous run:** 8 mm domain; parents at x = 3.0 / 5.0 mm; radius-weighted O2 supply; VEGF uptake
   by all endothelium; apoptosis (k_apo 2.9e-3 /h); O2-dependent cycle (K_cyc 0.25); host-bed co-option
   (k_reg 1/168 /h). All are assumed values (RESEARCH_PLAN 1.2). Runs 40–45 otherwise.
-- **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-02; hypothesis approved by Jacob Frusher 2026-12-02
-- **Takeaway:** pending.
+- **Evidence** (`analysis/evidence_baseline_switch.m`; mechanism in `docs/COOPTION_DORMANCY.md`, numbers from
+  `analysis/evidence_cooption_dormancy.m`):
+  - **H1 refuted: 0 of 5 seeds** have a dormant window. The longest qualifying stretch is a single 12 h sample
+    (seed 4, 612 h, D 1.97 mm). The tumours pass through the band growing: D 1.98–2.00 mm at 384 h. After the
+    necrotic core forms (first N_anoxic > 50 at 396–420 h) the edge slows to 0.5–0.6 µm/h at D 2.12–2.25 mm
+    (432–528 h), above both the band and the 0.2 µm/h limit. Live cells then fall by 31–35 % (minimum at
+    600–624 h, D 1.92–1.97 mm) and two lobes regrow along the parent vessels, to D 3.67–4.30 mm at 1200 h, while
+    the edge away from the parents stops (`docs/COOPTION_DORMANCY.md` §5).
+  - **H2, H3: not testable as registered.** Both compare a property of the dormant window, which no seed has.
+    H3's reasoning holds in part: the co-opted bed delays the necrotic core to 396–420 h, close to the 379–380 h
+    predicted from bed decay alone (`docs/COOPTION_DORMANCY.md` Eq. 3). But the delay removes the plateau
+    instead of postponing it.
+  - **H4, perfusion half: supported, 5 of 5 seeds.** First perfused sprout node inside the enclosed mask at
+    240–288 h (34–436 nodes), well before 600 h.
+  - **H4, restart half: not testable as registered.** The reference time, the mean window start of 47–51, does
+    not exist. Descriptive, for the researcher's decision: with factor 1.5 and any reference time from 288 to
+    432 h, the angiogenesis run passes 1.5× its reference count before its control on all 5 seeds (t_ref 288 h:
+    control 384–396 h, angiogenesis 336–360 h; t_ref 432 h: control 792–828 h, angiogenesis 564–804 h). At 432 h
+    the vascular runs hold 1.60–1.72× the live cells of their controls on every seed; at 576 and 1200 h,
+    1.46–2.52× on seeds 1, 2, 3 and 5, but 1.02× and 0.96× on seed 4, which crashes three times. D at 1200 h is
+    3.93–4.82 mm against 3.67–4.30 mm, larger on every seed (by 0.12–1.04 mm).
+  - **Reported:**
+    - crashes (D13 rule) 1 / 2 / 2 / 3 / 2 on vascular seeds 1–5;
+    - at 1200 h, vascular: shed cells 25 / 177 / 104 / 208 / 68; cumulative births 187–228 k, necrotic
+      transitions 135–146 k, lysed 112–126 k; edge modes A_2 0.12–0.18, A_3 0.025–0.13, A_4 0.14–0.24
+      (avascular breakup modes in `docs/COOPTION_DORMANCY.md` §3);
+    - runtime 5426–5737 s (avascular), 8392–9088 s (vascular);
+    - every run completed to 1200 h with no domain-edge contact: the closest cell came within 1.66–1.83 mm
+      (avascular) and 1.08–1.34 mm (vascular) of the edge;
+    - the regime label is not computed: it needs the same missing reference time.
+- **Author:** Claude (draft), 2026-12-02; hypothesis approved by Jacob Frusher 2026-12-02; evidence and takeaway
+  drafted by Claude 2026-12-03, awaiting approval.
+- **Takeaway:** with co-option (1/k_reg = 168 h) the avascular tumour has no dormant window. The bed keeps the
+  interior oxygenated until the core forms at about 400 h, when D ≈ 2.0 mm and the edge has reached the parent
+  vessels; the tumour then slows, loses a third of its live cells and regrows as two lobes that lengthen along the
+  parents, which run the length of the domain. Angiogenesis still enlarges the tumour: perfused sprouts are inside
+  by 240–288 h on every seed and every vascular run ends larger than its control, though it grows in boom-and-bust
+  cycles (1–3 crashes per run). The registered restart test and the regime label need a reference time the
+  baseline cannot supply (researcher to decide). Next: ablation A3 (k_reg = Inf) tests whether co-option alone
+  removed the plateau, and runs 87–89 (parents 2 mm from the centre) whether growth after the core needs the
+  parents.
+
+**Run `20261203T090942Z_70f75a3a`** — [report](../../results/runs/20261203T090942Z_70f75a3a/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T090942Z_70f75a3a/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T090942Z_70f75a3a/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T090942Z_70f75a3a/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T090942Z_70f75a3a/figures/spatial_snapshots.png)
+
+**Run `20261203T091305Z_ffada043`** — [report](../../results/runs/20261203T091305Z_ffada043/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T091305Z_ffada043/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T091305Z_ffada043/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T091305Z_ffada043/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T091305Z_ffada043/figures/spatial_snapshots.png)
+
+**Run `20261203T091509Z_ce967e80`** — [report](../../results/runs/20261203T091509Z_ce967e80/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T091509Z_ce967e80/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T091509Z_ce967e80/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T091509Z_ce967e80/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T091509Z_ce967e80/figures/spatial_snapshots.png)
+
+**Run `20261203T091717Z_e479c2c0`** — [report](../../results/runs/20261203T091717Z_e479c2c0/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T091717Z_e479c2c0/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T091717Z_e479c2c0/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T091717Z_e479c2c0/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T091717Z_e479c2c0/figures/spatial_snapshots.png)
+
+**Run `20261203T104847Z_7ffeb9db`** — [report](../../results/runs/20261203T104847Z_7ffeb9db/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T104847Z_7ffeb9db/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T104847Z_7ffeb9db/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T104847Z_7ffeb9db/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T104847Z_7ffeb9db/figures/spatial_snapshots.png)
+
+**Run `20261203T113705Z_b1867f4d`** — [report](../../results/runs/20261203T113705Z_b1867f4d/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T113705Z_b1867f4d/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T113705Z_b1867f4d/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T113705Z_b1867f4d/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T113705Z_b1867f4d/figures/spatial_snapshots.png)
+
+**Run `20261203T113955Z_670d8d55`** — [report](../../results/runs/20261203T113955Z_670d8d55/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T113955Z_670d8d55/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T113955Z_670d8d55/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T113955Z_670d8d55/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T113955Z_670d8d55/figures/spatial_snapshots.png)
+
+**Run `20261203T115101Z_44fb62ae`** — [report](../../results/runs/20261203T115101Z_44fb62ae/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T115101Z_44fb62ae/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T115101Z_44fb62ae/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T115101Z_44fb62ae/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T115101Z_44fb62ae/figures/spatial_snapshots.png)
+
+**Run `20261203T163911Z_776d38da`** — [report](../../results/runs/20261203T163911Z_776d38da/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T163911Z_776d38da/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T163911Z_776d38da/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T163911Z_776d38da/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T163911Z_776d38da/figures/spatial_snapshots.png)
+
+**Run `20261203T172031Z_e7d322a1`** — [report](../../results/runs/20261203T172031Z_e7d322a1/REPORT.md)
+![growth_curves.png](../../results/runs/20261203T172031Z_e7d322a1/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261203T172031Z_e7d322a1/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261203T172031Z_e7d322a1/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261203T172031Z_e7d322a1/figures/spatial_snapshots.png)
 
 ## 2026-12-03 — Core onset against the regression rate: runs 81–86 (DRAFT, awaiting approval)
 
