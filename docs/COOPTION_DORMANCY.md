@@ -59,6 +59,7 @@ geometry rather than by a boundary instability.
 | (4) R_nec at 432 / 480 / 528 h, t* = observed onset | R(t − t*) | R_nec below R(t − t*) by 0.00–0.07 mm |
 | (4) front speed, 432–528 h | 2.5 µm/h | 2.1–2.6 µm/h; current edge 0.5–0.6 µm/h |
 | breakup mode | l = 2 | first A_l > 0.1 at 540–564 h: l = 2 on 4 seeds, l = 4 on seed 5 (l = 2 from 624 h); A_2 reaches 0.30–0.35 by 720 h, odd modes ≤ 0.11 |
+| live cells after the core forms | — | peak 13 900–14 600 at 492–516 h, then −31 to −35 % by 600–624 h |
 | survivors on the parents, 672 h | rim near the parents | 75–82 % of proliferating cells within 0.4 mm of a parent, against 54–57 % of tumour area; median O2 0.26–0.28 within 0.2 mm of a parent, 0.09–0.12 beyond 0.6 mm |
 
 Reading the table:
@@ -77,12 +78,18 @@ Reading the table:
 
 At t* the tumour has D ≈ 2.0 mm, the top of the 1–2 mm dormancy band, and its edge has just reached the parents
 (R = 1.0 mm at 384–396 h). Before t* the interior is oxygenated, so the tumour grows straight through the size at
-which the k_reg = Inf model stalled (D = 1.1 mm, reached at 180 h here). After t* the core removes most of the
-tumour, but the two lobes on the parents keep growing.
+which the k_reg = Inf model stalled (D = 1.1 mm, reached at 180 h here).
 
-## 5. When would a plateau return? Two candidate conditions
+After t* growth slows but does not stop. Between 432 and 528 h the edge moves at 0.5–0.6 µm/h, three times the
+dormancy limit of 0.2 µm/h, at D 2.1–2.25 mm, above the band. Live cells peak at 13 900–14 600 (492–516 h) and
+then fall by 31–35 % to a minimum at 600–624 h, as the front reaches the edge; D there is 1.92–1.97 mm.
+The two lobes on the parents then grow, and D reaches 2.47–2.58 mm by 768 h. No 200 h stretch meets both the band
+and the rate limit.
 
-The runs so far cannot tell these apart. Both use the measured R(t) and h* from §3.
+## 5. Open question: what sets the plateau once the core forms?
+
+The account says when the core forms; it does not say whether the tumour then stops. Two conjectures fit the
+baseline equally well. Both use the measured R(t) and h* from §3:
 
 - **A. The core must form before the edge reaches the parents:** R(t*) < g, with g = 1.0 mm the distance from the
   centre to a parent. R reaches g at 384–396 h, so A needs 1/k_reg < 170–175 h. The default, 168 h, is on the edge.
@@ -90,20 +97,22 @@ The runs so far cannot tell these apart. Both use the measured R(t) and h* from 
   (runs 40–42, earlier mechanisms), reached at 180 h, B needs 1/k_reg < 80 h. R_p of the current model is unknown
   until the k_reg = Inf ablation runs.
 
-Both thresholds assume growth before t* does not depend on k_reg. A faster k_reg lowers O2 sooner, and the
-O2-dependent cycle then slows growth, so both thresholds are conservative.
+A third possibility is that no finite k_reg gives a plateau: the outer edge always sits on freshly covered bed, so
+the tumour could keep growing as a ring whose core dies t* behind its edge. The runs in §6 test Eq. 3 and the role
+of the delay. They do not separate A, B and the ring; a run with the parents 2 mm from the centre would show whether
+the surviving lobes need the parents, but none of the three gives a sharp prediction for it yet.
 
 ## 6. Predictions, and the runs that test them
 
 | Run | Prediction | What it tests |
 |---|---|---|
-| k_reg = Inf (ablation A3) | the core forms by diffusion limitation and a plateau returns | the delay is what removes the plateau; also measures R_p of the current model |
-| k_reg = 1/48 h | core onset at t* = 109 h (Eq. 3); a plateau (A and B both satisfied) | Eq. 3 at another k_reg |
-| k_reg = 1/336 h | core onset at t* = 758 h | Eq. 3 at another k_reg; no plateau |
-| default k_reg, parents at x = 2.0 / 6.0 mm (g = 2.0 mm) | A predicts a plateau (R(t*) ≈ 1.0 mm < g); B predicts none (R(t*) > R_p) | decides between A and B |
+| k_reg = Inf (ablation A3) | the core forms by diffusion limitation, well before 396 h, and a plateau returns | whether the delay is what removes the plateau; also measures R_p of the current model |
+| k_reg = 1/48 h | core onset at t* = 109 h (Eq. 3); a plateau if and only if the k_reg = Inf runs have one | Eq. 3 at another k_reg; a short delay acts like none |
+| k_reg = 1/336 h | core onset at t* = 758 h (Eq. 3); no plateau | Eq. 3 at another k_reg |
 
-The onset times use φ_v = 1.22 from the baseline; if the tumour packs differently at another k_reg, recompute h* from
-that run's own φ_v before comparing.
+The onset times use φ_v = 1.22 from the baseline; each run's own φ_v at its onset gives its own t*. The baseline
+onsets lie 4–11 % after t*, and the history is sampled every 12 h, so an onset within 15 % of t* plus 12 h agrees
+with Eq. 3.
 
 ## 7. Limits
 

@@ -66,6 +66,10 @@ for i = 1:numel(ids)
     kb = find(t >= 432 & max(M(2:end, :), [], 1) > 0.1, 1); [~, l] = max(M(2:end, kb));   % l = 1 is a translation
     fprintf('  breakup: first A_l > 0.1 (l >= 2) after 432 h at %g h, dominant l = %d; max to 720 h: A_2 %.2f, odd l = 3, 5, 7 %.2f\n', ...
             t(kb), l + 1, max(M(2, t >= 432 & t <= 720)), max(max(M([3 5 7], t >= 432 & t <= 720))));
+    live = [H.N_prolif] + [H.N_hyp]; D = 2 * R;
+    [mx, im] = max(live .* (t <= 576)); ia = find(t > t(im) & t <= 768); [mn, j] = min(live(ia)); jn = ia(j);
+    fprintf('  live cells peak %d at %g h (D %.2f mm), fall %.0f %% to %d at %g h (D %.2f mm); D %.2f mm at 768 h\n', ...
+            mx, t(im), D(im), 100 * (1 - mn / mx), mn, t(jn), D(jn), D(t == 768));
     k = find(ts == 672); c = s(k).cells;
     g = project_cells_to_grid(c, p); [~, enc] = compute_tumor_masks(g.phi_total, p);
     pro = c.state == 1; near = min(abs(c.pos(:, 1) - p.vasc.x_parent(1)), abs(c.pos(:, 1) - p.vasc.x_parent(2))) < 0.4;
