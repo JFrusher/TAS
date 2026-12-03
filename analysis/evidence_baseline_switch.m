@@ -23,7 +23,8 @@ root = fileparts(fileparts(mfilename('fullpath')));
 addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root, 'analysis'));
 ava = {'20261203T091509Z_ce967e80', '20261203T091305Z_ffada043', '20261203T090942Z_70f75a3a', ...
        '20261203T091717Z_e479c2c0', '20261203T104847Z_7ffeb9db'};                 % runs 47-51, seeds 1-5
-vas = {'20261203T113705Z_b1867f4d', '20261203T113955Z_670d8d55', '20261203T115101Z_44fb62ae'};   % runs 52-54, seeds 1-3
+vas = {'20261203T113705Z_b1867f4d', '20261203T113955Z_670d8d55', '20261203T115101Z_44fb62ae', ...
+       '20261203T163911Z_776d38da'};                                              % runs 52-55, seeds 1-4
 rd = @(id) fullfile(root, 'results', 'runs', id);
 series = @(H) struct('t', [H.t], 'D', 2 * [H.R_eff], 'N', [H.N_prolif] + [H.N_hyp] + [H.N_nec], 'live', [H.N_prolif] + [H.N_hyp]);
 
