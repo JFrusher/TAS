@@ -81,9 +81,9 @@ regimes over the angiogenic and mechanical parameters is _[TBD]_. <!-- TBD: Phas
 ## Model
 
 <p align="center">
-  <img src="docs/readme/domain_fields.png" width="900" alt="Oxygen and VEGF fields at 432 h in run 45, with the two parent vessels at x = 2 and 4 mm and short perfused sprouts.">
+  <img src="docs/readme/domain_fields.png" width="900" alt="Oxygen and VEGF fields at 432 h in run 52 (final model), with the two parent vessels at x = 3 and 5 mm and perfused sprouts inside the tumour.">
 </p>
-<p align="center"><sub><b>Geometry and fields</b> (run 45, t = 432 h). Two parent vessels run vertically at x = 2.0 and 4.0 mm with pressure falling from 25 mmHg (y = 0) to 15 mmHg (y = 6 mm); white lines are perfused vessels. Left: oxygen, depleted inside the tumour. Right: VEGF, secreted by hypoxic cells and decaying within ~0.23 mm.</sub></p>
+<p align="center"><sub><b>Geometry and fields</b> (run 52, final model at 8 mm, t = 432 h). Two parent vessels run vertically at x = 3.0 and 5.0 mm with pressure falling from 25 mmHg (y = 0) to 15 mmHg (y = 8 mm); white lines are perfused vessels, here also a tangle of perfused sprouts inside the tumour. Left: oxygen, depleted inside the tumour. Right: VEGF, secreted by hypoxic cells and decaying within ~0.23 mm.</sub></p>
 
 ### Coupling
 
