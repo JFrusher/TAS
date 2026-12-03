@@ -59,6 +59,7 @@ geometry rather than by a boundary instability.
 | (4) R_nec at 432 / 480 / 528 h, t* = observed onset | R(t − t*) | R_nec below R(t − t*) by 0.00–0.07 mm |
 | (4) front speed, 432–528 h | 2.5 µm/h | 2.1–2.6 µm/h; current edge 0.5–0.6 µm/h |
 | breakup mode | l = 2 | first A_l > 0.1 at 540–564 h: l = 2 on 4 seeds, l = 4 on seed 5 (l = 2 from 624 h); A_2 reaches 0.30–0.35 by 720 h, odd modes ≤ 0.11 |
+| breakup axis | along the line joining the parents (x) | long axis of the tumour within 3.8° of x on all 5 seeds at 576–720 h (7.0° at 960 h); elongation 0.50–0.61 at 624–720 h, against 0.01–0.04 at 432 h |
 | live cells after the core forms | — | peak 13 900–14 600 at 492–516 h, then −31 to −35 % by 600–624 h |
 | survivors on the parents, 672 h | rim near the parents | 75–82 % of proliferating cells within 0.4 mm of a parent, against 54–57 % of tumour area; median O2 0.26–0.28 within 0.2 mm of a parent, 0.09–0.12 beyond 0.6 mm |
 
@@ -72,7 +73,11 @@ Reading the table:
   0.1 mm; that lag is the onset bias above. With each seed's observed onset, the residual 0.00–0.07 mm is within
   the 0.05 mm shell width of the front estimate plus 12 h of front motion (0.03 mm).
 - **Breakup.** l = 2 dominates and the surviving proliferating cells sit near the parents, where O2 is 2–3 times
-  the interior level.
+  the interior level. The tumour is round at 432 h and then stretches along the line joining the parents on every
+  seed; a filled ellipse with elongation 0.6 is twice as long as it is wide. In an isotropic setting a boundary
+  instability would pick its axis at random from seed to seed, and the square grid could favour x or y but not x
+  over y. Axis and elongation come from the second moments of the enclosed mask
+  (`analysis/compute_principal_axis.m`). By 1200 h the tumour is nearly round again (elongation 0.04–0.13).
 
 ## 4. Why there is no plateau
 

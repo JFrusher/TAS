@@ -9,13 +9,15 @@
 %   - Upstream Inputs:   results/runs/<id>/snapshots.mat of runs 47-51 (results.history, results.snapshots, params)
 %   - Downstream Callers:docs/COOPTION_DORMANCY.md (every number in its evidence section)
 %   - Coupled Modules:   analysis/predict_interior_oxygen.m, analysis/predict_core_onset.m,
-%                        src/abm/project_cells_to_grid.m, src/abm/compute_tumor_masks.m
-%   - Verification Test: tests/unit/test_predict_interior_oxygen.m, tests/unit/test_predict_core_onset.m
+%                        analysis/compute_principal_axis.m, src/abm/project_cells_to_grid.m, src/abm/compute_tumor_masks.m
+%   - Verification Test: tests/unit/test_predict_interior_oxygen.m, tests/unit/test_predict_core_onset.m,
+%                        tests/unit/test_compute_principal_axis.m
 %                        (this script only prints what those functions return on recorded runs)
 %
 % PARAMETERS & UNITS:
 %   - inner margin 0.2 mm (~2 ell_O2) from the tumour edge and 0.3 mm from a parent; uptake box half-width 0.1 mm
 %   - core onset observed = first 12 h sample with N_anoxic > 50; front = first 0.05 mm shell < 50 % necrotic
+%   - long axis and elongation from the second moments of the enclosed mask [deg from +x, -]
 % ========================================================================
 clear;
 root = fileparts(fileparts(mfilename('fullpath')));
@@ -26,7 +28,7 @@ for i = 1:numel(ids)
     S = load(fullfile(root, 'results', 'runs', ids{i}, 'snapshots.mat'));
     p = S.params; d = p.domain; s = S.results.snapshots; H = S.results.history;
     t = [H.t]; R = [H.R_eff]; ts = [s.t];
-    [X, ~] = meshgrid(((1:d.Nx) - 0.5) * d.dx, ((1:d.Ny) - 0.5) * d.dy);
+    [X, Y] = meshgrid(((1:d.Nx) - 0.5) * d.dx, ((1:d.Ny) - 0.5) * d.dy);
     dpar = min(abs(X - p.vasc.x_parent(1)), abs(X - p.vasc.x_parent(2)));   % distance to the nearer parent [mm]
     fprintf('\nrun %d (seed %d, %s)\n', 46 + i, p.seed, ids{i});
 
@@ -75,6 +77,12 @@ for i = 1:numel(ids)
     pro = c.state == 1; near = min(abs(c.pos(:, 1) - p.vasc.x_parent(1)), abs(c.pos(:, 1) - p.vasc.x_parent(2))) < 0.4;
     fprintf('  672 h: %.0f %% of proliferating cells within 0.4 mm of a parent (%.0f %% of tumour area); O2 median %.2f there vs %.2f > 0.6 mm away\n', ...
             100 * mean(near(pro)), 100 * mean(dpar(enc) < 0.4), median(s(k).c(enc & dpar < 0.2)), median(s(k).c(enc & dpar > 0.6)));
+    ta = [432 576 624 672 720 960 1200]; ax = zeros(size(ta)); el = ax;   % the parents lie along x from the centre
+    for j = 1:numel(ta)
+        g = project_cells_to_grid(s(ts == ta(j)).cells, p); [~, enc] = compute_tumor_masks(g.phi_total, p);
+        [ax(j), el(j)] = compute_principal_axis([X(enc), Y(enc)]);
+    end
+    fprintf('  long axis of the tumour at %s h: %s deg from x, elongation %s\n', mat2str(ta), mat2str(ax, 2), mat2str(el, 2));
 
     % (5) the two candidate plateau conditions: time to reach R_p (runs 40-42 plateau) and g (centre to parent)
     g_mm = min(abs(p.vasc.x_parent - d.Lx / 2)); Rp = 1.117 / 2;
