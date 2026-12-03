@@ -256,3 +256,23 @@ Wave = more than 2000 new necrotic cells between 12 h samples (onset shown, dott
 
 ![D13](figures/D13.png) ([PDF](figures/D13.pdf))
 
+## D14 — Final model: angiogenesis restarts growth before the matched avascular control, reference time 408 h
+
+**Question:** Does growth restart earlier with sprouting on, on at least 4 of 5 seeds? Restart = cells first above 1.5x the count at 408 h, the mean core onset of runs 47-51 (researcher decision 2026-12-03).
+
+**Runs:** 47 (`20261203T091509Z_ce967e80`), 48 (`20261203T091305Z_ffada043`), 49 (`20261203T090942Z_70f75a3a`), 50 (`20261203T091717Z_e479c2c0`), 51 (`20261203T104847Z_7ffeb9db`), 52 (`20261203T113705Z_b1867f4d`), 53 (`20261203T113955Z_670d8d55`), 54 (`20261203T115101Z_44fb62ae`), 55 (`20261203T163911Z_776d38da`), 56 (`20261203T172031Z_e7d322a1`)
+
+**Log entry:** "2026-12-02 — Final-model baseline at 8 mm…" in `docs/EXPERIMENT_LOG.md`
+
+Restart = first t with total cells > 1.5 x the count at 408 h.
+
+| seed pair | control restart [h] | angiogenesis restart [h] | earlier by [h] |
+|---|---|---|---|
+| 47 / 52 | 792 | 528 | 264 |
+| 48 / 53 | 792 | 516 | 276 |
+| 49 / 54 | 792 | 528 | 264 |
+| 50 / 55 | 780 | 528 | 252 |
+| 51 / 56 | 804 | 528 | 276 |
+
+![D14](figures/D14.png) ([PDF](figures/D14.pdf))
+
