@@ -45,6 +45,22 @@ assert(all(nonzeros(compute_vessel_source_map(v, p, 'perfused')) == 0.5));
 v.edges.r_eff(:) = 0;
 assert(nnz(compute_vessel_source_map(v, p, 'perfused')) == 0);
 
+%% Unweighted (ablations A5/A6): perfused selection, every open segment at weight 1, closed segments excluded
+v = init_host_vessels(p);
+[v, a] = add_vessel_segment(v, 10, v.nodes.pos(10, :) + [0.1 0], 0.004);
+v.edges.Q(:) = 0; v.edges.Q(end) = 1e-19;                % blind
+assert(isequal(compute_vessel_source_map(v, p, 'perfused_unweighted'), compute_vessel_source_map(init_host_vessels(p), p, 'perfused')));
+v.edges.Q(end) = 1e-5;                                   % carrying flow: weight 1, not 0.4
+m = compute_vessel_source_map(v, p, 'perfused_unweighted');
+assert(nnz(m) == 2 * p.domain.Ny + 1 && m(cell_of(v, a)) == 1);
+v.edges.r_eff(1:end - 1) = 0.5 * p.vasc.r0_vessel;      % compressed parents: still weight 1
+assert(all(nonzeros(compute_vessel_source_map(v, p, 'perfused_unweighted')) == 1));
+v.edges.r_eff(:) = 0;                                    % closed: nothing
+assert(nnz(compute_vessel_source_map(v, p, 'perfused_unweighted')) == 0);
+
+%% Defaults select the radius-weighted rules
+assert(strcmp(p.vasc.o2_map, 'perfused') && strcmp(p.vasc.vegf_map, 'all'));
+
 %% Unknown selection: error
 try
     compute_vessel_source_map(v, p, 'tips'); error('no error');

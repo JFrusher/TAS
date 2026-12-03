@@ -48,6 +48,8 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | P_in | `params.vasc.P_in` | 3333 | Pa | inlet pressure: y = 0 end of each parent vessel (25 mmHg) | [Owen2009] Table 3; arrangement: researcher decision 2026-12-01 (revised: pressure falls along each parent) |
 | P_out | `params.vasc.P_out` | 2000 | Pa | outlet pressure: y = Ly end of each parent vessel (15 mmHg) | [Owen2009] Table 3 |
 | Q_perfused | `params.vasc.Q_perfused` | 1e-12 | mm³/s | numerical floor for 'carries flow' (O2 source, perfused count): blind sprouts ~1e-19 (round-off), capillary loop ~1e-5 | numerical tolerance, not a physical parameter |
+| o2_map | `params.vasc.o2_map` | 'perfused' | — | rule for the vessel nodes that supply O2: 'perfused' = flowing or parent nodes, weight r_eff/r0_vessel; 'perfused_unweighted' = same nodes, every open segment at weight 1 (ablation A5) | [Owen2009] Eq. 5 (default); ablation switch |
+| vegf_map | `params.vasc.vegf_map` | 'all' | — | rule for the vessel nodes that take up VEGF: 'all' = every endothelial node, weight r_eff/r0_vessel; 'perfused_unweighted' = flowing or parent nodes, weight 1 (ablation A6) | [Anderson1998] (default); ablation switch |
 | H_in | `params.vasc.H_in` | 0.45 | – | inflow discharge haematocrit (uniform under symmetric splitting) | [Owen2009] Table 3 |
 | µ_plasma | `params.vasc.mu_plasma` | 1.2e-3 | Pa·s | plasma viscosity; blood viscosity = µ_plasma·µ_rel(R, H) ([Owen2009] Eqs. 19–21 = [Pries1994] Eqs. 5, 9, 10) | [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; read as 1.2 cP; neither [Pries1994] nor [Pries2001] states a value] |
 | r_min | `params.vasc.r_min` | 1e-3 | mm | smallest radius that carries flow; collapsed radii below it snap to 0 | [Owen2009] Table 3 R_MIN |

@@ -94,6 +94,8 @@ params.vasc.T_branch  = 18;             % branching age psi: a sprout branches o
 params.vasc.k_branch  = 1 / 18;         % branching rate of a mature tip at saturating VEGF [1/h] [Assumed — Phase Sweep Range 0.01-0.2]: [Anderson1998] P_b is per unstated time step
 params.vasc.P_in      = 25 * 133.322;   % inlet pressure (y = 0 end of each parent vessel) [Pa] (25 mmHg) [Owen2009] Table 3
 params.vasc.P_out     = 15 * 133.322;   % outlet pressure (y = Ly end of each parent vessel) [Pa] (15 mmHg) [Owen2009] Table 3
+params.vasc.o2_map    = 'perfused';     % vessel nodes that supply O2 (compute_vessel_source_map): 'perfused', radius-weighted [Owen2009] Eq. (5); 'perfused_unweighted' = weight 1 (ablation A5)
+params.vasc.vegf_map  = 'all';          % vessel nodes that take up VEGF: 'all' endothelium, radius-weighted [Anderson1998]; 'perfused_unweighted' = perfused only, weight 1 (ablation A6)
 params.vasc.Q_perfused = 1e-12;         % numerical floor for 'carries flow' [mm^3/s]: blind sprouts ~1e-19 (round-off), a capillary loop ~1e-5 (not a physical parameter)
 params.vasc.H_in      = 0.45;           % inflow (discharge) haematocrit [-] [Owen2009] Table 3
 params.vasc.mu_plasma = 1.2e-3;         % plasma viscosity [Pa s] (1.2 cP) [Assumed — Owen2009 Table 3 lists 1.2 with garbled units; to verify against Pries2001]
