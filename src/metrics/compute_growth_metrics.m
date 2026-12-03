@@ -22,7 +22,7 @@ function m = compute_growth_metrics(state, params)
 %               N_sprout_segments, N_perfused_sprout_segments [-] = non-parent vessel segments, and those carrying flow.
 %               N_shed [-] = cells outside the largest enclosed component (shed fragments);
 %               n_born, n_died, n_removed [-] = cumulative divisions, necrotic transitions and lysed removals since t = 0;
-%               edge_modes [-] = 1x12 relative edge amplitudes A_2..A_13 from compute_edge_modes.
+%               edge_modes [-] = 1x12 relative edge amplitudes A_l, l = 1..12, from compute_edge_modes.
 % ASSUMPTIONS:  R_eff = sqrt(A/pi), A = enclosed tumor area from compute_tumor_masks
 %               (packing gaps bridged, interior holes filled), so a hollow tumor reports
 %               its outer size.
@@ -51,5 +51,5 @@ m.N_shed = nnz(~main(ci));                          % cells outside the main bod
 m.n_born = state.counts.born;
 m.n_died = state.counts.died;
 m.n_removed = state.counts.removed;
-m.edge_modes = compute_edge_modes(state.cells, 12).';   % A_2..A_13 relative amplitudes
+m.edge_modes = compute_edge_modes(state.cells, 12).';   % A_l, l = 1..12, relative amplitudes
 end

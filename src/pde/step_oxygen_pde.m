@@ -19,17 +19,19 @@ function c = step_oxygen_pde(grid, vessel_map, host_bed, params)
 %                        src/pde/build_neumann_laplacian.m, config/default_params.m
 %   - Downstream Callers:src/engine/step_simulation.m, src/engine/init_simulation_state.m
 %   - Coupled Modules:   src/pde/step_vegf_pde.m (reads c), src/abm/update_cell_states.m (reads c)
-%   - Verification Test: tests/test_krogh_diffusion_limit.m, tests/test_mass_conservation.m
+%   - Verification Test: tests/unit/test_step_oxygen_pde.m, tests/science/test_krogh_diffusion_limit.m,
+%                        tests/science/test_mass_conservation.m
 %
 % INPUTS:       grid.phi_total, grid.phi_viable [Ny x Nx] cell area fractions [-];
 %               vessel_map [Ny x Nx] perfused-vessel radius weight r_eff/r0_vessel [-] (compute_vessel_source_map, perfused);
-%               host_bed [Ny x Nx] surviving host capillary bed in {0,1}; params
+%               host_bed [Ny x Nx] surviving fraction of the host capillary bed in [0,1]
+%               (src/vasculature/update_host_bed.m); params
 % OUTPUTS:      c [Ny x Nx] normalized oxygen [-]
 % ASSUMPTIONS:  O2 relaxes in L^2/D_c ~ 0.14 h over 1 mm << dt_bio = 0.5 h, so dc/dt = 0
 %               (quasi-steady). Linear uptake (no Michaelis-Menten) keeps the system linear,
 %               SPD and an M-matrix, so 0 <= c <= c_blood holds without clipping.
-%               Host tissue carries a capillary bed (supply P_host, uptake lambda_c_host)
-%               only where host_bed = 1.
+%               Host tissue carries a capillary bed whose supply P_host and uptake lambda_c_host
+%               scale with host_bed.
 %
 % PARAMETERS & UNITS:
 %   - D_c [mm^2/h], k_uptake_c, lambda_c_host, P_c, P_host [1/h], c_blood [-]
