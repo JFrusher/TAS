@@ -23,8 +23,10 @@ The grid is uniform and square ($\dx = \Delta y$), with $N_x \times N_y$ pixels.
 \codefile{src/pde/build_neumann_laplacian.m}
 The five-point finite-volume Laplacian with zero-flux walls, assembled as a sparse matrix $\mathsf{L}$:
 \begin{equation}
-  (\mathsf{L}u)_{k,l} = \frac{u_{k+1,l} + u_{k-1,l} + u_{k,l+1} + u_{k,l-1} - 4u_{k,l}}{\dx^{2}},
-  \qquad u_{0,l} = u_{1,l},\ u_{N_x+1,l} = u_{N_x,l}\ \text{(and likewise in } y\text{)}.
+  \begin{gathered}
+  (\mathsf{L}u)_{k,l} = \frac{u_{k+1,l} + u_{k-1,l} + u_{k,l+1} + u_{k,l-1} - 4u_{k,l}}{\dx^{2}},\\
+  u_{0,l} = u_{1,l},\ u_{N_x+1,l} = u_{N_x,l}\ \text{(and likewise in } y\text{)}.
+  \end{gathered}
   \label{eq:code-laplacian}
 \end{equation}
 The ghost-cell condition \parencite{LeVeque2007} makes each column sum exactly zero, so the
@@ -37,11 +39,11 @@ $\dtbio$, so it is solved at steady state each step:
   \bigl(-\Dc\,\mathsf{L} + \operatorname{diag}(U + \mathcal{P})\bigr)\,\Oxy &= \mathcal{P}\,\cblood,
   \label{eq:code-oxygen}\\
   U &= k_{c}\,\phiv + \lambda_{H}\,H, \qquad
-  \mathcal{P} = P_{c}\,\chi_{v} + P_{H}\,H.
+  \mathcal{P} = P_{c}\,w_{v} + P_{H}\,H.
   \label{eq:code-oxygen-terms}
 \end{align}
 $U$ is consumption by viable tumour cells and host tissue; $\mathcal{P}$ (code: \texttt{P}) is
-transfer from perfused vessels and the host bed. The solver stops with an error if no
+transfer from flowing vessels, weighted by radius, and from the host bed. The solver stops with an error if no
 source exists ($\mathcal{P} \equiv 0$, singular problem) or if $\Oxy$ leaves $[0, \cblood]$.
 
 \codefile{src/pde/step_vegf_pde.m}
@@ -53,11 +55,11 @@ $\Vegf \ge 0$ without clipping:
   \label{eq:code-vegf}\\
   S_{v} = k_{s}\,\phihyp\,\rho(\Oxy), \quad
   \rho(\Oxy) &= \min\!\Bigl(\max\!\Bigl(\tfrac{\chyp - \Oxy}{\chyp - \cnec}, 0\Bigr), 1\Bigr), \quad
-  U_{v} = k_{v}\,\chi_{v} + \lambda_{v}.
+  U_{v} = k_{v}\,w_{e} + \lambda_{v}.
   \label{eq:code-vegf-terms}
 \end{align}
 Secretion comes from hypoxic cells and ramps from zero at $\chyp$ to full at $\cnec$; uptake is by
-perfused vessels plus natural decay. Verified against the steady line-source solution
+every vessel segment, weighted by radius, plus natural decay. Verified against the steady line-source solution
 $\Vegf \propto \exp(-\abs{x}/\sqrt{\Dv/\lambda_{v}})$ (\repofile{tests/science/test_vegf_steady_profile.m}).
 
 \codefile{src/pde/compute_boundary_curvature.m}
@@ -126,8 +128,20 @@ $s_{i}$ its state (1 proliferating, 2 hypoxic or stress-arrested, 3 necrotic). F
                        2 & \text{otherwise}\end{cases},
   \label{eq:code-states}
 \end{equation}
-and $a_{i} \leftarrow a_{i} + \dtbio$ only while $s_{i} = 1$ (the cycle halts otherwise).
+and, only while $s_{i} = 1$ (the cycle halts otherwise),
+$a_{i} \leftarrow a_{i} + \dtbio\,\frac{\Oxy_{i}}{\Oxy_{i} + K_{\mathrm{cyc}}}\,\frac{\cblood + K_{\mathrm{cyc}}}{\cblood}$,
+so a cycle lasts $\Tcycle$ at vessel oxygen (\cref{eq:cycle}); $K_{\mathrm{cyc}} = 0$, as in the 6~mm model,
+gives the fixed cycle.
 Thresholds: hypoxia \parencite{HockelVaupel2001}, proliferation arrest by stress \parencite{Helmlinger1997}.
+
+\codefile{src/abm/apply_apoptosis.m}
+Each viable cell turns necrotic with probability
+\begin{equation}
+  p_{\mathrm{apo}} = 1 - \e^{-k_{\mathrm{apo}}\dtbio}
+  \label{eq:code-apoptosis}
+\end{equation}
+per step and is then lysed like any necrotic cell \parencite{Holmgren1995}. With $k_{\mathrm{apo}} = 0$, as in
+the 6~mm model, it draws no random numbers.
 
 \codefile{src/abm/divide_cells.m}
 A proliferating cell with $a_{i} \ge \Tcycle$ divides into two daughters along a random direction
@@ -206,7 +220,12 @@ Parent vessels are vertical lines at $x \in \{x_{\mathrm{parent}}\}$ with one no
 $r_{0}$, and a boundary pressure at each end.
 
 \codefile{src/vasculature/compute_vessel_source_map.m}
-$\chi_{v}(p) = 1$ if pixel $p$ holds a parent node or a node of a segment with $\abs{Q} > Q_{\mathrm{perf}} = \SI{1e-12}{\milli\metre\cubed\per\second}$, $0$ otherwise. The floor separates round-off in blind sprouts (about \SI{1e-19}{}) from loop flow (about \SI{1e-5}{\milli\metre\cubed\per\second}).
+Each segment has the weight $r/r_{0}$ \parencite[Eq.~5]{Owen2009}, each node the largest weight of its
+segments, and each pixel the largest weight of its nodes. For oxygen ($w_{v}$, option \texttt{'perfused'})
+only segments with $\abs{Q} > Q_{\mathrm{perf}} = \SI{1e-12}{\milli\metre\cubed\per\second}$ count,
+while parent nodes keep the weights of all their segments; for \gls{vegf} ($w_{e}$, option \texttt{'all'})
+every segment counts \parencite{Anderson1998}. The option \texttt{'perfused\_unweighted'}, used by the 6~mm
+model for both maps, gives every open, flowing segment the weight 1. The floor separates round-off in blind sprouts (about \SI{1e-19}{}) from loop flow (about \SI{1e-5}{\milli\metre\cubed\per\second}).
 
 \codefile{src/vasculature/solve_vessel_flow.m}
 Segment conductance $G = \pi r^{4}/(8\mu(r, H)L)$ (\cref{eq:poiseuille}); Kirchhoff's law $\sum_{j} G_{ij}(P_{i} - P_{j}) = 0$ at every node without a boundary pressure, solved as one sparse system. Closed segments ($r = 0$) carry nothing.
@@ -227,11 +246,13 @@ Timer $\tau \leftarrow \tau + \dtbio$ while $\tau_{w} < \tau_{\mathrm{crit}}$, $
 Structural adaptation \parencite[Eqs.~1--3, 22]{Owen2009}; not called in the time step.
 
 \codefile{src/vasculature/update_host_bed.m}
-The host capillary bed regresses irreversibly under the tissue footprint \parencite{Holash1999}:
+The tumour co-opts the host capillary bed, which regresses irreversibly under the closed footprint $C^{n}$
+\parencite{Holash1999}:
 \begin{equation}
-  H^{n+1} = H^{n}\,[\neg C^{n}].
+  H^{n+1} = \begin{cases} H^{n}\,\e^{-k_{\mathrm{reg}}\dtbio} & \text{in } C^{n},\\ H^{n} & \text{elsewhere}.\end{cases}
   \label{eq:code-hostbed}
 \end{equation}
+$k_{\mathrm{reg}} = \infty$, as in the 6~mm model, removes the bed under the footprint at once.
 
 %% ===========================================================================
 \section{Metrics: \texorpdfstring{\texttt{src/metrics/}}{src/metrics/}}
@@ -279,15 +300,18 @@ oxygen at proliferating cells.
 \label{sec:eq-engine}
 
 \codefile{src/engine/step_simulation.m}
-Operator splitting over one $\dtbio$: project cells (\cref{eq:code-projection}); update the host bed
-(\cref{eq:code-hostbed}); solve oxygen (\cref{eq:code-oxygen}) and VEGF (\cref{eq:code-vegf}); update states
-(\cref{eq:code-states}); divide (\cref{eq:code-division}); lyse (\cref{eq:code-lysis}); tissue flow (\cref{eq:code-flow});
-mechanics (\cref{eq:code-mech}); then check every cell is still in the domain. The stress field lags
+Operator splitting over one $\dtbio$: project cells (\cref{eq:code-projection}); advance the vessel
+network with the \gls{vegf} of the previous step (\texttt{step\_vasculature}: collapse, flow, pruning,
+sprouting, branching, tip migration, anastomosis; \cref{sec:eq-vasc}); build $w_{v}$ and $w_{e}$; update the
+host bed (\cref{eq:code-hostbed}); solve oxygen (\cref{eq:code-oxygen}) and VEGF (\cref{eq:code-vegf});
+update states (\cref{eq:code-states}); apoptosis (\cref{eq:code-apoptosis}); divide
+(\cref{eq:code-division}); lyse (\cref{eq:code-lysis}); tissue flow (\cref{eq:code-flow}); mechanics
+(\cref{eq:code-mech}); then check every cell is still in the domain. The stress field lags
 mechanics by one step.
 
 \codefile{src/engine/init_simulation_state.m}
-Seeds the \gls{rng}, places the spheroid and parent vessels, regresses the host bed under the initial
-footprint, and solves the initial oxygen field. VEGF starts at zero.
+Seeds the \gls{rng}, places the spheroid and parent vessels, applies one step of host-bed regression under
+the initial footprint, and solves the initial oxygen field. VEGF starts at zero.
 
 \codefile{src/engine/set_sim_rng.m}
 \texttt{rng(seed, 'twister')}: identical parameters and seed give bitwise-identical trajectories.
@@ -346,7 +370,7 @@ Oxygen and VEGF are normalised (dimensionless).
   \Vegf & VEGF concentration (normalised) & -- & \texttt{fields.v}, \eqref{eq:code-vegf} \\
   \phi_{\mathrm{tot}}, \phiv, \phihyp & cell area fraction per pixel: all, viable, hypoxic & -- & \texttt{grid.phi\_*}, \eqref{eq:code-projection} \\
   H & host capillary bed (1 intact, 0 regressed) & -- & \texttt{fields.host\_bed}, \eqref{eq:code-hostbed} \\
-  \chi_{v} & perfused-vessel indicator & -- & \texttt{vmap} \\
+  w_{v}, w_{e} & vessel weight $r/r_{0}$ per pixel, for O$_2$ supply (flowing) and VEGF uptake (all) & -- & \texttt{o2map}, \texttt{vegfmap} \\
   U, U_{v} & O$_2$ and VEGF uptake fields & \si{\per\hour} & \eqref{eq:code-oxygen-terms}, \eqref{eq:code-vegf-terms} \\
   \mathcal{P} & O$_2$ transfer field & \si{\per\hour} & \texttt{P} in \texttt{step\_oxygen\_pde} \\
   S_{v} & VEGF secretion & \si{\per\hour} & \texttt{S}, \eqref{eq:code-vegf-terms} \\
@@ -378,7 +402,10 @@ Oxygen and VEGF are normalised (dimensionless).
   \gammat_{\max} & explicit-step bound on $\gammat$ & \si{\milli\metre\cubed\per\hour} & \eqref{eq:code-gamma-max} \\
   \ell_{s} & curvature smoothing length & \si{\milli\metre} & \paramref{pde.curv_smooth} \\
   \rcell, R_{0} & cell radius, initial spheroid radius & \si{\milli\metre} & \paramref{abm.r_cell}, \paramref{abm.R0} \\
-  \Tcycle, \Tnec & cell-cycle duration, anoxia time to necrosis & \si{\hour} & \paramref{abm.T_cycle}, \paramref{abm.T_nec} \\
+  \Tcycle, \Tnec & cell-cycle duration at vessel O$_2$, anoxia time to necrosis & \si{\hour} & \paramref{abm.T_cycle}, \paramref{abm.T_nec} \\
+  K_{\mathrm{cyc}} & O$_2$ half-saturation of cycle speed & -- & \paramref{abm.K_cyc} \\
+  k_{\mathrm{apo}}, p_{\mathrm{apo}} & apoptosis rate, probability per step & \si{\per\hour}, -- & \paramref{abm.k_apo}, \eqref{eq:code-apoptosis} \\
+  k_{\mathrm{reg}} & host-bed regression rate under the tumour & \si{\per\hour} & \paramref{pde.k_reg} \\
   \chyp, \cnec & hypoxic and anoxic thresholds & -- & \paramref{abm.c_hyp}, \paramref{abm.c_nec} \\
   k_{\mathrm{lys}} & necrotic area dissolution rate & \si{\per\hour} & \paramref{abm.k_lys} \\
   f_{\min} & removal radius as a fraction of $\rcell$ & -- & \paramref{abm.r_min_frac} \\

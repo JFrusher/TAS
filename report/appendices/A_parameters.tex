@@ -23,7 +23,7 @@ parameters from \textcite[Table~3]{Owen2009}.
   \endfoot
     \midrule
     \multicolumn{5}{@{}l}{\textbf{Domain and time}} \\
-    $L_{x}, L_{y}$ & domain size & 6.0 & \si{\milli\metre} & design \\
+    $L_{x}, L_{y}$ & domain size & 8.0 & \si{\milli\metre} & design (6.0 in the 6~mm model) \\
     $\dx$ & grid spacing & 0.02 & \si{\milli\metre} & design; \cref{sec:res-grid} \\
     $\dtbio$ & biological step & 0.5 & \si{\hour} & design \\
     $T_{\mathrm{end}}$ & run length & 1200 & \si{\hour} & design \\
@@ -34,21 +34,24 @@ parameters from \textcite[Table~3]{Owen2009}.
     $\cblood$ & vessel oxygen (normalisation) & 1 & -- & definition \\
     $P_{c}$ & parent-vessel oxygen transfer & \num{1e4} & \si{\per\hour} & assumed \\
     $P_{H}$ & host-bed oxygen supply & 500 & \si{\per\hour} & assumed \\
+    $k_{\mathrm{reg}}$ & host-bed regression rate under the tumour & 1/168 & \si{\per\hour} & assumed; mechanism \textcite{Holash1999}; $\infty$ in the 6~mm model \\
     $\lambda_{H}$ & host-tissue oxygen consumption & 100 & \si{\per\hour} & assumed \\
     $k_{c}$ & tumour oxygen uptake (full packing) & 800 & \si{\per\hour} & assumed; $\sqrt{\Dc/k_{c}} = \SI{95}{\micro\metre}$ \\
     $\Dv$ & VEGF diffusivity & 0.036 & \si{\milli\metre\squared\per\hour} & \textcite{MacGabhann2004} \\
     $k_{s}$ & maximum VEGF secretion & 1.0 & \si{\per\hour} & assumed \\
-    $k_{v}$ & VEGF uptake by perfused vessels & 1.0 & \si{\per\hour} & form \textcite{Anderson1998}; value assumed \\
+    $k_{v}$ & VEGF uptake by endothelium, weighted by radius & 1.0 & \si{\per\hour} & form \textcite{Anderson1998}; value assumed; perfused vessels only, unweighted, in the 6~mm model \\
     $\lambda_{v}$ & VEGF decay (1\,h half-life) & 0.693 & \si{\per\hour} & assumed \\
     \midrule
     \multicolumn{5}{@{}l}{\textbf{Tumour cells and tissue mechanics}} \\
     $R_{0}$ & initial spheroid radius & 0.15 & \si{\milli\metre} & design (199 cells) \\
     $\rcell$ & cell radius & 0.01 & \si{\milli\metre} & assumed \\
-    $\Tcycle$ & cell-cycle duration & 24 & \si{\hour} & assumed \\
+    $\Tcycle$ & cell-cycle duration at $\Oxy = \cblood$ & 24 & \si{\hour} & assumed \\
+    $K_{\mathrm{cyc}}$ & oxygen half-saturation of cycle speed & 0.25 & -- & assumed ($=\chyp$); fixed cycle in the 6~mm model \\
+    $k_{\mathrm{apo}}$ & apoptosis rate of viable cells & \num{2.9e-3} & \si{\per\hour} & assumed ($0.1\ln 2/\Tcycle$); motivation \textcite{Holmgren1995}; 0 in the 6~mm model \\
     $\chyp$ & hypoxic threshold (about 10\,mmHg) & 0.25 & -- & \textcite{HockelVaupel2001} \\
     $\cnec$ & necrotic threshold (about 2\,mmHg) & 0.05 & -- & assumed \\
     $\Tnec$ & anoxia before necrosis & 6 & \si{\hour} & assumed \\
-    $k_{\mathrm{lys}}$ & necrotic dissolution rate & 0.03 & \si{\per\hour} & mechanism \textcite{Greenspan1972}; calibrated to a plateau of 1--2\,mm (\cref{sec:plateau-size}) \\
+    $k_{\mathrm{lys}}$ & necrotic dissolution rate & 0.03 & \si{\per\hour} & mechanism \textcite{Greenspan1972}; calibrated in the 6~mm model to a plateau of 1--2\,mm (\cref{sec:plateau-size}) \\
     -- & removal radius fraction & 0.3 & -- & assumed \\
     $\tau_{\mathrm{void}}$ & void closing time & 33 & \si{\hour} & $1/k_{\mathrm{lys}}$; sweep 24--72\,h \parencite{Bull2020} \\
     $k_{\mathrm{rep}}$ & gap relaxed per mechanics iteration & 0.25 & -- & form \textcite{Drasdo2005}; value assumed \\
@@ -57,11 +60,11 @@ parameters from \textcite[Table~3]{Owen2009}.
     $n_{\mathrm{mech}}$ & mechanics iterations per step & 10 & -- & assumed \\
     $E_{\mathrm{cell}}$ & cell modulus for stress read-out & \num{1e3} & \si{\pascal} & assumed \\
     $\sigarrest$ & proliferation-arrest stress & \num{6e3} & \si{\pascal} & \textcite{Helmlinger1997} \\
-    $\gammat$ & tension--mobility coefficient & \num{3e-5} & \si{\milli\metre\cubed\per\hour} & calibrated to a plateau of about 200\,h (\cref{sec:stab-gamma}); sweep \num{3e-5}--\num{3.7e-4} \parencite{Mombach2005} \\
+    $\gammat$ & tension--mobility coefficient & \num{3e-5} & \si{\milli\metre\cubed\per\hour} & calibrated in the 6~mm model to a plateau of about 200\,h (\cref{sec:stab-gamma}); sweep \num{3e-5}--\num{3.7e-4} \parencite{Mombach2005} \\
     $\ell_{s}$ & curvature smoothing length & 0.06 & \si{\milli\metre} & numerical (3$\dx$) \\
     \midrule
     \multicolumn{5}{@{}l}{\textbf{Vascular network}} \\
-    $x_{\mathrm{parent}}$ & parent vessel positions & 2.0, 4.0 & \si{\milli\metre} & design (0.8, 5.2 up to run~39) \\
+    $x_{\mathrm{parent}}$ & parent vessel positions & 3.0, 5.0 & \si{\milli\metre} & design; 0.8, 5.2 and then 2.0, 4.0 in the 6~mm model (\cref{sec:dev-vessels}) \\
     $r_{0}$ & parent vessel radius & 0.01 & \si{\milli\metre} & assumed \\
     $p_{\mathrm{sprout}}$ & maximum sprouting rate (0 = off) & 0.02 & \si{\per\hour} & \textcite{Owen2009} \\
     $K_{v}$ & VEGF half-saturation of sprouting & 0.01 & -- & sweep \\
@@ -86,4 +89,12 @@ parameters from \textcite[Table~3]{Owen2009}.
     $\dot R_{\max}$ & growth-rate limit & 0.2 & \si{\micro\metre\per\hour} & researcher decision \\
     $T_{\mathrm{dorm}}$ & minimum window & 200 & \si{\hour} & researcher decision \\
     $h_{w}$ & slope-fit half-width & 24 & \si{\hour} & assumed \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textbf{Dimensionless groups and regimes}} \\
+    $L_{0}$ & lesion scale in $\mathrm{Da}_{\mathrm{O_2}}$ & 1.0 & \si{\milli\metre} & \textcite{Folkman1971} \\
+    $t_{\mathrm{ref}}$ & reference time for $N_{\mathrm{ref}}$ & 408 & \si{\hour} & researcher decision: mean core onset of the final model without vessels \\
+    -- & restart factor & 1.5 & -- & researcher decision (\cref{def:restart}) \\
+    -- & breakout factor & 2.0 & -- & design (\cref{sec:res-regimes}) \\
+    -- & crash fraction per sample & 0.1 & -- & design (\cref{def:crash}) \\
+    -- & crashes for an aborted switch & 2 & -- & design (\cref{sec:res-regimes}) \\
 \end{longtable}}

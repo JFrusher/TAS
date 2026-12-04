@@ -287,7 +287,10 @@ every internal node gives a sparse linear system for the node pressures. Blind s
 while a segment touching it carries flow, since a vessel without flow carries no haematocrit and
 delivers no oxygen \parencite{Owen2009}; the parent vessels always supply. Supply is weighted by the
 radius of the flowing segment, $w_{v} = r/r_{0}$, because a vessel transfers oxygen through its wall, of
-area $2\pi r$ per unit length \parencite[Eq.~5]{Owen2009}: a new sprout supplies 0.4 of a parent vessel. Every
+area $2\pi r$ per unit length \parencite[Eq.~5]{Owen2009}. A new sprout has 0.4 of a parent vessel's weight;
+since delivery at the default transfer rate is limited partly by diffusion into the tissue, a line of sprout
+delivers 0.61 of what a line of parent vessel does, and 0.4 only where transfer through the wall limits it
+(\repofile{tests/science/test_vessel_radius_supply.m}). Every
 segment takes up \gls{vegf}, flowing or not, weighted by radius in the same way ($w_{e}$ in
 \cref{eq:vegf}), since endothelial cells bind it whether or not the vessel carries blood
 \parencite{Anderson1998}.

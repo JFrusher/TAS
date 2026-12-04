@@ -63,16 +63,20 @@ vessels, and under which conditions angiogenesis ends it first.
 \section{Approach and contributions}
 \label{sec:intro-contributions}
 The model couples oxygen and \gls{vegf} reaction--diffusion on a grid, an agent for every tumour cell with
-contact mechanics, an incompressible tissue flow with a boundary tension, and a graph of vessels that
-sprout, migrate, fuse, carry Poiseuille flow, collapse under stress and are pruned (\cref{ch:methods}). The
-contributions are:
+contact mechanics, an incompressible tissue flow with a boundary tension, a host capillary bed that the
+tumour co-opts and that then regresses, and a graph of vessels that sprout, migrate, fuse, carry Poiseuille
+flow, collapse under stress and are pruned (\cref{ch:methods}). The contributions are:
 \begin{itemize}
-  \item a plateau at \SI{1.1}{\milli\metre} that emerges without a size threshold and is held by a measured
-        balance of births and deaths (\cref{ch:plateau});
+  \item a plateau at \SI{1.1}{\milli\metre} that emerges without a size threshold when the host bed under
+        the tumour is lost at once, held by a measured balance of births and deaths, and no plateau when the
+        tumour co-opts the bed, with the delay of its necrotic core derived in closed form and tested
+        (\cref{ch:plateau});
   \item evidence that the plateau is transient: the boundary fingers, and the tension coefficient sets
-        when, not the size (\cref{ch:stability});
-  \item a restart of growth by angiogenesis against matched controls, robust to how the restart is
-        measured, and a mechanism for the boom and bust that follows (\cref{ch:switch});
+        when, not the size; a tumour that has co-opted its bed splits along its parent vessels instead
+        (\cref{ch:stability});
+  \item a restart of growth by angiogenesis before matched controls on every seed of both versions of the
+        model, robust to how the restart is measured, and a mechanism for the boom and bust that follows,
+        which waits for the co-opted bed to decay (\cref{ch:switch});
   \item a recorded, reproducible run for every result (\cref{app:reproducibility}).
 \end{itemize}
 

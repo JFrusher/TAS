@@ -1,24 +1,33 @@
 %% report/appendices/B_verification.tex
 %% Sources: tests/science/*.m (assertions and printed values), tests/run_all_tests.m.
-%% Measured values: last full-suite run (45/45 passed; src/ line coverage 411/411 = 100 %).
+%% Measured values: science tests rerun in GNU Octave on 2026-12-04 (src/ as at commit 3ec912b, the last full-suite pass, 97/97).
 \chapter{Verification tests}
 \label{app:verification}
 
 Every source file in \repofile{src/} has a unit test covering each branch and error path, and the full
 suite runs with line coverage (\repofile{tests/run_all_tests.m}). For the avascular model, all 45 tests
-passed with \SI{100}{\percent} line coverage of \repofile{src/} (411 of 411 executable lines).
-\TODO{Full-suite count and coverage with the vascular network, after run~46.}
-\Cref{tab:science-tests} lists the science tests, which check the solvers against analytical limits and
-conservation laws rather than code paths.
+passed with \SI{100}{\percent} line coverage of \repofile{src/} (411 of 411 executable lines). With the
+vascular network and the final model the suite has 97 tests, and all pass in GNU Octave, one process per
+test; line coverage needs MATLAB and has not been measured since.
+\TODO{Line coverage of \repofile{src/} for the final model, in MATLAB.}
+\Cref{tab:science-tests} lists the science tests that check the solvers and rules against analytical limits
+and conservation laws rather than code paths; two more check the parallel sweep runner and measure the
+relaxation rate that the boundary tension delivers on the run grid.
 
-\begin{table}[htbp]
-  \centering\small
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.20\textwidth} X L{0.20\textwidth} L{0.22\textwidth}@{}}
   \caption{Science tests: analytical reference, acceptance tolerance and measured result.}
-  \label{tab:science-tests}
-  \begin{tabularx}{\textwidth}{@{}L{0.20\textwidth} X L{0.20\textwidth} L{0.22\textwidth}@{}}
+  \label{tab:science-tests}\\
     \toprule
     Test & Analytical reference & Tolerance & Measured \\
     \midrule
+  \endfirsthead
+    \toprule
+    Test & Analytical reference & Tolerance & Measured \\
+    \midrule
+  \endhead
+    \bottomrule
+  \endfoot
     \repofile{tests/science/test_krogh_diffusion_limit.m}
       & 1D slab and radial oxygen profiles with uptake (Krogh-type supply limit, \cite{Krogh1919}); diffusion length $\sqrt{\Dc/k} = \SI{94.9}{\micro\metre}$
       & max error $< \num{5e-3}$ (slab), $< 0.02$ (radial interior); hypoxic depth within $0.25\dx$ (slab), $\dx$ (radial)
@@ -32,7 +41,7 @@ conservation laws rather than code paths.
     \repofile{tests/science/test_seed_determinism.m}
       & identical parameters and seed give identical trajectories; a different seed diverges
       & bitwise (\texttt{isequaln})
-      & identical over 40 steps (66 cells); with sprouting on, 314 identical sprout nodes after \SI{20}{\hour}; different seed diverges \\
+      & identical over 40 steps (60 cells); with sprouting on, 332 identical sprout nodes after \SI{20}{\hour}; different seed diverges \\
     \addlinespace
     \repofile{tests/science/test_surface_tension_relaxation.m}
       & a perturbed disc relaxes at the one-phase Hele--Shaw rate $\dot\delta = -\gammat\, l(l^{2} - 1)\,\delta/R^{3}$ \parencite{Greenspan1976}
@@ -69,11 +78,29 @@ conservation laws rather than code paths.
       & within \SI{1}{\percent} of the root; radii agree to \num{1e-3} for $\varepsilon_{t} = 10^{-2}$, $10^{-3}$, $10^{-4}$
       & \SI{9.80}{} vs \SI{9.88}{\micro\metre}; agreement \num{1.2e-4} \\
     \addlinespace
+    \repofile{tests/science/test_group_unit_invariance.m}
+      & the groups of \cref{eq:groups} do not change when every parameter is rescaled from (mm, h, Pa) to (\si{\micro\metre}, s, kPa)
+      & relative change $< 10^{-9}$
+      & unchanged; $\mathrm{Da}_{\mathrm{O_2}} = 111.1$, $\Pi_{\sigma} = 1.82$ \\
+    \addlinespace
+    \repofile{tests/science/test_vessel_radius_supply.m}
+      & oxygen delivered by a vessel line through viable tissue against the line-source solution, for weights 0.4 and 1 ($r = 4$ and \SI{10}{\micro\metre})
+      & delivery ratio within \SI{3}{\percent}; delivery within \SI{10}{\percent}; ratio 0.4 when transfer-limited
+      & ratio 0.606 vs 0.607 at the default $P_{c}$; 0.400 vs 0.400 at $P_{c} = \SI{10}{\per\hour}$ \\
+    \addlinespace
+    \repofile{tests/science/test_apoptosis_decay.m}
+      & apoptosis is a constant hazard: the viable fraction after \SI{48}{\hour} is $\e^{-k_{\mathrm{apo}}t}$ ($10^{5}$ cells, $k_{\mathrm{apo}} = \SI{0.02}{\per\hour}$)
+      & within 4 standard errors
+      & 0.3833 vs 0.3829 (0.2 standard errors) \\
+    \addlinespace
+    \repofile{tests/science/test_o2_cell_cycle.m}
+      & a cell held at constant oxygen divides after $\Tcycle\,\frac{\Oxy + K_{\mathrm{cyc}}}{\Oxy}\,\frac{\cblood}{\cblood + K_{\mathrm{cyc}}}$ (\cref{eq:cycle})
+      & on the first step at or after the prediction
+      & 35.5, 29.0, \SI{24.0}{\hour} vs 35.2, 28.8, \SI{24.0}{\hour} at $\Oxy = 0.3$, 0.5, 1 \\
+    \addlinespace
     \repofile{tests/science/test_checkpoint_resume.m}
       & a run killed after its second checkpoint and relaunched equals an uninterrupted run
       & bitwise (\texttt{isequal}) history, snapshots and final state
       & killed at step 16; equal over 12 snapshots \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\end{xltabular}}
 

@@ -8,7 +8,10 @@ Every run in this thesis is a recorded run (\cref{sec:runrecords}). Its record h
 \texttt{dvc pull}, and run \repofile{analysis/build_decision_evidence.m}, which rebuilds every decision
 figure and its statistics from \repofile{results/} alone. \repofile{analysis/rebuild_run_records.m}
 rebuilds the per-run reports and the notebook, and \repofile{analysis/build_readme_assets.m} the
-geometry, vessel, network and kymograph figures. To rerun a simulation, check out the commit in its
+geometry, vessel, network and kymograph figures. For the final model, \repofile{analysis/evidence_baseline_switch.m}
+prints the numbers of \cref{sec:switch-final}, \repofile{analysis/evidence_cooption_dormancy.m} those of
+\cref{sec:cooption,sec:stab-lobes} from the avascular runs, and \repofile{analysis/evidence_baseline_boom_bust.m}
+those of \cref{sec:boom-bust-final}, again from \repofile{results/} alone. To rerun a simulation, check out the commit in its
 manifest and run the runner named there with the recorded parameters and seed; identical parameters and
 seed give a bitwise-identical trajectory (\repofile{tests/science/test_seed_determinism.m}).
 
@@ -16,7 +19,7 @@ seed give a bitwise-identical trajectory (\repofile{tests/science/test_seed_dete
 (\repofile{docs/report/decisions/DECISIONS.md}); each identifier links to the run's report.
 \begin{table}[htbp]
   \centering\footnotesize
-  \caption{Runs behind each results figure.}
+  \caption{Runs behind each results figure and table.}
   \label{tab:figure-runs}
   \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
     \toprule
@@ -30,8 +33,13 @@ seed give a bitwise-identical trajectory (\repofile{tests/science/test_seed_dete
     \cref{fig:d11} & \decision{D11} & 40~(\runid{20261201T222016Z_f413a36a}), 41~(\runid{20261201T220941Z_de2acf3c}), 42~(\runid{20261201T222211Z_8d272219}) \\
     \cref{fig:d12} & \decision{D12} & 40~(\runid{20261201T222016Z_f413a36a}), 41~(\runid{20261201T220941Z_de2acf3c}), 42~(\runid{20261201T222211Z_8d272219}), 43~(\runid{20261201T225008Z_d9148ae7}), 44~(\runid{20261201T223342Z_995b33ff}), 45~(\runid{20261201T223840Z_82b06617}) \\
     \cref{fig:d13} & \decision{D13} & 43~(\runid{20261201T225008Z_d9148ae7}), 44~(\runid{20261201T223342Z_995b33ff}), 45~(\runid{20261201T223840Z_82b06617}) \\
-    \cref{fig:fields}, \cref{fig:vessels} & -- & 45~(\runid{20261201T223840Z_82b06617}) \\
+    \cref{fig:vessels} & -- & 45~(\runid{20261201T223840Z_82b06617}) \\
     \cref{fig:network}, \cref{fig:kymograph} & -- & 43~(\runid{20261201T225008Z_d9148ae7}), 44~(\runid{20261201T223342Z_995b33ff}), 45~(\runid{20261201T223840Z_82b06617}) \\
+    \cref{fig:fields} & -- & 52~(\runid{20261203T113705Z_b1867f4d}) \\
+    \cref{fig:cooption} & -- & 47~(\runid{20261203T091509Z_ce967e80}) \\
+    \cref{tab:cooption} & -- & 47~(\runid{20261203T091509Z_ce967e80}), 48~(\runid{20261203T091305Z_ffada043}), 49~(\runid{20261203T090942Z_70f75a3a}), 50~(\runid{20261203T091717Z_e479c2c0}), 51~(\runid{20261203T104847Z_7ffeb9db}) \\
+    \cref{fig:d14} & \decision{D14} & 47~(\runid{20261203T091509Z_ce967e80}), 48~(\runid{20261203T091305Z_ffada043}), 49~(\runid{20261203T090942Z_70f75a3a}), 50~(\runid{20261203T091717Z_e479c2c0}), 51~(\runid{20261203T104847Z_7ffeb9db}), 52~(\runid{20261203T113705Z_b1867f4d}), 53~(\runid{20261203T113955Z_670d8d55}), 54~(\runid{20261203T115101Z_44fb62ae}), 55~(\runid{20261203T163911Z_776d38da}), 56~(\runid{20261203T172031Z_e7d322a1}) \\
+    \cref{fig:boom-bust-final} & -- & 52~(\runid{20261203T113705Z_b1867f4d}), 53~(\runid{20261203T113955Z_670d8d55}), 54~(\runid{20261203T115101Z_44fb62ae}), 55~(\runid{20261203T163911Z_776d38da}), 56~(\runid{20261203T172031Z_e7d322a1}) \\
     \bottomrule
   \end{tabularx}
 \end{table}
