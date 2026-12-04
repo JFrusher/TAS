@@ -21,7 +21,9 @@ function ev = plot_angio_switch(Hc, Ha, labels, t_ref, factor, out_png)
 %               window detector accepts a window, and D flickers when a bay seals (researcher decision 2026-12-02).
 % ========================================================================
 n = numel(Hc); col = [0 114 178; 213 94 0] / 255;
-f = figure('visible', 'off', 'position', [0 0 500 * n, 700]);
+nc = min(n, 3); nb = ceil(n / nc);                                   % seeds wrap after 3 columns, so 5 seeds stay legible
+sp = @(k, r) subplot(2 * nb, nc, ((ceil(k / nc) - 1) * 2 + r - 1) * nc + mod(k - 1, nc) + 1);   % seed k, row r (n <= 3: (r-1)*n + k)
+f = figure('visible', 'off', 'position', [0 0 500 * nc, 700 * nb]);
 ev = struct('restart_ctl_h', cell(1, n), 'restart_ang_h', cell(1, n));
 for k = 1:n
     H = {Hc{k}, Ha{k}}; r = [Inf, Inf]; hl = zeros(1, 2);
@@ -30,14 +32,14 @@ for k = 1:n
         ref = abs(t - t_ref) < 1e-9;
         if ~any(ref), error('plot_angio_switch:t_ref', 't_ref = %g h is not a history sample of %s.', t_ref, labels{(j - 1) * n + k}); end
         i = find(c > factor * c(ref), 1); if ~isempty(i), r(j) = t(i); end
-        subplot(2, n, k); hold on; hl(j) = plot(t, c / 1000, 'color', col(j, :), 'linewidth', 1.8);
+        sp(k, 1); hold on; hl(j) = plot(t, c / 1000, 'color', col(j, :), 'linewidth', 1.8);
         if isfinite(r(j)), plot(r(j), c(i) / 1000, 'o', 'color', col(j, :), 'markerfacecolor', col(j, :)); end
-        if j == 2, subplot(2, n, n + k); plot(t, [h.N_perfused_sprout_segments], 'color', col(j, :), 'linewidth', 1.2); end
+        if j == 2, sp(k, 2); plot(t, [h.N_perfused_sprout_segments], 'color', col(j, :), 'linewidth', 1.2); end
     end
     ev(k).restart_ctl_h = r(1); ev(k).restart_ang_h = r(2);
-    subplot(2, n, k); xlabel('t [h]'); ylabel('cells [10^3]'); grid on; box on; legend(hl, labels([k, n + k]), 'location', 'northwest');
+    sp(k, 1); xlabel('t [h]'); ylabel('cells [10^3]'); grid on; box on; legend(hl, labels([k, n + k]), 'location', 'northwest');
     title(sprintf('restart %g h vs %g h', r(2), r(1)));
-    subplot(2, n, n + k); xlabel('t [h]'); ylabel('perfused sprout segments [-]'); grid on; box on; title(labels{n + k});
+    sp(k, 2); xlabel('t [h]'); ylabel('perfused sprout segments [-]'); grid on; box on; title(labels{n + k});
 end
 export_figure(f, out_png);
 end

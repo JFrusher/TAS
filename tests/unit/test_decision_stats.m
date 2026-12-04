@@ -79,6 +79,8 @@ tq = 0:12:48; mk = @(c, np) struct('t', num2cell(tq), 'N_prolif', num2cell(c), '
 hc = mk([10 10 12 14 16], 0 * tq); ha = mk([10 10 16 30 40], [0 2 5 9 3]);   % t_ref 12 h: control never exceeds 1.5x = 15 until 48 h
 ea = plot_angio_switch({hc, hc}, {ha, hc}, {'c1', 'c2', 'a1', 'a2'}, 12, 1.5, fullfile(out, 'a.png'));
 assert(ea(1).restart_ctl_h == 48 && ea(1).restart_ang_h == 24 && ea(2).restart_ang_h == 48);
+e5 = plot_angio_switch(repmat({hc}, 1, 5), repmat({ha}, 1, 5), [arrayfun(@(i) sprintf('c%d', i), 1:5, 'uni', 0), arrayfun(@(i) sprintf('a%d', i), 1:5, 'uni', 0)], 12, 1.5, fullfile(out, 'a5.png'));
+assert(isequal([e5.restart_ang_h], 24 * ones(1, 5)) && isequal([e5.restart_ctl_h], 48 * ones(1, 5)));   % 5 seeds wrap to 2 blocks of 3
 ea = plot_angio_switch({hc}, {hc}, {'c', 'a'}, 12, 2, fullfile(out, 'a.png'));
 assert(isinf(ea.restart_ctl_h) && isinf(ea.restart_ang_h));                  % never restarts: Inf
 try
@@ -98,7 +100,9 @@ eb = plot_boom_bust({hb', hb2}, {'b1', 'b2'}, 500, 0.1, fullfile(out, 'b.png'));
 assert(isequal(eb(1).wave_h, 24) && isequal(eb(1).bust_h, [48 84]) && isequal(eb(1).lag_h, [24 60]));
 assert(max(abs(eb(1).bust_loss - [1 - 50 / 1570, 0.2])) < 1e-12);
 assert(isempty(eb(2).wave_h) && isequal(eb(2).bust_h, [24 48 84]) && all(isnan(eb(2).lag_h)));
-for f = {'s', 'g', 'f', 'l', 'v', 'c', 'a', 'b'}
+e5 = plot_boom_bust(repmat({hb}, 1, 5), arrayfun(@(i) sprintf('b%d', i), 1:5, 'uni', 0), 500, 0.1, fullfile(out, 'b5.png'));   % 5 seeds wrap to 2 blocks of 3
+assert(isequal([e5.wave_h], 24 * ones(1, 5)));
+for f = {'s', 'g', 'f', 'l', 'v', 'c', 'a', 'b', 'a5', 'b5'}
     assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
 end
 rmdir(out, 's');
