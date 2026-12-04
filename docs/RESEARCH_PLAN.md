@@ -1,6 +1,6 @@
 # Research plan: answering RQ1–RQ3 on the final model
 
-Status: Claude draft, 2026-12-02. Researcher decisions of 2026-12-02 are marked **Decision**.
+Status: Claude draft, 2026-12-02. Researcher decisions of 2026-12-02 are marked **Decision**; those of 2026-12-04 are in the standing table.
 Nothing here runs until the readiness gate (§1) passes. Every run goes through `experiments/`, with a
 hypothesis and an EXPERIMENT_LOG entry approved by the researcher (`docs/RUN_RECORDS.md`).
 
@@ -26,6 +26,10 @@ Standing decisions used throughout:
 | Pruning threshold | **wss_crit becomes a map axis** if E9 shows it changes the regime |
 | Map axes | **Stage A: vessel gap/ℓ_VEGF × p_sprout/K_v**, then σ_collapse |
 | Validation | **Published data**, each source verified against its DOI record before it is cited |
+| Plateau test | **Band-free** (2026-12-04): \|dR/dt\| < 0.2 µm/h for ≥ 200 h with no size band; the 1–2 mm gate is reported beside it. Ablation A3 (k_reg = ∞) holds a plateau at D = 1.00 mm, on the gate's lower edge |
+| Model for RQ1 and RQ2 | **k_reg = ∞** (2026-12-04): E4 (avascular), E5, E5b, E6, E6b and E8a run with the host bed lost at once, where A3 shows a plateau; the default model with co-option (no plateau) carries RQ3 |
+| Map A gap | **From the edge at t_ref = 408 h** (2026-12-04), on the default model: parents at R_ref + g from the centre, R_ref = 1.03 mm (mean R_eff at 408 h, runs 47–51), as `analysis/collect_sweep_results.m` computes g per run |
+| Where runs go | **Both** (2026-12-04): this cloud container for runs 57–89 and the short avascular blocks, kept up by check-ins; the researcher's Windows PC for the maps (`docs/RUN_ON_WINDOWS.md`) |
 
 ---
 
@@ -298,7 +302,7 @@ staying on the plateau and switching.
 | Map C (only if E9 shows wss_crit changes the regime) | wss_crit at 3 levels × p_sprout/K_v at 4 levels, 3 seeds | 24 |
 | E8b | E_cell ∈ {0.5, 2} kPa, vascular, 3 seeds | 6 |
 
-- The gap is set by moving the parent vessels relative to the baseline plateau radius, so that g is measured from the plateau edge.
+- The gap is set by moving the parent vessels relative to the baseline radius at t_ref = 408 h (R_ref = 1.03 mm; decision 2026-12-04, standing table), so that g is measured from the edge at the reference time. The default model has no plateau edge.
 - Each map point needs a matched avascular control. That control is the baseline, or the E9 run at the same gap with p_sprout = 0 (4 control gaps × 3 seeds = 12 extra runs, needed because the vessels' own O2 may change with the gap).
 
 ### 4.4 Analyses

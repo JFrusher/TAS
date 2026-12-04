@@ -85,7 +85,32 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Change vs. previous run:** one mechanism off per group (table above); A1 and A2 avascular also have
   k_reg = Inf. `params.regime.t_ref_h` 288 → 408 h, which only the classifier reads, not the simulation.
   Everything else as in runs 47–56.
-- **Evidence:** pending.
+- **Recorded so far** (simulation code d0cd0d0, clean): 69 `20261204T104758Z_3ecf0ab0`, 70 `20261204T105052Z_9fd9c2b1`,
+  71 `20261204T104152Z_a82593e8`, 57 `20261204T104506Z_da019efb`.
+- **Decision (researcher, 2026-12-04, on Claude's recommendation): plateaus are judged band-free.** A3's plateau sits
+  at D = 1.00 mm, on the lower edge of the registered gate's 1–2 mm band. From now on a plateau is |dR/dt| < 0.2 µm/h
+  for ≥ 200 h with no size band (`compute_plateau_sensitivity`, the RQ1 metric of RESEARCH_PLAN 1.1). A3 is reported
+  as registered and band-free side by side; A1 and A2 compare the band-free plateau D and are descriptive, because
+  their test was registered as conditional on A3 holding.
+- **Evidence** (Claude draft, 2026-12-04; `analysis/evidence_ablations.m`; groups still running are pending):
+  - **A3 (69–71), as registered: refuted on the window count, supported on the onset.**
+    - 0 of 3 seeds pass the registered gate (needs 2). The size band, not growth, breaks the window: each seed holds
+      |dR/dt| < 0.2 µm/h for 576 / 552 / 696 h (432–1008, 408–960, 384–1080 h) at a mean D of 1.001 / 0.997 /
+      1.000 mm, and 20 of 49, 28 of 47 and 33 of 59 samples in those stretches lie below 1.000 mm (0.967–1.029 mm),
+      which cuts the gated window to pieces of 96–144 h.
+    - Band-free: a plateau of ≥ 200 h on 3 of 3 seeds (336–420 h at 0.1 µm/h, 876–900 h at 0.4 µm/h).
+    - First N_anoxic > 50 at 276 / 312 / 288 h against 408 / 420 / 420 h at baseline, seed-matched: mean −124 h
+      against 2 SD = 24 h of the five baseline seeds, so supported.
+    - The plateau ends by the boundary instability: an edge mode first exceeds 0.1 at 768 / 720 / 888 h (l = 2, 2, 3),
+      the stretch ends at 960–1080 h, and at 1200 h D = 1.09–1.13 mm with A_2 = 0.38–0.62 and the long axis at 14,
+      −30 and −79° from x, not along the parents (±90°). No cell comes within 3.18 mm of the domain edge.
+    - Classifier at t_ref 408 h: DORMANT_PLATEAU on all three (no restart; 2114–2265 live cells at 1200 h against
+      N_ref 2393–2441).
+    - Reported at 1200 h: shed 0 on every seed; born 10 926–11 028, died 8 860–9 113, lysed 8 231–8 462;
+      runtime 3608–3636 s.
+  - **A1 (57–59): 1 of 3 recorded.** Seed 1: band-free plateau 432–840 h at D = 1.062 mm, against 1.001 mm on seed 1
+    of 69–71 (+0.061 mm); it also passes the registered gate (408 h). Core onset 204 h; restart at 1188 h.
+  - A2 and the vascular arm (A4–A6, 60–62, 66–68): pending.
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
   recommendation on each open decision.
 - **Takeaway:** pending.
