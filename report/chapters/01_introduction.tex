@@ -1,0 +1,87 @@
+%% report/chapters/01_introduction.tex
+%% Sources: CITATION.bib (every key verified against its DOI record).
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{The avascular limit and the angiogenic switch}
+\label{sec:intro-motivation}
+A solid tumour without its own blood supply stops growing at a diameter of one to two millimetres
+\parencite{Folkman1971}. Oxygen reaches it only by diffusion, and uptake by the cells limits how far it
+penetrates, as \textcite{Krogh1919} first calculated for capillaries in muscle. Beyond that distance cells
+become hypoxic and then die. Multicellular spheroids show the result directly: they grow to a plateau with
+a necrotic core, in which cells generated at the periphery balance those lost in the centre
+\parencite{FolkmanHochberg1973}, and they serve as models of the microregions of real tumours
+\parencite{Sutherland1988}. In spheroids, oxygen runs out about \SI{230}{\micro\metre} below the surface
+\parencite{Grimes2014}.
+
+Growth past the plateau requires new vessels. The transition is the \gls{angiogenic-switch}
+\parencite{HanahanFolkman1996}. In vivo, tumours can remain small for long periods: dormant micrometastases
+hold their size because proliferation is balanced by cell death while angiogenesis is suppressed
+\parencite{Holmgren1995}, and non-angiogenic human tumour cells form lesions below \SI{1}{\milli\metre} that
+grow to a palpable size only after a mean of 119 to 238 days, against 20 days for angiogenic cells with
+similar proliferation rates \parencite{Naumov2006}. Hypoxia makes tumours more aggressive and more resistant
+to treatment \parencite{HockelVaupel2001}. Mechanics matters too: solid stress slows spheroid growth
+\parencite{Helmlinger1997} and compresses vessels until they stop carrying blood \parencite{Padera2004,
+Stylianopoulos2012, Jain2014}, and co-opted host vessels regress \parencite{Holash1999}. The switch is
+therefore a coupled problem of transport, cell behaviour, tissue mechanics and vascular remodelling.
+
+\section{Models of the plateau and the switch}
+\label{sec:intro-models}
+Continuum free-boundary models explain the plateau as a balance between proliferation in the oxygenated
+rim and volume loss in the necrotic core \parencite{Greenspan1972}. With surface tension on the boundary
+they predict when the round shape becomes unstable \parencite{Greenspan1976}, and \textcite{Cristini2003}
+showed that avascular growth is governed by two dimensionless groups, one comparing mitosis with
+relaxation by cell mobility and adhesion, the other apoptosis with mitosis; away from critical values the
+boundary is unstable and the tumour grows by fingering. These models treat the tumour as a smooth density.
+
+Agent-based and hybrid models follow single cells \parencite{Drasdo2005, Bull2020}; \textcite{RejniakAnderson2011}
+and \textcite{Byrne2010} review them. Angiogenesis has been modelled with discrete tip cells that migrate up
+a \gls{vegf} gradient, branch and fuse \parencite{Anderson1998}. \textcite{Owen2009} coupled such a network
+to tumour cells, blood flow and structural adaptation of vessel radii \parencite{Pries1994, Pries2001} and
+found growth with ``periods of relative stagnation followed by sudden expansions''.
+\textcite{BarthaRieger2006} and \textcite{Welter2008} modelled co-option, regression and collapse of host
+vessels, and found that collapse can increase perfusion. \textcite{Macklin2009} coupled a continuum tumour
+to a vessel network in which stress shuts down vessels inside the tumour, so new vessels encapsulate it.
+\textcite{Shirinifard2009} grew a three-dimensional cell-based tumour to its avascular maximum and then
+through linear growth phases after angiogenesis, and \textcite{Perfahl2011} showed that the domain size and
+vessel layout of such models change their results.
+
+These studies concentrate on growth after the switch. This thesis concentrates on the plateau before it:
+whether a plateau emerges from mechanisms alone, what sets its size and its length, what ends it without
+vessels, and under which conditions angiogenesis ends it first.
+
+\section{Research questions}
+\label{sec:intro-questions}
+\begin{enumerate}[label=\textbf{RQ\arabic*}, leftmargin=*]
+  \item Does an avascular plateau emerge from coupled transport, cell rules and tissue mechanics without a
+        size threshold, and what sets its size?
+  \item What sets how long the plateau lasts, and how does it end without vessels?
+  \item Under which conditions does angiogenesis end the plateau before it ends by itself, what follows,
+        and how does growth after the switch scale with the dimensionless groups of the model?
+\end{enumerate}
+
+\section{Approach and contributions}
+\label{sec:intro-contributions}
+The model couples oxygen and \gls{vegf} reaction--diffusion on a grid, an agent for every tumour cell with
+contact mechanics, an incompressible tissue flow with a boundary tension, a host capillary bed that the
+tumour co-opts and that then regresses, and a graph of vessels that sprout, migrate, fuse, carry Poiseuille
+flow, collapse under stress and are pruned (\cref{ch:methods}). The contributions are:
+\begin{itemize}
+  \item a plateau at \SI{1.1}{\milli\metre} that emerges without a size threshold when the host bed under
+        the tumour is lost at once, held by a measured balance of births and deaths, and no plateau when the
+        tumour co-opts the bed, with the delay of its necrotic core derived in closed form and tested
+        (\cref{ch:plateau});
+  \item evidence that the plateau is transient: the boundary fingers, and the tension coefficient sets
+        when, not the size; a tumour that has co-opted its bed splits along its parent vessels instead
+        (\cref{ch:stability});
+  \item a restart of growth by angiogenesis before matched controls on every seed of both versions of the
+        model, robust to how the restart is measured, and a mechanism for the boom and bust that follows,
+        which waits for the co-opted bed to decay (\cref{ch:switch});
+  \item a recorded, reproducible run for every result (\cref{app:reproducibility}).
+\end{itemize}
+
+\section{Outline}
+\label{sec:intro-outline}
+\Cref{ch:methods} describes the model and \cref{ch:numerics} its numerics, verification and observables.
+\Cref{ch:plateau,ch:stability,ch:switch} answer RQ1 to RQ3. \Cref{ch:discussion} sets the results against
+the literature and states the limitations. \Cref{app:development} records how the final model was reached.

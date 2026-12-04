@@ -1,0 +1,21 @@
+# LaTeX build products (main.pdf is built, not committed)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.glsdefs
+*.loa
+*.lof
+*.log
+*.lol
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.tdo
+main.pdf
+style_showcase.pdf
+*-SAVE-ERROR

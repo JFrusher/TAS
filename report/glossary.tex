@@ -1,0 +1,39 @@
+%% ============================================================================
+%% report/glossary.tex
+%% Abbreviations and glossary terms. Symbols: Appendix D (sec:symbols-master).
+%% Use \gls{key} in the text (first use expands abbreviations); \glspl{key} for plurals.
+%% Symbol units follow config/default_params.m and docs/PARAMETER_TABLE.md.
+%% ============================================================================
+
+%% ---- Abbreviations ---------------------------------------------------------
+\newabbreviation{abm}{ABM}{agent-based model}
+\newabbreviation{pde}{PDE}{partial differential equation}
+\newabbreviation{ode}{ODE}{ordinary differential equation}
+\newabbreviation{vegf}{VEGF}{vascular endothelial growth factor}
+\newabbreviation{ecm}{ECM}{extracellular matrix}
+\newabbreviation{ec}{EC}{endothelial cell}
+\newabbreviation{wss}{WSS}{wall shear stress}
+\newabbreviation{fv}{FV}{finite volume}
+\newabbreviation{cfl}{CFL}{Courant--Friedrichs--Lewy}
+\newabbreviation{rng}{RNG}{random number generator}
+\newabbreviation{ci}{CI}{confidence interval}
+\newabbreviation{sd}{SD}{standard deviation}
+\newabbreviation{anova}{ANOVA}{analysis of variance}
+\newabbreviation{dvc}{DVC}{Data Version Control}
+\newabbreviation{doi}{DOI}{digital object identifier}
+
+%% ---- Glossary terms --------------------------------------------------------
+\newglossaryentry{angiogenic-switch}{name={angiogenic switch},
+  description={transition of an avascular tumour from diffusion-limited dormancy to vascularised growth, triggered when pro-angiogenic signals outweigh inhibitors}}
+\newglossaryentry{dormant-window}{name={plateau},
+  description={longest interval during which $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$, with no condition on size (\cref{def:plateau})}}
+\newglossaryentry{run-record}{name={run record},
+  description={the manifest, data, figures, report and log entry that every recorded simulation writes (\repofile{docs/RUN_RECORDS.md})}}
+\newglossaryentry{necrotic-core}{name={necrotic core},
+  description={central region where oxygen has stayed below $\cnec$ for longer than $\Tnec$ and cells have died}}
+\newglossaryentry{tip-cell}{name={tip cell},
+  description={leading endothelial cell of a sprout, migrating up the VEGF gradient}}
+\newglossaryentry{anastomosis}{name={anastomosis},
+  description={fusion of a sprout tip with another vessel or sprout, closing a perfusable loop}}
+\newglossaryentry{host-bed}{name={host capillary bed},
+  description={pre-existing host microvasculature supplying oxygen, which regresses irreversibly under the tumour footprint}}

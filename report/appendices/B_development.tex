@@ -1,0 +1,107 @@
+%% report/appendices/B_development.tex
+%% How the final model was reached. Sources: docs/report/decisions/DECISIONS.md (D1, D3, D5--D8, D11).
+\chapter{Development of the model}
+\label{app:development}
+Three rules were settled by recorded experiments in the 6~mm model and carried into the final model. This
+appendix gives the evidence, the changes that turned the 6~mm model into the final model, and the results of
+the first form of the 6~mm model, on which the tension sweep (\cref{sec:stab-gamma}) was run.
+
+\section{The void rule}
+\label{sec:void-rule-history}
+The void rule was settled by recorded experiments rather than chosen up front:
+\begin{enumerate}[label=(\roman*)]
+  \item An instant sink (each void closed in one step) held a plateau, but late in the run a cavity open to
+        the exterior would seal and collapse in a single step, packing cells inward and causing a
+        synchronous necrosis wave six hours later (run~28).
+  \item Treating every hole as a free boundary removed the collapse but also the inward pull of core lysis:
+        the core hollowed out and no seed showed a plateau (\cref{fig:d7}, runs~29--32).
+  \item The rate-limited sink of \cref{eq:void-sink} removed the collapse and kept the core filled
+        (\cref{fig:d8}, run~34), and every seed again showed a plateau
+        (\cref{sec:plateau-emerges}, runs~35--37).
+\end{enumerate}
+After the plateau ends, bays of the boundary still seal and reopen, so the enclosed area, and with it
+$\Reff$, can jump for a single step (\cref{fig:d8}, centre). These jumps are not followed by necrosis
+waves; they are a limit of $\Reff$ as a size measure once the boundary is no longer convex.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D7.pdf}
+  \caption[Holes as free boundaries]{Instant void sink (run~28, blue) against every hole treated as a
+    free boundary (run~29, orange): diameter, hole area (area enclosed by the boundary minus the area of
+    the closed tumour mask) and necrotic cells. Free boundaries remove the one-step loss of hole area
+    (0.89 against \SI{0.01}{\milli\metre\squared}) but the core hollows out and the tumour never
+    stops growing.}
+  \label{fig:d7}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D8.pdf}
+  \caption[Rate-limited void sink]{Instant void sink (run~28, blue) against the rate-limited sink of
+    \cref{eq:void-sink} (run~34, orange), panels as in \cref{fig:d7}. With the rate-limited sink the
+    largest necrotic gain in \SI{12}{\hour} falls from 2\,076 to 561 cells; the single-step spikes in
+    hole area after \SI{900}{\hour} are bays sealing and reopening, with no necrosis wave after them.}
+  \label{fig:d8}
+\end{figure}
+
+\section{Detached cells}
+\label{sec:dev-detached}
+In the first version the tissue flow acted on every cell. Once the boundary fingered, single cells broke
+off it, the flow problem on the detached fragments was ill-posed, and run~Q failed. With the flow restricted
+to the main body (\cref{sec:abm}), run~U on the same seed is bitwise identical to run~Q for 48 samples, up
+to \SI{564}{\hour}; the first difference is at \SI{576}{\hour}, the time of the first detached cell in Q
+(\cref{fig:d3}). The rule therefore changes nothing before detachment.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D3.pdf}
+  \caption[Flow on the main body only]{Diameter of run~Q (flow on every cell) and run~U (flow on the
+    main body only), same seed: identical up to \SI{564}{\hour}, first difference at the first detached
+    cell (\SI{576}{\hour}).}
+  \label{fig:d3}
+\end{figure}
+
+\section{Parent-vessel positions}
+\label{sec:dev-vessels}
+The parent vessels were first placed at $x = 0.8$ and \SI{5.2}{\milli\metre}, about \SI{1.6}{\milli\metre}
+from the edge of the plateau tumour, about seven \gls{vegf} decay lengths ($\ell_{\mathrm{VEGF}} =
+\SI{0.23}{\milli\metre}$). The \gls{vegf} at the vessels was then negligible and no sprout formed. They were
+moved to $x = 2.0$ and \SI{4.0}{\milli\metre}, a gap of about \SI{0.45}{\milli\metre}, or two decay lengths.
+Without sprouting, the move leaves the plateau within seed spread (\cref{sec:res-control}). In the
+\SI{8}{\milli\metre} domain of the final model they sit at $x = 3.0$ and \SI{5.0}{\milli\metre}, again
+\SI{1.0}{\milli\metre} from the centre. With no plateau there, the gap is not fixed: the edge reaches the
+parents when the necrotic core forms (\cref{sec:cooption}).
+
+\section{From the 6~mm model to the final model}
+\label{sec:dev-final}
+The final model changes the 6~mm model in six ways (\cref{ch:methods}):
+\begin{itemize}
+  \item the domain grew from 6 to \SI{8}{\milli\metre}, after a vascular tumour reached the edge of the
+        smaller one (\cref{sec:res-switch}), with the parents still \SI{1.0}{\milli\metre} from the centre;
+  \item vessels supply oxygen in proportion to their radius \parencite{Owen2009}, so that a thin sprout no
+        longer supplies as much as a parent vessel (\cref{eq:oxygen});
+  \item every vessel segment takes up \gls{vegf}, weighted by radius \parencite{Anderson1998}, not only the
+        perfused ones (\cref{eq:vegf});
+  \item viable cells die by apoptosis, which adds the ratio of apoptosis to mitosis of
+        \textcite{Cristini2003};
+  \item the cell cycle slows as oxygen falls (\cref{eq:cycle}), so the birth rate in the rim depends on
+        oxygen;
+  \item the host bed under the tumour is co-opted and regresses (\cref{eq:hostbed}) instead of being lost at
+        once, as co-opted host vessels do \parencite{Holash1999}.
+\end{itemize}
+The rates of the last three are assumed (\cref{app:parameters}); the lysis rate and $\gammat$ keep the
+values calibrated in the 6~mm model.
+
+\section{Results of the first form of the 6~mm model}
+\label{sec:dev-old}
+The first form of the 6~mm model closed voids in a single step. On three seeds at the default $\gammat$ it gave a plateau
+of \SI{288 \pm 24}{\hour} at $D = \SI{1.10}{\milli\metre}$, fingering onset at \SI{544 \pm 28}{\hour} and
+$D = \SI{1.79 \pm 0.15}{\milli\metre}$ at \SI{1200}{\hour} (\cref{fig:d1}). One run at
+dx~=~\SI{10}{\micro\metre} gave a plateau of \SI{276}{\hour} at \SI{1.12}{\milli\metre} and onset at
+\SI{624}{\hour}, within the spread of the three runs at \SI{20}{\micro\metre} for the plateau and one
+snapshot outside it for the onset.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D1.pdf}
+  \caption[Plateau in the first form of the 6~mm model]{First form of the 6~mm model (instant void sink),
+    three seeds at the default
+    $\gammat$ (runs P, R and U): diameter against time with the plateau marked.}
+  \label{fig:d1}
+\end{figure}

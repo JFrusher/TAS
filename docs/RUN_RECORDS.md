@@ -31,6 +31,19 @@ Goal: every simulation run can be found, understood and reproduced later. That m
    - the log row, `REPORT.md` (figures from the partial snapshots) and `NOTEBOOK.md` are written too
 
    Completed runs get `metrics.status = "completed"`.
+
+   **A killed run is not a crash.** A container restart (SIGKILL) gives the runner no chance to record anything, so
+   no record is written, which is correct, since the model did not fail. Instead the runner checkpoints: at every snapshot it
+   writes its loop state (state, history, snapshots, step, RNG state, runtime) atomically to
+   `results/checkpoints/<params hash>_<code hash>.mat` (ignored by Git), where the code hash covers only the
+   committed `src/`, `config/` and `experiments/` trees (`src/sweeps/hash_code_tree.m`). **Relaunch the same runner
+   with the same params on the same simulation code and it resumes from the checkpoint**, even after commits to docs,
+   analysis or records (run 46 lost 480 h when the key was the whole commit), ending bitwise equal to an uninterrupted run
+   (`tests/science/test_checkpoint_resume.m` kills a run with `kill -9` and checks this). The record's
+   `runtime_sec` includes the time before the kill. A restart therefore costs at most one snapshot interval of
+   work. The checkpoint is deleted once the run records (completed or crashed: a model error would recur on
+   resume). After a code change the commit differs, so a stale checkpoint is never resumed into new code. Delete
+   it by hand if it is no longer wanted.
 5. **Data goes through DVC.** The runner calls `track_with_dvc.m` on every `.mat` it saves.
 6. **Every run gets a complete log entry.** `tests/unit/test_run_records_integrity.m` fails the suite unless every `run_log.csv` row has all of these:
    - a manifest matching the row

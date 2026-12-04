@@ -1,0 +1,258 @@
+%% ============================================================================
+%% report/style_showcase.tex — one document showing every formatting feature of
+%% preamble.tex, so the house style can be reviewed in one place.
+%% Build: latexmk style_showcase.tex   (same class, metadata and preamble as main.tex)
+%% Nothing here is thesis content; the numbers are illustrative.
+%% ============================================================================
+\documentclass[a4paper, 11pt, twoside, openright]{report}
+\input{metadata}
+\input{preamble}
+
+\begin{document}
+\pagenumbering{arabic}
+
+\chapter{Style showcase}
+\label{ch:showcase}
+This document uses the thesis class, metadata and preamble unchanged. Each section shows one group of
+settings, with the macro that produces it in \texttt{typewriter}. Draft mode is on, so line numbers
+and to-do notes (the only coloured boxes) are visible; \verb|\reportdraftfalse| hides both.
+
+\section{Headings, page layout and text}
+\label{sec:sc-headings}
+The chapter heading above is the \texttt{titlesec} display style. Running heads show the chapter on
+left pages and the section on right pages, in normal case; chapter-opening pages are \enquote{plain},
+with only the page number. Text is one-and-a-half spaced on A4 (inner margin \SI{30}{\milli\metre},
+outer \SI{25}{\milli\metre}), British hyphenation, with microtype protrusion.
+
+\subsection{A subsection}
+\label{sec:sc-subsection}
+Quotation marks come from \verb|\enquote|: \enquote{outer \enquote{inner} outer}. Footnotes look like
+this.\footnote{A footnote, numbered per chapter.} Emphasis is \emph{italic}, strong is \textbf{bold},
+code is \texttt{monospace}, and a dash in a range is an en dash: 10--20.
+
+\subsubsection{A subsubsection (unnumbered in the default depth)}
+\paragraph{A run-in paragraph heading.} The style used for the rules in the vascular methods section.
+
+\section{Lists}
+\label{sec:sc-lists}
+\begin{itemize}
+  \item An item in an \texttt{itemize} list (spacing set by \texttt{enumitem}).
+  \item A second item.
+\end{itemize}
+\begin{enumerate}[label=(\roman*)]
+  \item A roman-numbered step, as in the void-rule history.
+  \item A second step.
+\end{enumerate}
+\begin{enumerate}[label=\textbf{RQ\arabic*}, leftmargin=*]
+  \item A research question, as in the introduction.
+\end{enumerate}
+\begin{description}
+  \item[Term] A \texttt{description} list.
+\end{description}
+
+\section{Units and numbers}
+\label{sec:sc-units}
+\begin{tabular}{@{}l l@{}}
+  \verb|\SI{0.5}{\hour}|                          & \SI{0.5}{\hour} \\
+  \verb|\SI{3e-5}{\milli\metre\cubed\per\hour}|   & \SI{3e-5}{\milli\metre\cubed\per\hour} \\
+  \verb|\SI{260 \pm 18}{\hour}|                   & \SI{260 \pm 18}{\hour} \\
+  \verb|\SIrange{1}{2}{\milli\metre}|             & \SIrange{1}{2}{\milli\metre} \\
+  \verb|\SIlist{288;312;192}{\hour}|              & \SIlist{288;312;192}{\hour} \\
+  \verb|\num{1200}|, \verb|\num{12000}|           & \num{1200}, \num{12000} (grouping from four digits) \\
+  \verb|\num{1.7e-6}|                             & \num{1.7e-6} \\
+  \verb|\SI{25}{\mmHg}|, \verb|\SI{8.33}{\dyn\per\centi\metre\squared}| & \SI{25}{\mmHg}, \SI{8.33}{\dyn\per\centi\metre\squared} \\
+  \verb|\SI{1.2}{\centipoise}|, \verb|\si{\micro\metre}| & \SI{1.2}{\centipoise}, \si{\micro\metre} \\
+\end{tabular}
+
+\section{Mathematics}
+\label{sec:sc-maths}
+Inline maths uses ISO style (upright constants and operators, italic variables, bold-italic vectors):
+$\e^{-x/L}$, $\dd t$, $\vect{x}$, $\abs{\dd\Reff/\dd t}$, $\norm{\vect{x}}$, $\grad\Vegf$, $\lap\Oxy$,
+$\divg\vect{u}$, $\pd{\Vegf}{t}$. Model symbols are macros: $\Oxy, \Vegf, \Dc, \Dv, \cblood, \chyp,
+\cnec, \Tnec, \Tcycle, \rcell, \Reff, \phiv, \phihyp, \sigarrest, \gammat, \dtbio, \dx$.
+A numbered display equation:
+\begin{equation}
+  \pd{\Vegf}{t} = \Dv\lap\Vegf + k_{s}\,\phihyp\,\rho(\Oxy) - \lambda_{v}\Vegf.
+  \label{eq:sc-vegf}
+\end{equation}
+An aligned pair, numbered separately:
+\begin{align}
+  Q &= \frac{\pi r^{4}}{8\mu L}\,\Delta P, \label{eq:sc-q}\\
+  r &= r_{0}\max\Bigl(0,\, 1 - \frac{\sigma}{\sigma_{\mathrm{collapse}}}\Bigr). \label{eq:sc-r}
+\end{align}
+A case split and an unnumbered display:
+\[
+  f(g) = \begin{cases} k & g < 0,\\ 0 & \text{otherwise}, \end{cases}
+  \qquad \sigma \coloneqq E\sum_{j}\max(-g_{j}, 0).
+\]
+
+\section{Definitions, assumptions and remarks}
+\label{sec:sc-theorems}
+\begin{definition}[Dormant window]
+  \label{def:sc-window}
+  The longest interval with $2\Reff \in [\SI{1}{\milli\metre}, \SI{2}{\milli\metre}]$ and
+  $\abs{\dd\Reff/\dd t} < \SI{0.2}{\micro\metre\per\hour}$.
+\end{definition}
+\begin{assumption}
+  \label{ass:sc-quasi}
+  Oxygen is at quasi-steady state on the time scale $\dtbio$.
+\end{assumption}
+\begin{remark}
+  Remarks are unnumbered and set in roman.
+\end{remark}
+\section{Figures and captions}
+\label{sec:sc-figures}
+Captions are small, with a bold label and a hanging indent. The optional short caption is what the
+List of Figures shows.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{D9.pdf}
+  \caption[Short caption for the list of figures]{Long caption. A full sentence or two describing what
+    is plotted, with units: diameter $D = 2\Reff$ against time for three seeds. The second line shows
+    the hanging indent.}
+  \label{fig:sc-single}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering\includegraphics[width=\textwidth]{D7.pdf}
+    \caption{First panel.}\label{fig:sc-sub-a}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering\includegraphics[width=\textwidth]{D8.pdf}
+    \caption{Second panel.}\label{fig:sc-sub-b}
+  \end{subfigure}
+  \caption{Two subfigures with their own captions (\texttt{subcaption}).}
+  \label{fig:sc-sub}
+\end{figure}
+
+\section{Tables}
+\label{sec:sc-tables}
+\begin{table}[htbp]
+  \centering\small
+  \caption{A \texttt{booktabs} table with notes (\texttt{threeparttable}) and a merged cell (\texttt{multirow}).}
+  \label{tab:sc-booktabs}
+  \begin{threeparttable}
+  \begin{tabular}{@{}l l S[table-format=3.0] l@{}}
+    \toprule
+    Group & Quantity & {Value} & Unit \\
+    \midrule
+    \multirow{2}{*}{Dormancy} & window\tnote{a} & 260 & \si{\hour} \\
+                              & onset           & 560 & \si{\hour} \\
+    \addlinespace
+    Switch                    & restart         & 324 & \si{\hour} \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[a] Mean over three seeds.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+\begin{table}[htbp]
+  \centering\small
+  \caption{A full-width \texttt{tabularx} table with the ragged-right \texttt{L\{width\}} column type.}
+  \label{tab:sc-tabularx}
+  \begin{tabularx}{\textwidth}{@{}L{0.25\textwidth} X@{}}
+    \toprule
+    Column \texttt{L\{0.25\textbackslash textwidth\}} & Column \texttt{X} stretches to fill the line and wraps long text like this sentence, which keeps going to show the wrapping. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+Long tables (\texttt{longtable}) break across pages with a repeated header; see the parameter table in
+Appendix~A of the thesis.
+
+\section{Diagrams, plots, algorithms and code}
+\label{sec:sc-diagrams}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[box/.style={draw, rounded corners, thick, minimum width=2.6cm, minimum height=0.9cm, font=\small}, >={Stealth[length=2.2mm]}]
+    \node[box] (a) {TikZ node};
+    \node[box, right=2cm of a] (b) {another node};
+    \draw[->, thick] (a) -- node[above, font=\footnotesize] {arrow} (b);
+  \end{tikzpicture}
+  \hspace{1cm}
+  \begin{tikzpicture}
+    \begin{axis}[width=6cm, height=4.2cm, xlabel={$t$ [\si{\hour}]}, ylabel={$D$ [\si{\milli\metre}]}, tick label style={font=\footnotesize}, label style={font=\footnotesize}]
+      \addplot[black, thick, domain=0:600, samples=60] {1.1*(1-exp(-x/120))+0.3*exp(-x/120)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{A TikZ diagram in black and a \texttt{pgfplots} axis.}
+  \label{fig:sc-tikz}
+\end{figure}
+\begin{algorithm}[htbp]
+  \caption{One biological step (\texttt{algpseudocode}).}
+  \label{alg:sc-step}
+  \begin{algorithmic}[1]
+    \State update the vessel network
+    \State solve oxygen and VEGF
+    \For{each cell}
+      \State update its state
+    \EndFor
+    \If{a cell leaves the domain} \State fail \EndIf
+  \end{algorithmic}
+\end{algorithm}
+\begin{lstlisting}[caption={A MATLAB listing (\texttt{listings}, style \texttt{matlab}).}, label={lst:sc-matlab}]
+function v = decay(v, params)
+% Comment in italic
+s = 'a string';                 % string in upright type
+for k = 1:numel(v)
+    v(k) = v(k) * exp(-params.pde.lambda_v);
+end
+end
+\end{lstlisting}
+
+\section{Citations, cross-references and links}
+\label{sec:sc-refs}
+\begin{tabular}{@{}l l@{}}
+  \verb|\textcite{Owen2009}|                 & \textcite{Owen2009} \\
+  \verb|\parencite{Folkman1971}|             & \parencite{Folkman1971} \\
+  \verb|\parencite[Eq.~7]{Owen2009}|         & \parencite[Eq.~7]{Owen2009} \\
+  \verb|\parencite[see][]{Greenspan1972}|    & \parencite[see][]{Greenspan1972} \\
+  \verb|\parencite{Padera2004, Jain2014}|    & \parencite{Padera2004, Jain2014} \\
+  \verb|\textcite{Greenspan1972, Greenspan1976}| & \textcite{Greenspan1972, Greenspan1976} \\
+  \verb|\cref{fig:sc-single}|                & \cref{fig:sc-single} \\
+  \verb|\cref{fig:sc-sub-a}|                 & \cref{fig:sc-sub-a} \\
+  \verb|\cref{tab:sc-booktabs}|              & \cref{tab:sc-booktabs} \\
+  \verb|\cref{eq:sc-vegf}|                   & \cref{eq:sc-vegf} \\
+  \verb|\cref{eq:sc-q,eq:sc-r}|              & \cref{eq:sc-q,eq:sc-r} \\
+  \verb|\eqref{eq:sc-vegf}|                  & \eqref{eq:sc-vegf} \\
+  \verb|\cref{sec:sc-units}|                 & \cref{sec:sc-units} \\
+  \verb|\cref{sec:sc-units,sec:sc-maths}|    & \cref{sec:sc-units,sec:sc-maths} \\
+  \verb|\cref{def:sc-window}|                & \cref{def:sc-window} \\
+  \verb|\cref{ass:sc-quasi}|                 & \cref{ass:sc-quasi} \\
+  \verb|\cref{alg:sc-step}|                  & \cref{alg:sc-step} \\
+  \verb|\cref{lst:sc-matlab}|                & \cref{lst:sc-matlab} \\
+  \verb|\Cref{ch:showcase}| (sentence start) & \Cref{ch:showcase} \\
+  \verb|\url{https://www.doi.org}|           & \url{https://www.doi.org} \\
+\end{tabular}
+
+\paragraph{Provenance macros.}
+\verb|\repofile{src/engine/step_simulation.m}| gives \repofile{src/engine/step_simulation.m};
+\verb|\runid{...}| gives \runid{20261201T124619Z_cc03351c}; \verb|\decision{D9}| gives \decision{D9};
+\verb|\paramref{vasc.p_sprout}| gives \paramref{vasc.p_sprout}.
+
+\section{Glossary and abbreviations}
+\label{sec:sc-glossary}
+Abbreviations expand on first use and are short afterwards: \gls{wss}, then \gls{wss}. Capitalised at a
+sentence start: \Gls{anova}. Plural: \glspl{ci}. Glossary terms link to their entry:
+\gls{dormant-window}, \gls{angiogenic-switch}. Symbols are listed once, with units and code names, in the
+master list of the code appendix.
+
+\section{Drafting notes}
+\label{sec:sc-todo}
+\TODO{An inline TODO (\texttt{\textbackslash TODO\{...\}}), listed under Outstanding notes.}
+A margin note for a missing citation\CITEME{} and a fix note\FIXME{check this number}. All three
+disappear with \verb|\reportdraftfalse|.
+
+\section{Colour}
+\label{sec:sc-colours}
+Text is black. Links and citations are one dark blue, \texttt{reportBlue}
+(\textcolor{reportBlue}{RGB 0, 51, 102}), as are listing keywords. The Okabe--Ito palette
+(\texttt{oiBlue}, \texttt{oiOrange}, \dots) is defined for the MATLAB figures and the draft-only notes.
+
+\listoftodos[Outstanding notes]
+\printnoidxglossary[type=abbreviations, style=long, title={Abbreviations (used above)}]
+\printnoidxglossary[style=altlist, title={Glossary (used above)}]
+\printbibliography[heading=bibintoc, title={References (cited above)}]
+
+\end{document}
