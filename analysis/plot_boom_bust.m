@@ -21,7 +21,8 @@ function ev = plot_boom_bust(H, labels, wave_cells, drop_frac, out_png)
 %               out_png (300 dpi) and .pdf.
 % ========================================================================
 n = numel(H); col = [0 114 178; 213 94 0; 0 158 115] / 255;
-f = figure('visible', 'off', 'position', [0 0 500 * n, 800]);
+nc = min(n, 3); nb = ceil(n / nc);                                   % seeds wrap after 3 columns, so 5 seeds stay legible
+f = figure('visible', 'off', 'position', [0 0 500 * nc, 800 * nb]);
 ev = struct('wave_h', cell(1, n), 'bust_h', cell(1, n), 'bust_loss', cell(1, n), 'lag_h', cell(1, n));
 for k = 1:n
     h = H{k}(:)'; t = [h.t]; c = arrayfun(@(x) x.N_prolif + x.N_hyp + x.N_nec, h); nn = [h.N_nec];
@@ -33,7 +34,7 @@ for k = 1:n
     rows = {c / 1000, nn / 1000, [h.N_perfused_sprout_segments]};
     yl = {'cells [10^3]', 'necrotic cells [10^3]', 'perfused sprout segments [-]'};
     for r = 1:3
-        subplot(3, n, (r - 1) * n + k); hold on;
+        subplot(3 * nb, nc, ((ceil(k / nc) - 1) * 3 + r - 1) * nc + mod(k - 1, nc) + 1); hold on;   % seed k, row r (n <= 3: (r-1)*n + k)
         plot(t, rows{r}, 'color', col(r, :), 'linewidth', 1.5);
         yr = ylim; for w = wv, plot([w w], yr, ':', 'color', [0.4 0.4 0.4]); end
         if r == 1, plot(t(s - 1), c(s - 1) / 1000, 'v', 'color', col(1, :), 'markerfacecolor', col(1, :)); title(labels{k}); end
