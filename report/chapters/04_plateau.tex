@@ -5,14 +5,16 @@
 \label{ch:plateau}
 \label{ch:results}
 Does a quasi-steady plateau emerge without a size threshold, and what sets its size? This chapter
-answers from avascular runs ($p_{\mathrm{sprout}} = 0$) of the final model.
+answers from avascular runs ($p_{\mathrm{sprout}} = 0$) of two versions of the model: the 6~mm model, in
+which the host bed under the tumour regresses at once, and the final model, in which the tumour co-opts it
+(\cref{sec:domain}).
 
-\section{A plateau emerges at 1.1\,mm}
+\section{In the 6\,mm model a plateau emerges at 1.1\,mm}
 \label{sec:plateau-emerges}
 \label{sec:res-dormancy}
 \label{sec:res-dormant-window}
-Without angiogenesis the tumour grows to a diameter of about \SI{1.1}{\milli\metre} in \SI{250}{\hour} and then
-stops (\cref{fig:d9}). On three seeds the plateau lasts \SI{260 \pm 18}{\hour} (mean $\pm$ SD, 95\,\% \gls{ci}
+In the 6~mm model, without angiogenesis, the tumour grows to a diameter of about \SI{1.1}{\milli\metre} in
+\SI{250}{\hour} and then stops (\cref{fig:d9}). On three seeds the plateau lasts \SI{260 \pm 18}{\hour} (mean $\pm$ SD, 95\,\% \gls{ci}
 214--306) at $D = \SI{1.117}{\milli\metre}$, with a necrotic core and a proliferating rim throughout, and the
 diameters differ between seeds by less than \SI{1}{\micro\metre}. Growth resumes at \SI{560 \pm 28}{\hour} through
 an instability of the boundary (\cref{ch:stability}), and the tumour reaches
@@ -29,7 +31,8 @@ measurement as much as of the tumour.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{D9.pdf}
-  \caption[The avascular plateau across seeds]{Avascular tumour, three seeds (runs 35--37). Left: diameter
+  \caption[The avascular plateau across seeds]{Avascular tumour of the 6~mm model, three seeds (runs
+    35--37). Left: diameter
     $D = 2\Reff$ against time, with the plateau drawn thick and the \SIrange{1}{2}{\milli\metre}
     band shaded. Right: plateau length per seed with the mean and 95\,\% \gls{ci}; the dashed line marks
     the \SI{200}{\hour} length used to calibrate $\gammat$.}
@@ -39,8 +42,8 @@ measurement as much as of the tumour.
   \centering
   \includegraphics[width=\textwidth]{plateau_sensitivity.pdf}
   \caption[Plateau against the growth-rate threshold]{Plateau measured with no size band at three
-    growth-rate thresholds. Left: plateau length of the six avascular runs of the final model (runs 35--37
-    and 40--42). Right: end of the plateau against $\gammat$ in the earlier model with the instant void sink
+    growth-rate thresholds. Left: plateau length of the six avascular runs of the 6~mm model (runs 35--37
+    and 40--42). Right: end of the plateau against $\gammat$ in the 6~mm model with the instant void sink
     (three seeds per level; $\gammat = 0$ drawn at the left); the ordering holds at every threshold
     (\cref{ch:stability}).}
   \label{fig:plateau-sensitivity}
@@ -65,7 +68,8 @@ proliferation is balanced by an equal rate of cell death \parencite{Holmgren1995
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.75\textwidth]{balance.pdf}
-  \caption[Birth and death rates]{Birth and death rates of the avascular tumour (run~35), from every
+  \caption[Birth and death rates]{Birth and death rates of the avascular tumour of the 6~mm model
+    (run~35), from every
     \SI{48}{\hour} snapshot (\cref{def:balance}). Births and deaths agree from about 380 to \SI{580}{\hour}, the
     plateau. Both estimates assume a population near steady state, so they are indicative only outside it.}
   \label{fig:balance}
@@ -91,3 +95,96 @@ $10^{6}$ cells \parencite{FolkmanHochberg1973}, against about 3\,500 cells here.
 is how the size scales with the oxygen length and the lysis rate, through the balance above.
 \TODO{Plateau diameter against $\ell$ ($k_{c}$, three levels) and $k_{\mathrm{lys}}$ (three levels), two seeds
 each, compared with the balance prediction (rim thickness $\propto \ell$, core sustained by rim births).}
+
+\section{With co-option there is no plateau}
+\label{sec:cooption}
+Does the plateau survive when the tumour co-opts the host bed instead of losing it at once? In the final
+model it does not (\cref{fig:cooption}). On five seeds the edge never stays within
+\SI{0.2}{\micro\metre\per\hour} of rest inside the 1--\SI{2}{\milli\metre} band for more than one
+\SI{12}{\hour} sample. The tumour passes \SI{1.1}{\milli\metre}, where the 6~mm model stalls, at
+\SI{180}{\hour} and is still growing at $D = 1.98$--\SI{2.00}{\milli\metre} at \SI{384}{\hour}. Its necrotic
+core forms only at 396--\SI{420}{\hour} (\cref{def:core}), at $D = 2.01$--\SI{2.11}{\milli\metre}. The edge
+then slows to 0.5--\SI{0.6}{\micro\metre\per\hour} at $D = 2.12$--\SI{2.25}{\milli\metre}, three times the
+rate limit; live cells peak at 13\,900--14\,600 (492--\SI{516}{\hour}) and fall by 31--\SI{35}{\percent} to a
+minimum at 600--\SI{624}{\hour}; and the tumour regrows as two lobes along the parent vessels
+(\cref{sec:stab-lobes}), to $D = 3.67$--\SI{4.30}{\milli\metre} at \SI{1200}{\hour}.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{20261203T091509Z_ce967e80/figures/growth_curves.pdf}\\[2mm]
+  \includegraphics[width=\textwidth]{20261203T091509Z_ce967e80/figures/spatial_snapshots.png}
+  \caption[Avascular tumour of the final model]{Avascular tumour of the final model, one seed of five.
+    Top: diameter with the 1--\SI{2}{\milli\metre} band shaded; edge growth rate with
+    $\pm\SI{0.2}{\micro\metre\per\hour}$ dashed; cells by state. Bottom: cells at 48, 432, 816 and
+    \SI{1200}{\hour}, proliferating (green), hypoxic (orange) and necrotic (grey). The parent vessels, not
+    drawn, run vertically at $x = 3.0$ and \SI{5.0}{\milli\metre}, along the two lines of proliferating
+    cells.}
+  \label{fig:cooption}
+\end{figure}
+
+\paragraph{Why the core forms late.} The co-opted bed keeps the interior oxygenated until it has decayed.
+More than a few oxygen lengths from the edge and from the parent vessels, diffusion is too short-ranged
+to matter, and \cref{eq:oxygen} reduces to a local balance of supply and uptake:
+\begin{equation}
+  P_{H}H\,(\cblood - \Oxy) = (k_{c}\phiv + \lambda_{H}H)\,\Oxy
+  \quad\Longrightarrow\quad
+  \frac{\Oxy}{\cblood} = \frac{P_{H}H}{k_{c}\phiv + (P_{H} + \lambda_{H})H}.
+  \label{eq:local-balance}
+\end{equation}
+Cells turn anoxic where $\Oxy < \cnec$, so the bed under them must have decayed below
+\begin{equation}
+  h^{*} = \frac{\cnec\,k_{c}\phiv}{P_{H}(1 - \cnec) - \cnec\lambda_{H}}.
+  \label{eq:hstar}
+\end{equation}
+The bed at the centre has been covered since the start, so by \cref{eq:hostbed} it reaches $h^{*}$ at
+\begin{equation}
+  t^{*} = \frac{\ln(1/h^{*})}{k_{\mathrm{reg}}},
+  \label{eq:tstar}
+\end{equation}
+and bed at radius $r$ began to decay when the edge passed $r$, so the necrotic front follows the edge
+$t^{*}$ behind it:
+\begin{equation}
+  R_{\mathrm{nec}}(t) = R(t - t^{*}).
+  \label{eq:front}
+\end{equation}
+With the measured viable packing $\phiv = 1.22$--1.23, $h^{*} = 0.104$--0.105 and $t^{*} = 379$--\SI{380}{\hour}.
+None of these equations is taken from the literature; they follow from this model's supply, uptake and
+decay terms. \Cref{tab:cooption} tests them. The local balance holds to \SI{7}{\percent}, the excess coming
+from diffusion out of the better-supplied edge. The onset falls 16--\SI{40}{\hour} after $t^{*}$, a lag that
+two biases explain: that \SI{7}{\percent} excess delays the onset by about \SI{12}{\hour}, and the observable
+needs 50 anoxic cells on a \SI{12}{\hour} grid. With each seed's observed onset, the necrotic front lies
+within \SI{0.07}{\milli\metre} of $R(t - t^{*})$, the width of the front estimate plus \SI{12}{\hour} of its
+motion, and it moves several times faster than the current edge, so the viable shell thins.
+\begin{table}[tbp]
+  \centering\small
+  \caption[Tests of the co-option account]{Tests of \cref{eq:local-balance,eq:tstar,eq:front} on the
+    avascular runs of the final model (five seeds). \Cref{eq:local-balance} is tested more than
+    \SI{0.3}{\milli\metre} from a parent vessel; \cref{eq:front} while the tumour is round, to
+    \SI{528}{\hour}.}
+  \label{tab:cooption}
+  \begin{tabularx}{\textwidth}{@{}X l l@{}}
+    \toprule
+    Test & Predicted & Measured (range over seeds) \\
+    \midrule
+    Interior oxygen at 288 and \SI{384}{\hour}, \cref{eq:local-balance} & $\Oxy_{\mathrm{pred}}$ &
+      median 6.7--\SI{7.5}{\percent} above $\Oxy_{\mathrm{pred}}$ \\
+    Core onset, \cref{eq:tstar} & 379--\SI{380}{\hour} & 396--\SI{420}{\hour}, at $D = 2.01$--\SI{2.11}{\milli\metre} \\
+    Necrotic radius at 432, 480, \SI{528}{\hour}, \cref{eq:front} & $R(t - t^{*})$ & 0.00--\SI{0.07}{\milli\metre} below \\
+    Front speed, 432--\SI{528}{\hour} & \SI{2.5}{\micro\metre\per\hour} & 2.1--\SI{2.6}{\micro\metre\per\hour}; edge 0.5--\SI{0.6}{\micro\metre\per\hour} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Why there is no plateau.} Before $t^{*}$ the interior is oxygenated, so nothing holds the tumour
+at the size where the 6~mm model stalls. When the core forms, the tumour is already \SI{2}{\milli\metre}
+across, at the top of the band, and its edge has just reached the parent vessels ($R = \SI{1.0}{\milli\metre}$
+at 384--\SI{396}{\hour}). What it does next depends on the parents (\cref{sec:stab-lobes}). The final model
+differs from the 6~mm model in five mechanisms, not only in co-option, but bed decay alone predicts the core
+onset to within \SI{11}{\percent}.
+\TODO{Runs with $k_{\mathrm{reg}} = \infty$ in the final model, three seeds: does the plateau return, and
+at what size? Runs with $1/k_{\mathrm{reg}} = 48$ and \SI{336}{\hour}: core onset against
+\cref{eq:tstar} (108--109 and 758--\SI{761}{\hour}).}
+
+The answer to the question of this chapter therefore depends on the host bed: if the bed under the tumour
+is lost at once, a plateau emerges at \SI{1.1}{\milli\metre}, set by how far oxygen reaches; if the tumour
+co-opts it, the necrotic core waits for the bed to decay, about \SI{380}{\hour} at the assumed regression
+rate, and the tumour grows through the 1--\SI{2}{\milli\metre} band without a plateau.

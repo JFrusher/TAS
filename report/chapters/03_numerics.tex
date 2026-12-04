@@ -50,8 +50,10 @@ stops this way records itself as crashed, with its last valid state (\cref{sec:r
 directions, sprout initiation, tip noise and branching. Its state is part of every checkpoint, so a
 resumed run draws the same numbers as an uninterrupted one (\cref{sec:runrecords}).
 
-\paragraph{Cost.} A \SI{1200}{\hour} run on the $300 \times 300$ grid takes 2\,400 steps and about
-\SI{2.5}{\hour} on one machine (run~40), or about \SI{3.75}{\second} per step.
+\paragraph{Cost.} The code is written in MATLAB, and every run in this thesis ran in GNU Octave 8.4.0
+on Linux. A \SI{1200}{\hour} run on the $400 \times 400$ grid takes 2\,400 steps: 1.5--\SI{1.6}{\hour}
+without angiogenesis and 2.3--\SI{2.5}{\hour} with it (2.3--2.4 and 3.5--\SI{3.8}{\second} per step), with
+four runs in parallel on one machine and one linear-algebra thread each.
 \TODO{Share of each step taken by the field solves, mechanics and vessels (profile pending).}
 
 \section{Verification}
@@ -61,8 +63,8 @@ Science tests compare the oxygen solver with the 1D and
 radial Krogh-type solutions \parencite{Krogh1919}, check exact mass conservation of the transport
 operators, check the surface-tension flow against the one-phase Hele--Shaw relaxation rate, and
 require bitwise-identical trajectories for identical parameters and seed. Every source file also has
-a unit test covering each branch and error path, and the full suite is run with line coverage over
-\repofile{src/} before results are reported (\cref{app:verification}).
+a unit test covering each branch and error path, and all 97 tests pass (\cref{app:verification}). Line
+coverage over \repofile{src/} needs MATLAB's coverage tools and has not been measured in Octave.
 
 Every solver and network rule matches its analytical limit or conservation law
 (\cref{tab:science-tests}). The oxygen solver reproduces the 1D slab profile to \num{7.1e-4} and the
@@ -81,8 +83,8 @@ angiogenesis on, two runs with the same seed grow bitwise-identical networks (31
 \section{Convergence}
 \label{sec:convergence}
 \label{sec:res-grid}
-Halving the grid spacing to $\dx = \SI{10}{\micro\metre}$ moves the plateau diameter by
-\SI{0.6}{\percent} (\SI{1.124}{\milli\metre} against \SI{1.117}{\milli\metre}) and the plateau end by less than
+Grid refinement has been tested in the 6~mm model, on its plateau. Halving the grid spacing to
+$\dx = \SI{10}{\micro\metre}$ moves the plateau diameter by \SI{0.6}{\percent} (\SI{1.124}{\milli\metre} against \SI{1.117}{\milli\metre}) and the plateau end by less than
 one \SI{48}{\hour} snapshot (\cref{fig:d10}). The plateau length does not converge as clearly: the fine run
 holds \SI{204}{\hour} against \SI{260 \pm 18}{\hour} (95\,\% \gls{ci} 214--306) for three coarse seeds, so it
 lies below the coarse interval, from a single run. After the plateau the fine run's diameter is larger
@@ -90,17 +92,18 @@ lies below the coarse interval, from a single run. After the plateau the fine ru
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\textwidth]{D10.pdf}
-  \caption[Grid refinement of the plateau]{As \cref{fig:d9}, with run~39 at
+  \caption[Grid refinement of the plateau]{The 6~mm model. As \cref{fig:d9}, with run~39 at
     $\dx = \SI{10}{\micro\metre}$ (pink) added to runs 35--37 at \SI{20}{\micro\metre}. The mean and
     \gls{ci} on the right are those of the \SI{20}{\micro\metre} runs.}
   \label{fig:d10}
 \end{figure}
 The grid spacing equals one cell diameter, so this tests whether the fields are resolved around the cells
 rather than measuring a discretisation error of fixed order. On the present evidence the plateau diameter
-is grid-converged and the plateau length is not shown to be.
-\TODO{Grid: $\dx = \SI{10}{\micro\metre}$ in the final geometry (run 46) on three seeds, and a coarser level,
-$\dx = \SI{40}{\micro\metre}$. Time step: $\dtbio \in \{0.25, 0.5, 1.0\}\,\si{\hour}$; mechanics iterations
-$\in \{5, 10, 20\}$; three seeds each.}
+of the 6~mm model is grid-converged and the plateau length is not shown to be; the final model has not
+been refined.
+\TODO{Grid: $\dx = \SI{10}{\micro\metre}$ in the final model on three seeds (core onset, the size at which
+the core forms and $D$ at \SI{1200}{\hour}), and a coarser level, $\dx = \SI{40}{\micro\metre}$. Time step:
+$\dtbio \in \{0.25, 0.5, 1.0\}\,\si{\hour}$; mechanics iterations $\in \{5, 10, 20\}$; three seeds each.}
 
 \section{Observables}
 \label{sec:observables}
@@ -111,7 +114,8 @@ $\in \{5, 10, 20\}$; three seeds each.}
   No size enters the definition.
 \end{definition}
 The detector used while the runs were recorded also required $D \in [1, 2]\,\si{\milli\metre}$. Removing that
-band changes no plateau in any run (\cref{sec:plateau-emerges}), so results are reported without it. The
+band changes no plateau in any run of the 6~mm model (\cref{sec:plateau-emerges}), so results are reported
+without it. The
 rate threshold is arbitrary, and the plateau \emph{length} depends on it; the plateau \emph{end} and its
 diameter depend on it much less (\cref{fig:plateau-sensitivity}). Conclusions are therefore drawn from the
 end and the diameter, with the length at three thresholds as a check.
@@ -121,20 +125,29 @@ end and the diameter, with the length at three thresholds as a check.
   (\cref{eq:code-modes}). The instability onset is the first snapshot with $\max_{l \ge 2} A_{l} > 0.1$, and
   the dominant mode is the $l$ attaining that maximum.
 \end{definition}
+\begin{definition}[Core onset]
+  \label{def:core}
+  The core onset is the first \SI{12}{\hour} sample with more than 50 anoxic cells: live cells with
+  $\Oxy < \cnec$, whose necrosis timer is running.
+\end{definition}
 \begin{definition}[Restart]
   \label{def:restart}
-  Growth restarts at the first time the total cell count exceeds 1.5 times its value at
-  \SI{288}{\hour}, inside the plateau of every run.
+  Growth restarts at the first time the total cell count exceeds 1.5 times its value at a reference time
+  $t_{\mathrm{ref}}$ at which the avascular tumour has stalled: \SI{408}{\hour} in the final model, the mean
+  core onset of its avascular runs, and \SI{288}{\hour} in the 6~mm model, inside the plateau of every
+  run.
 \end{definition}
 This measure was chosen after the first angiogenesis runs, because the plateau end cannot score runs in
-which growth resumes before a plateau is accepted. To show that the choice does not drive the result,
-\cref{sec:res-switch} repeats it for reference times of 240, 288 and \SI{336}{\hour} and factors of 1.25,
-1.5 and 2.
-\begin{definition}[Crash and necrosis wave]
+which growth resumes before a plateau is accepted, and the final model has no plateau at all. Both
+reference times were fixed after the runs they score, so \cref{sec:switch-final,sec:res-switch} repeat the
+comparison over a range of reference times and factors.
+\begin{definition}[Crash, necrosis wave and perfusion collapse]
   \label{def:crash}
   On the \SI{12}{\hour} sample grid, a crash is a fall of more than \SI{10}{\percent} in the total cell
-  count between consecutive samples, and a necrosis wave is a gain of more than 2\,000 necrotic cells
-  between consecutive samples.
+  count between consecutive samples (consecutive falls count as one crash), a necrosis wave is a gain of
+  more than 2\,000 necrotic cells between consecutive samples, and a perfusion collapse is a fall of the
+  perfused sprout segments below half their largest value over the preceding \SI{120}{\hour}, when that
+  value is at least 200. A collapse and a wave are matched when their onsets lie within \SI{48}{\hour}.
 \end{definition}
 \begin{definition}[Birth and death rates]
   \label{def:balance}
@@ -159,7 +172,7 @@ log-rank test) for plateau ends.}
 \section{Reproducibility and run records}
 \label{sec:runrecords}
 Every simulation reported here is a recorded run (\gls{run-record}, \cref{app:reproducibility}). A run can
-only be started through a runner in 	exttt{experiments/}, with a stated hypothesis and a refutation
+only be started through a runner in \texttt{experiments/}, with a stated hypothesis and a refutation
 criterion, from committed simulation code; it refuses to record if that code changes while it runs.
 A run that crashes records itself with its last valid state and the error. Each run writes a
 manifest (parameters, git commit, seed), its data under \gls{dvc}, figures and a report, and needs an
