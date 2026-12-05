@@ -18,7 +18,8 @@ function pointer = track_with_dvc(data_path)
 %               separate, deliberate step (docs/RUN_RECORDS.md). Failure is an error.
 % ========================================================================
 [folder, name, ext] = fileparts(data_path);
-[st, out] = system(sprintf('cd "%s" && dvc add -q "%s" 2>&1', folder, [name, ext]));
+old = cd(folder); back = onCleanup(@() cd(old));       % Octave's cd: the shell's cd cannot change drive on Windows
+[st, out] = system(sprintf('dvc add -q "%s" 2>&1', [name, ext]));
 pointer = [data_path, '.dvc'];
 if st ~= 0 || ~exist(pointer, 'file')
     error('track_with_dvc:failed', 'dvc add failed for %s: %s', data_path, strtrim(out));

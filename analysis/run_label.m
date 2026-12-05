@@ -14,7 +14,8 @@ function s = run_label(man, id, entries)
 %
 % INPUTS:       man — decoded run_manifest.json; id — run_id; entries — parsed experiment log
 % OUTPUTS:      s — label: metrics.label without 'run_' > 'run X' named in the hypothesis >
-%               the single run letter of its log entry title '(run X' > the run_id
+%               the single run letter of its log entry title '(run X' > the label written before the run_id
+%               in its log entry ('47 `<run_id>`', as sweep entries list their runs) > the run_id
 % ASSUMPTIONS:  A log title naming several runs ('runs K = ..., L = ...') is not used for labels.
 % ========================================================================
 s = id;
@@ -25,6 +26,10 @@ if isfield(man, 'hypothesis')
 end
 for e = entries'
     tok = regexp(e.title, '\([Rr]un ([A-Z]|[0-9]+)\>', 'tokens', 'once');
+    if any(strcmp(e.run_ids, id)) && ~isempty(tok), s = tok{1}; return; end
+end
+for e = entries'
+    tok = regexp(e.text, ['\<([A-Z]|[0-9]+) `' id '`'], 'tokens', 'once');   % '47 `<run_id>`' in the entry's run list
     if any(strcmp(e.run_ids, id)) && ~isempty(tok), s = tok{1}; return; end
 end
 end

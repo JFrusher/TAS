@@ -32,7 +32,7 @@ for k = 1:numel(obs)
 end
 xlabel('t [h]'); ylabel('D = 2 R_{eff} [mm]'); grid on; box on;
 title('diameter; thick: dormant window (grey: 1-2 mm band)');
-legend([h hb], [labels, {'Gate 1 band'}], 'location', 'northwest');
+legend([h hb], [labels, {'1-2 mm band'}], 'location', 'northwest');
 subplot(1, 2, 2); hold on;
 d = arrayfun(@(o) o.window.duration_h, obs);
 for k = 1:numel(obs)
@@ -44,6 +44,6 @@ s = seed_stats(d(ref));
 if s.n > 1, set(errorbar(1.4, s.mean, s.mean - s.ci(1), s.ci(2) - s.mean), 'color', 'k', 'linewidth', 1.5); plot(1.4, s.mean, 'ks', 'markerfacecolor', 'k'); end
 plot([0.5 1.7], gate.min_dormant_h * [1 1], 'k--');
 xlim([0.5 1.7]); ylim([0.75 * gate.min_dormant_h, max([d, s.ci(2)]) * 1.1]); set(gca, 'xtick', []); ylabel('dormant window [h]'); grid on; box on;
-title(sprintf('dx %g mm, n = %d: mean %.0f h, 95%% CI [%.0f, %.0f] (dashed: %g h gate; \\Delta = censored)', obs(1).dx, s.n, s.mean, s.ci(1), s.ci(2), gate.min_dormant_h));
+title(sprintf('dx %g mm, n = %d: mean %.0f h, 95%% CI [%.0f, %.0f] (dashed: %g h minimum; \\Delta = censored)', obs(1).dx, s.n, s.mean, s.ci(1), s.ci(2), gate.min_dormant_h));
 export_figure(f, out_png);
 end
