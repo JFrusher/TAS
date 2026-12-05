@@ -60,7 +60,9 @@
 | 54 | [`20261203T115101Z_44fb62ae`](../../results/runs/20261203T115101Z_44fb62ae/REPORT.md) | 2026-12-03T11:51:01Z | completed | 12630f9 | false | 44fb62ae | 4.716 | 2.578 | with co-option (1/k_reg = 168 h) the avascular tumour has no dormant window. The bed keeps the |
 | 55 | [`20261203T163911Z_776d38da`](../../results/runs/20261203T163911Z_776d38da/REPORT.md) | 2026-12-03T16:39:11Z | completed | 15cf99e | false | 776d38da | 3.927 | -0.1636 | with co-option (1/k_reg = 168 h) the avascular tumour has no dormant window. The bed keeps the |
 | 56 | [`20261203T172031Z_e7d322a1`](../../results/runs/20261203T172031Z_e7d322a1/REPORT.md) | 2026-12-03T17:20:31Z | completed | 15cf99e | false | e7d322a1 | 4.653 | 3 | with co-option (1/k_reg = 168 h) the avascular tumour has no dormant window. The bed keeps the |
-| 20261204T104152Z_a82593e8 | [`20261204T104152Z_a82593e8`](../../results/runs/20261204T104152Z_a82593e8/REPORT.md) | 2026-12-04T10:41:52Z | completed | d0cd0d0 | false | a82593e8 | 1.087 | 0.2038 |  |
-| 20261204T104506Z_da019efb | [`20261204T104506Z_da019efb`](../../results/runs/20261204T104506Z_da019efb/REPORT.md) | 2026-12-04T10:45:06Z | completed | d0cd0d0 | false | da019efb | 1.372 | 0.5454 |  |
-| 20261204T104758Z_3ecf0ab0 | [`20261204T104758Z_3ecf0ab0`](../../results/runs/20261204T104758Z_3ecf0ab0/REPORT.md) | 2026-12-04T10:47:58Z | completed | d0cd0d0 | false | 3ecf0ab0 | 1.124 | 0.253 |  |
-| 20261204T105052Z_9fd9c2b1 | [`20261204T105052Z_9fd9c2b1`](../../results/runs/20261204T105052Z_9fd9c2b1/REPORT.md) | 2026-12-04T10:50:52Z | completed | d0cd0d0 | false | 9fd9c2b1 | 1.13 | 0.2594 |  |
+| 71 | [`20261204T104152Z_a82593e8`](../../results/runs/20261204T104152Z_a82593e8/REPORT.md) | 2026-12-04T10:41:52Z | completed | d0cd0d0 | false | a82593e8 | 1.087 | 0.2038 | pending. |
+| 57 | [`20261204T104506Z_da019efb`](../../results/runs/20261204T104506Z_da019efb/REPORT.md) | 2026-12-04T10:45:06Z | completed | d0cd0d0 | false | da019efb | 1.372 | 0.5454 | pending. |
+| 69 | [`20261204T104758Z_3ecf0ab0`](../../results/runs/20261204T104758Z_3ecf0ab0/REPORT.md) | 2026-12-04T10:47:58Z | completed | d0cd0d0 | false | 3ecf0ab0 | 1.124 | 0.253 | pending. |
+| 70 | [`20261204T105052Z_9fd9c2b1`](../../results/runs/20261204T105052Z_9fd9c2b1/REPORT.md) | 2026-12-04T10:50:52Z | completed | d0cd0d0 | false | 9fd9c2b1 | 1.13 | 0.2594 | pending. |
+| 58 | [`20261205T002604Z_5eaa7f86`](../../results/runs/20261205T002604Z_5eaa7f86/REPORT.md) | 2026-12-05T00:26:04Z | completed | b740e46 | false | 5eaa7f86 | 1.198 | 0.3051 | pending. |
+| 20261205T002955Z_8e5b2b4f | [`20261205T002955Z_8e5b2b4f`](../../results/runs/20261205T002955Z_8e5b2b4f/REPORT.md) | 2026-12-05T00:29:55Z | completed | b740e46 | false | 8e5b2b4f | 1.404 | 0.5715 | pending. |

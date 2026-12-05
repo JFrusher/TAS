@@ -169,6 +169,17 @@ With β = b/d this gives
   2. β scales as 1/k_lys.
   3. Hence D rises with ℓ and falls as k_lys rises, in a predicted, non-linear way.
 - w and β are measured independently, from the cell states and from the birth/death rates, so the prediction is not a fit to D.
+- **Correction (2026-12-05, evidence from runs 69–71):** the balance above leaves out apoptosis. At A3's plateau,
+  apoptosis removes 5.2 of the 9.3 cells born per hour inside the rim, and only the rest reaches the core. So
+  β = (b − k_apo)/(κ·k_lys), not b/d.
+  - At R/w ≈ 1.5 the rim is far from thin, so the O2 profile is solved on a disc (Bessel functions), not a slab.
+  - `analysis/predict_plateau_size.m` does both, calibrated once on 69–71 (R, w and births per viable cell, from
+    `analysis/measure_plateau_balance.m`).
+  - Out of sample it predicts A1 (k_apo = 0) at D 1.145 mm against 1.060 measured, and A2 (K_cyc = 0) at 1.099 mm
+    against 1.06–1.10 mm before its breakout.
+  - The E5 entry of `docs/EXPERIMENT_LOG.md` (2026-12-05) registers the predictions at all 9 points.
+  - On the k_lys axis β still scales as 1/k_lys. On the k_c axis it changes much more than b does, because
+    b − k_apo is a difference.
 
 ### 2.3 Experiments
 | ID | Design | Runs |

@@ -16,6 +16,237 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 
 ## Entries
 
+### 2026-12-05 — Convergence on the final model (E4): runs 145–165, to run before E5 and E6
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `e4_convergence`; no code change. Seeds 1–3, one
+  factor at a time from the defaults. References: A3 (69–71) for the avascular rows and baseline 52–54 for the
+  vascular row.
+
+  | Runs | Factor | Levels (default in brackets) | Arm |
+  |---|---|---|---|
+  | 145–150 | dx = dy (Nx = Ny = 8 mm/dx) | 10, 40 µm (20) | avascular, k_reg = Inf |
+  | 151–156 | dt_bio, with dt_pde tied | 0.25, 1.0 h (0.5) | avascular, k_reg = Inf |
+  | 157–162 | n_mech_iter | 5, 20 (10) | avascular, k_reg = Inf |
+  | 163–165 | dx = dy | 10 µm (20) | vascular (p_sprout = 0.02 /h), default k_reg |
+
+- **Why:** RESEARCH_PLAN 1.4 makes convergence a gate. If the default fails it, the default is refined before any
+  sweep, so E4 runs before E5 and E6. The avascular rows use k_reg = Inf, where the plateau exists (decision
+  2026-12-04).
+- **Hypothesis:**
+  - **E4-1, plateau size converged.** At each factor, the default's seed-mean band-free plateau D lies within 2 % of
+    the finest level's (dx 10 µm, dt 0.25 h, 20 iterations).
+    - Basis: the O2 solver's error is second order, about (dx/ℓ)²/12 with ℓ = 0.105 mm in the rim: 0.3 % at 20 µm
+      and 1.2 % at 40 µm.
+    - Division, apoptosis and lysis use exact per-step hazards. The necrosis timer (T_nec = 6 h) is resolved at
+      every dt.
+    - Fewer mechanics iterations leave cells more overlapped, so uptake per area rises and D can fall. This is the
+      factor most likely to miss.
+  - **E4-2, plateau end converged.** At each factor, the default's seed-mean fingering onset (first edge mode
+    > 0.1 after the core onset, E6's definition) lies within 48 h (one snapshot) of the finest level's.
+    - Basis: the curvature smoothing is set in mm (`pde.curv_smooth` = 0.06 mm), not pixels, so the tension term
+      does not change with dx.
+    - The tension step's explicit bound at dt 1.0 h is about 1.9e-4 mm³/h, six times the default γ.
+    - At dx 40 µm the smoothing spans only 1.5 pixels; noisier curvature may move that level's onset (reported,
+      not tested).
+  - **E4-3, switch converged (163–165).** At dx 10 µm the regime label at t_ref 408 h matches the seed-matched
+    baseline on ≥ 2 of 3 seeds, and the restart time lies within 48 h of it (baseline 516–528 h).
+  - **Refuted** for a factor if its test fails. The default is then refined in that factor before E5 and E6
+    (RESEARCH_PLAN 1.4).
+  - **Not predicted, reported:** runtime per level; core onset; births, deaths and lysis; the γ ordering check of
+    RESEARCH_PLAN 1.4 waits for E6.
+- **Uses of the result:** clears (or blocks) the defaults for every later sweep; the numerical error bars for
+  chapter 3.
+- **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-05.
+- **Takeaway:** pending.
+
+### 2026-12-05 — Plateau size predicted across O2 uptake and lysis (E5): runs 90–116
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `e5_plateau_size`; no code change. Avascular
+  (p_sprout = 0), k_reg = Inf, seeds 1–3, parents moved out of reach (`vasc.x_parent` = [1.5, 6.5] mm), on a 3 × 3
+  grid: k_uptake_c ∈ {400, 800, 1600} /h × k_lys ∈ {0.015, 0.03, 0.06} /h, with τ_void = 1/k_lys. Everything else
+  at `default_params`. 27 runs: the (800, 0.03) point is A3 (69–71) rerun at the new parent positions.
+- **Why:** RQ1's third claim is that the plateau size follows from the O2 length and the clearance rate, calibrated
+  once and then predicted (RESEARCH_PLAN 2.1). The plan's formula (2.2) leaves out apoptosis. At A3's plateau,
+  apoptosis removes 5.2 of the 9.3 cells born per hour inside the rim (`analysis/measure_plateau_balance.m`, runs
+  69–71). The prediction below includes it.
+- **Prediction method (fixed before the runs):** `analysis/predict_plateau_size.m` at commit 1d0f5cc.
+  - Model: radial O2 on a disc (linear uptake in the rim, none in the core, host bed outside); births per viable
+    cell ∝ the mean cycle speed over the rim; balance (b − k_apo)·A_rim = κ·k_lys·A_core.
+  - Three numbers fix it, measured on 69–71 from each band-free plateau's start to the fingering onset:
+    R = 0.4973 ± 0.0012 mm; rim width w = 0.3402 ± 0.0002 mm (the core edge is where the dead fraction of cells
+    crosses 0.5); b = (5.43 ± 0.05) × 10⁻³ /h per viable cell.
+  - These give the O2 length in the rim, ℓ = 0.105 mm at k_c = 800 /h (scaled as √(D_c/k_c) elsewhere), the
+    speed constant and κ.
+- **Checks already in hand (out of sample):**
+  - A1 (k_apo = 0, runs 57–59): D predicted 1.145 mm, measured 1.058 ± 0.002 (+8 %); w +3 %; β predicted 0.218,
+    measured 0.185 ± 0.002 (+18 %); b +6 %. The slab formula without apoptosis gave β 0.111 (−40 %).
+  - A2 (K_cyc = 0, runs 63–64, still running): predicted 1.099 mm. The runs hold at 1.06–1.10 mm before their edge
+    breaks out.
+  - At the reference: c_hyp depth predicted 0.071 mm, measured 0.075. Edge O2 predicted 0.453, measured 0.411; the
+    measurement averages the outer 20 µm, which reads about 0.03 below the edge value.
+- **Predictions** (D, w, β and b; β = R_core²/(R² − R_core²)):
+
+  | k_c [/h] | k_lys [/h] | D [mm] | w [mm] | β | b [10⁻³ /h] |
+  |---|---|---|---|---|---|
+  | 400 | 0.015 | 1.770 | 0.484 | 0.258 | 5.85 |
+  | 400 | 0.03 | 1.542 | 0.496 | 0.146 | 6.24 |
+  | 400 | 0.06 | 1.398 | 0.508 | 0.081 | 6.59 |
+  | 800 | 0.015 | 1.109 | 0.332 | 0.192 | 5.09 |
+  | 800 | 0.03 | 0.995 | 0.340 | 0.111 | 5.43 |
+  | 800 | 0.06 | 0.919 | 0.349 | 0.062 | 5.73 |
+  | 1600 | 0.015 | 0.675 | 0.228 | 0.117 | 4.23 |
+  | 1600 | 0.03 | 0.628 | 0.234 | 0.070 | 4.49 |
+  | 1600 | 0.06 | 0.595 | 0.239 | 0.040 | 4.72 |
+
+- **Hypothesis:**
+  - **E5-1, size (primary).** At each of the 9 points, the seed-mean band-free plateau D (`compute_plateau_sensitivity`
+    at 0.2 µm/h) lies within 10 % of the prediction.
+    - The residuals must also show no trend. Regress ln(D_measured/D_predicted) of the 9 point means on ln k_c and
+      ln k_lys; the fitted change across each axis (a factor of 4) must be under 5 %.
+    - A point with a plateau on fewer than 2 of 3 seeds counts as a miss.
+    - Refuted otherwise; the direction of the miss says which term is missing.
+  - **E5-2, rim width.** w within 10 % of the prediction at all 9 points (`measure_plateau_balance`, window from the
+    plateau start to the earlier of its end and the fingering onset). Tests the O2 part on its own.
+  - **E5-3, balance.** β within 25 % and b within 10 % of the prediction at all 9 points. Tests the birth–death part
+    on its own. D depends on β only weakly here (about β^0.2–0.3), so E5-1 can hold while E5-3 fails.
+  - **Expected biases, stated before the runs.** If the model is right, each stays inside the tolerances above.
+    - Apoptotic debris fills a fraction of the rim ∝ k_apo/k_lys (7 % at the reference). At k_lys = 0.015 /h the
+      rim packs fewer viable cells, so w comes out a few per cent above the prediction and β below it. At 0.06 /h
+      the reverse.
+    - A1 (57–59) splits its +8 % D miss into two halves. Measured in each plateau window (scratch analysis
+      `densities.m`, `a1_kappa.m`, to be moved into the E5 evidence script):
+      - The core holds more dead cells per necrotic death in A3 than in A1: 85 h of inflow against 76 h. A dead
+        cell takes ln(1/0.09)/k_lys = 80 h to shrink to removal (`lyse_necrotic_cells`), so the extra 12 % in A3
+        is apoptotic debris inside the measured core edge. Two ways this happens: debris drifts in, or the rim's debris
+        (18 % of the rim's cells in A3, 1 % in A1) moves the dead-fraction edge outward.
+      - Dead-cell density over viable-cell density is the same in both (2.04 against 2.03), so the core does not pack
+        denser when more flows in. The earlier version of this bullet said it did; the densities refute it.
+      - Using A1's own κ (+11.5 %) cuts the D miss to +5.6 % and the β miss to +7 %. The rest is births per viable
+        cell, 7 % below the model.
+    - So κ should fall as apoptotic debris rises relative to necrotic inflow, (k_apo/(b − k_apo)). At k_c = 400 /h
+      that ratio falls (0.9 against 1.1 at the reference) and β should come out below the prediction. At 1600 /h it
+      rises (1.8) and β should come out above. The births bias has no predicted direction.
+  - **Not predicted, reported:** core onset, plateau length and fingering onset at every point (RQ2 data at no extra
+    cost, RESEARCH_PLAN 3.3); c_hyp depth and edge O2 against the prediction.
+- **Uses of the result:** if E5-1 holds, the plateau size is a prediction of the balance, not a fitted number:
+  "calibrated once, then predicted across 9 points" (RESEARCH_PLAN 2.6). E5-2 and E5-3 say which half of the
+  theory carries it.
+- **Change vs. previous run:** k_uptake_c, k_lys and τ_void per the grid, and `vasc.x_parent` [3, 5] → [1.5, 6.5] mm
+  (69–71 otherwise).
+  - Why move the parents: at k_c = 400 /h the predicted edge comes within 0.12 mm of parents 1 mm from the centre,
+    about one host O2 length (0.11 mm).
+  - At A3's size they raise the edge O2 by about 0.002. The reference point rerun at the new positions therefore
+    also tests that 69–71, which fixed the calibration, can stand for it.
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-05.
+- **Takeaway:** pending.
+
+### 2026-12-05 — Doubled apoptosis (E5b): runs 117–119
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `e5b_apoptosis`; no code change. Avascular,
+  k_reg = Inf, default parents, seeds 1–3, k_apo = 2 × default = 5.78 × 10⁻³ /h. With A1 (k_apo = 0, 57–59) and A3
+  (default, 69–71) this gives E5b's three levels (RESEARCH_PLAN 2.3).
+- **Why:** apoptosis is the largest loss in the plateau's balance (5.2 of 9.3 births per hour at A3). A1 tests one
+  side of it. Doubling k_apo tests the other side, where the model says the balance nearly closes without a core.
+- **Hypothesis:**
+  - **E5b-1, a plateau survives.** A band-free plateau (0.2 µm/h, ≥ 200 h) on at least 2 of 3 seeds. A smaller
+    tumour has a larger proliferating share, so births per viable cell rise above the doubled k_apo (predicted
+    6.18 × 10⁻³ against 5.43 × 10⁻³ /h at A3). Refuted if fewer than 2 seeds have a plateau.
+  - **E5b-2, size.** The seed-mean plateau D lies within 10 % of the predicted 0.839 mm (`predict_plateau_size`, E5's
+    calibration).
+    - The predicted core is about 0.055 mm in radius (β = 0.018): the plateau sits just above the size at which the
+      core forms.
+    - A1 suggests the model overstates k_apo's effect (+8 % at k_apo = 0), so any miss should be upward. Above
+      0.923 mm, the missing term is the k_apo dependence of rim debris or of core packing.
+  - **Not predicted, reported:** core onset (expected later than A3's 276–312 h, since net growth is slower), plateau
+    end, births, deaths and lysis.
+- **Uses of the result:** completes the k_apo axis of RQ1 (0, 1×, 2×); with A1, tests the apoptosis term of the
+  balance at both ends.
+- **Change vs. previous run:** k_apo 2.89 × 10⁻³ → 5.78 × 10⁻³ /h (69–71 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-05.
+- **Takeaway:** pending.
+
+### 2026-12-05 — Plateau length against surface tension, with the onset prediction (E6, E7): runs 120–136
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `e6_gamma`; no code change. Avascular,
+  k_reg = Inf, default parents. `pde.gamma_tension` ∈ {0, 1e-4, 3e-4} mm³/h × seeds 1–5, plus the default
+  γ = 3e-5 at seeds 4–5 (seeds 1–3 are 69–71). 17 runs.
+- **Why:** RQ2 (RESEARCH_PLAN 3). The plateau ends by fingering, and γ sets when.
+  - The old sweep (6 mm domain, first model) gave plateaus of about 290 / 504 / 912 h at γ = 3e-5 / 1e-4 / 3e-4, and
+    none at γ = 0 (run V).
+  - A3 shows the final model's plateau ends the same way: an edge mode first exceeds 0.1 at 720–888 h.
+- **Plateau end, for every run:** the fingering onset, the first sample after the core onset (N_anoxic > 50) with an
+  edge mode A_l > 0.1 for some l ≥ 2. The time from core onset to fingering onset is censored at 1200 h. This is the
+  quantity E7 predicts. The band-free stretch is reported beside it.
+- **Hypothesis:**
+  - **E6-1, γ lengthens the plateau.** Kaplan–Meier curves of the time from core onset to fingering onset differ
+    across the four γ levels (log-rank p < 0.05), and the median rises with γ. Refuted otherwise.
+  - **E6-2, γ does not set the size.** At each γ > 0 level, the 5-seed mean band-free plateau D lies within 3 % of the
+    3e-5 level's. γ is not in the balance (`predict_plateau_size` gives 0.995 mm at every γ); the old sweep gave
+    1.10 / 1.09 / 1.08 mm. Refuted if any level differs by more.
+  - **E6-3, no plateau without tension.** Fewer than 2 of the 5 γ = 0 seeds have a band-free plateau ≥ 200 h.
+    Refuted otherwise.
+  - **E7, onset predicted from γ = 0 alone** (`docs/STABILITY_THEORY.md` §6, fixed before the runs):
+    - Fit a_l and ε0_l on [t_core, t_core + 96 h] of the γ = 0 runs (`fit_mode_growth`).
+    - Predict t_onset and the dominant mode l* at each γ > 0 (`predict_edge_instability`), with f_l from §3 at
+      R = 0.55 mm. The plateau R is now 0.50 mm, inside §6's 10 % re-measure rule.
+    - Supported if the predicted onset lies within the range of the 5 seeds at ≥ 2 of the 3 γ > 0 levels, and l*
+      does not rise with γ.
+  - **Not predicted, reported:** γ_crit from §4 Eq. (9); onset against γ on log axes; shed cells.
+- **Uses of the result:** chapter 5 (Kaplan–Meier, predicted against measured onset); with E5's onsets, the (G, A)
+  fate map (RESEARCH_PLAN 3.4).
+- **Change vs. previous run:** γ per level (69–71 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-05.
+- **Takeaway:** pending.
+
+### 2026-12-05 — Pruning threshold (E9): runs 137–142
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `e9_wss`; no code change. Vascular
+  (p_sprout = 0.02 /h), default k_reg, default parents, seeds 1–3, `vasc.wss_crit` ∈ {0.3, 0.1} Pa. Reference:
+  baseline 52–54 (0.833 Pa).
+- **Why:** the boom-and-bust rests on WSS pruning, and RESEARCH_PLAN 4 makes wss_crit a map axis only if it changes
+  the regime.
+  - New evidence (`compute_wall_shear_stress` on every snapshot of 52–54): flowing sprout segments do now exceed
+    0.833 Pa. The old model's 0.34 Pa maximum no longer holds.
+  - Of the flowing sprout segment-samples, 9–10 % are at ≥ 0.1 Pa, 2.4–3.2 % at ≥ 0.3 Pa and about 1 % at
+    ≥ 0.833 Pa. The median is about 0 and the maximum 7.6–13.6 Pa.
+  - A lower threshold therefore exempts only this high-flow tail.
+- **Hypothesis:**
+  - **E9-1, 0.3 Pa keeps the regime.** Exempting 2–3 % instead of about 1 % of flowing segment-samples barely slows
+    pruning. The label at t_ref 408 h (`classify_switch_regime`) matches the seed-matched baseline on ≥ 2 of 3
+    seeds (52–54: VASCULAR_BREAKOUT, ABORTED_OSCILLATORY, ABORTED_OSCILLATORY). Refuted otherwise.
+  - **E9-2, 0.1 Pa weakens the crashes.** With about 10 % exempt, the high-flow backbone outlives more pruning
+    cycles, so the seed-matched mean crash count (D13 rule) is below the baseline's (1, 2, 2). Refuted if it is
+    equal or higher.
+  - **Decision rule** (RESEARCH_PLAN 4.3): if the label differs from baseline on ≥ 2 of 3 seeds at either level,
+    wss_crit becomes a map axis (Map C). Otherwise the boom-and-bust is robust to it, and is reported as such.
+  - **Not predicted, reported:** restart time, crash depth (minimum perfused sprout segments after the restart),
+    live cells at 600 and 1200 h, sprout segments at 600 h.
+- **Uses of the result:** the robustness check of the boom-and-bust; decides Map C.
+- **Change vs. previous run:** wss_crit 0.833 → 0.3 or 0.1 Pa (52–54 otherwise; t_ref 408 h).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-05.
+- **Takeaway:** pending.
+
+### 2026-12-05 — Cell stiffness (E8a): runs 143–144 (2 runs proposed instead of the planned 6)
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `e8a_ecell`; no code change. Avascular,
+  k_reg = Inf, default parents, seed 1, `abm.E_cell` ∈ {0.5, 2} kPa. 1 kPa is run 69.
+- **Why:** E8a asks whether the stress scale enters the plateau size (RESEARCH_PLAN 2.4).
+  - E_cell only scales the stress readout (`src/abm/compute_solid_stress.m`, last line); cell positions do not
+    depend on it.
+  - An avascular run uses the stress only in the arrest test σ < σ_arrest = 6 kPa.
+  - Over 69–71 the highest live-cell stress in any snapshot is 725–802 Pa, at 48–96 h. On the plateau the 99th
+    percentile is 400–500 Pa, and no cell with O2 above c_hyp is arrested. At 2 kPa the peak would be about 1.6 kPa.
+- **Hypothesis:**
+  - **E8a-1, no effect.** No cell reaches σ_arrest at either E_cell, so each run matches run 69 in every history
+    field and every cell position. Refuted by any difference.
+  - **Not predicted:** the E_cell at which arrest first appears (about 7.5 kPa, from the peak above).
+- **Uses of the result:** settles E8a with 2 runs instead of 6. If refuted, stresses between snapshots run higher
+  than the snapshots show, and the 6-run design (3 seeds per level) is restored.
+- **Change vs. previous run:** E_cell 1 → 0.5 or 2 kPa (run 69 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-05.
+- **Takeaway:** pending.
+
 ### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (revised 2026-12-03 after the baseline)
 - **Why revised:** baseline H1 failed (0 of 5 avascular seeds have a dormant window), so the plateau metrics that
   A1, A2 and A3 compared against do not exist, and the reference time that A5's restart needed was then undefined.
@@ -86,7 +317,9 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   k_reg = Inf. `params.regime.t_ref_h` 288 → 408 h, which only the classifier reads, not the simulation.
   Everything else as in runs 47–56.
 - **Recorded so far** (simulation code d0cd0d0, clean): 69 `20261204T104758Z_3ecf0ab0`, 70 `20261204T105052Z_9fd9c2b1`,
-  71 `20261204T104152Z_a82593e8`, 57 `20261204T104506Z_da019efb`.
+  71 `20261204T104152Z_a82593e8`, 57 `20261204T104506Z_da019efb`; 58 `20261205T002604Z_5eaa7f86` and 59
+  `20261205T002955Z_8e5b2b4f` record b740e46, whose src/, config/ and experiments/ are identical to d0cd0d0 (both
+  resumed from their checkpoints after a container restart at 23:42 on 2026-12-04).
 - **Decision (researcher, 2026-12-04, on Claude's recommendation): plateaus are judged band-free.** A3's plateau sits
   at D = 1.00 mm, on the lower edge of the registered gate's 1–2 mm band. From now on a plateau is |dR/dt| < 0.2 µm/h
   for ≥ 200 h with no size band (`compute_plateau_sensitivity`, the RQ1 metric of RESEARCH_PLAN 1.1). A3 is reported
@@ -108,8 +341,23 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
       N_ref 2393–2441).
     - Reported at 1200 h: shed 0 on every seed; born 10 926–11 028, died 8 860–9 113, lysed 8 231–8 462;
       runtime 3608–3636 s.
-  - **A1 (57–59): 1 of 3 recorded.** Seed 1: band-free plateau 432–840 h at D = 1.062 mm, against 1.001 mm on seed 1
-    of 69–71 (+0.061 mm); it also passes the registered gate (408 h). Core onset 204 h; restart at 1188 h.
+  - **A1 (57–59), no apoptosis: supported.** The band-free plateau D is 1.062 / 1.058 / 1.064 mm against
+    1.001 / 0.997 / 1.000 mm on the matching seeds of 69–71. The mean difference is +0.062 mm, against 2 SD = 0.004 mm
+    of the A3 seeds.
+    - The plateaus run 432–840, 372–996 and 396–852 h (408 / 624 / 456 h).
+    - Every seed also passes the registered gate (408 / 624 / 456 h): the larger plateau sits inside the 1–2 mm
+      band, where A3's did not.
+    - Core onset is 204 / 168 / 192 h, 84–144 h before A3's.
+    - The edge fingers at 744 / 816 / 708 h (l = 3, 2, 3).
+    - Seeds 1 and 3 restart at 1188 and 1164 h, so they are classed AVASCULAR_RESTART; seed 2 stays DORMANT_PLATEAU.
+      With no apoptosis, the rim lobes keep growing after the fingering onset: D at 1200 h is 1.37 / 1.20 / 1.40 mm,
+      with 2664–3766 live cells against 2114–2265 in A3.
+    - The size is 8 % below what the balance predicts out of sample. The prediction is 1.145 mm, the measurement
+      1.058 ± 0.002 mm (`analysis/measure_plateau_balance.m`, window = plateau start to fingering onset).
+      - The other measures: rim width +3 %, β +18 %, births per viable cell +6 %.
+      - Seed SDs are 0.2 %, 0.1 %, 1 % and 0.6 %, so the misses are systematic, not noise.
+      - The balance overstates how much apoptosis shrinks the plateau. Removing apoptosis was predicted to raise D
+        by 15 % and raised it by 6 %.
   - A2 and the vascular arm (A4–A6, 60–62, 66–68): pending.
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
   recommendation on each open decision.
