@@ -653,6 +653,24 @@
     - 12 of 16 perfusion collapses start a wave within 48 h. The other 4 are the earliest (276–408 h), when 0, 0,
       0 and 519 live cells stood on host bed below h* (`docs/COOPTION_DORMANCY.md` Eq. 2): the co-opted bed alone
       still fed nearly every cell, so losing the sprouts started no wave;
+    - **What sets a wave's size** (Claude analysis, 2026-12-07; scratch scripts `wave_replay2.m`, `wave_replay3.m`,
+      `wave_dyn.m`, seed 1 dynamic, seeds 1–5 static):
+      - The first waves kill 14 700–17 800 cells above the background death rate, measured from 24 h before the
+        onset to 48 h after it.
+      - Live cells on bed below h* are 1 300–4 700, so they explain a third or less of the wave.
+      - A static replay counts the cells pushed below c_nec once every sprout's flow is set to zero, with cells held
+        fixed. On the snapshot before the collapse it gives 3 800–7 800. With the bed decayed to 48 h after the onset
+        it gives 8 000–11 600.
+      - A dynamic replay from the 528 h snapshot of seed 1 runs the model forward on the current code.
+        - With the vessels kept, the perfusion collapses at 576 h (564 h in the run) and 22 150 cells die over
+          576–648 h (21 732 in the run).
+        - With every sprout removed at 528 h, about 15 300 cells die above background in 72 h, against the wave's
+          15 900. Deaths then return to background.
+      - So a wave is the necrosis of the cells only the sprouts were keeping alive. It plays out over about 60 h, not in
+        one step. The first 12 h match the static count (7 865 deaths against 7 385 pushed below c_nec, plus about 900
+        from apoptosis). The further 7 500 deaths over the next 48 h are not explained yet: the bed keeps regressing,
+        the rim keeps dividing (1 100–1 800 births per 12 h), or the tissue flow keeps moving cells. None of the three
+        has been tested;
     - at 1200 h, vascular: shed cells 25 / 177 / 104 / 208 / 68; cumulative births 187–228 k, necrotic
       transitions 135–146 k, lysed 112–126 k; edge modes A_2 0.12–0.18, A_3 0.025–0.13, A_4 0.14–0.24
       (avascular breakup modes in `docs/COOPTION_DORMANCY.md` §3);
@@ -915,7 +933,18 @@
       - Seed SDs are 0.2 %, 0.1 %, 1 % and 0.6 %, so the misses are systematic, not noise.
       - The balance overstates how much apoptosis shrinks the plateau. Removing apoptosis was predicted to raise D
         by 15 % and raised it by 6 %.
-  - A2 and the vascular arm (A4–A6, 60–62, 66–68): pending.
+  - **A2 (63–65), K_cyc = 0: supported** (63 `20261205T004205Z_59d1144b`, 64 `20261205T004527Z_5ea0d797`,
+    65 `20261207T225042Z_ccbfcfa7`, commit b740e46).
+    - The band-free plateau D is 1.069 / 1.069 / 1.073 mm against 1.001 / 0.997 / 1.000 mm on the matching A3
+      seeds. The mean difference is +0.071 mm, against 2 SD = 0.004 mm. All three also pass the registered gate
+      (216 / 312 / 228 h).
+    - The plateau is shorter than A3's: 336–552, 348–660 and 324–552 h. The edge fingers at 468 / 588 / 420 h,
+      and all three then break out.
+      - The restart comes at 816 / 900 / 852 h (AVASCULAR_RESTART).
+      - D at 1200 h is 2.34 / 2.17 / 2.22 mm, with 13 361 / 9 824 / 11 292 live cells.
+    - Seed 2 sheds 6 046 cells by 1200 h, against 138 and 178 on the other two and 0–45 in A1 and A3.
+    - The disc balance predicted 1.099 mm out of sample, 2.6 % above the mean of 1.070 mm.
+  - The vascular arm (A4–A6, 60–62, 66–68): pending.
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
   recommendation on each open decision.
 - **Takeaway:** pending.
@@ -955,6 +984,24 @@
 ![radial_profiles.png](../../results/runs/20261205T002955Z_8e5b2b4f/figures/radial_profiles.png)
 ![shape_metrics.png](../../results/runs/20261205T002955Z_8e5b2b4f/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261205T002955Z_8e5b2b4f/figures/spatial_snapshots.png)
+
+**Run `20261205T004205Z_59d1144b`** — [report](../../results/runs/20261205T004205Z_59d1144b/REPORT.md)
+![growth_curves.png](../../results/runs/20261205T004205Z_59d1144b/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261205T004205Z_59d1144b/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261205T004205Z_59d1144b/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261205T004205Z_59d1144b/figures/spatial_snapshots.png)
+
+**Run `20261205T004527Z_5ea0d797`** — [report](../../results/runs/20261205T004527Z_5ea0d797/REPORT.md)
+![growth_curves.png](../../results/runs/20261205T004527Z_5ea0d797/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261205T004527Z_5ea0d797/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261205T004527Z_5ea0d797/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261205T004527Z_5ea0d797/figures/spatial_snapshots.png)
+
+**Run `20261207T225042Z_ccbfcfa7`** — [report](../../results/runs/20261207T225042Z_ccbfcfa7/REPORT.md)
+![growth_curves.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/spatial_snapshots.png)
 
 ## 2026-12-05 — Cell stiffness (E8a): runs 143–144 (2 runs proposed instead of the planned 6)
 

@@ -358,14 +358,17 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
       - Seed SDs are 0.2 %, 0.1 %, 1 % and 0.6 %, so the misses are systematic, not noise.
       - The balance overstates how much apoptosis shrinks the plateau. Removing apoptosis was predicted to raise D
         by 15 % and raised it by 6 %.
-  - **A2 (63–65), K_cyc = 0: 2 of 3 recorded** (63 `20261205T004205Z_59d1144b`, 64 `20261205T004527Z_5ea0d797`,
-    commit b740e46).
-    - Band-free plateau 336–552 h and 348–660 h, both at D = 1.069 mm, against 1.001 and 0.997 mm on the matching
-      A3 seeds (+0.068, +0.072 mm). Both also pass the registered gate (216 / 312 h).
-    - The plateau is shorter than A3's: the edge fingers at 468 / 588 h, and both then break out. The restart comes
-      at 816 / 900 h (AVASCULAR_RESTART), and D at 1200 h is 2.34 / 2.17 mm with 13 361 / 9 824 live cells.
-    - Seed 2 sheds 6 046 cells by 1200 h, against 0–45 in A1 and A3.
-    - The disc balance predicted 1.099 mm out of sample, 2.8 % above both seeds.
+  - **A2 (63–65), K_cyc = 0: supported** (63 `20261205T004205Z_59d1144b`, 64 `20261205T004527Z_5ea0d797`,
+    65 `20261207T225042Z_ccbfcfa7`, commit b740e46).
+    - The band-free plateau D is 1.069 / 1.069 / 1.073 mm against 1.001 / 0.997 / 1.000 mm on the matching A3
+      seeds. The mean difference is +0.071 mm, against 2 SD = 0.004 mm. All three also pass the registered gate
+      (216 / 312 / 228 h).
+    - The plateau is shorter than A3's: 336–552, 348–660 and 324–552 h. The edge fingers at 468 / 588 / 420 h,
+      and all three then break out.
+      - The restart comes at 816 / 900 / 852 h (AVASCULAR_RESTART).
+      - D at 1200 h is 2.34 / 2.17 / 2.22 mm, with 13 361 / 9 824 / 11 292 live cells.
+    - Seed 2 sheds 6 046 cells by 1200 h, against 138 and 178 on the other two and 0–45 in A1 and A3.
+    - The disc balance predicted 1.099 mm out of sample, 2.6 % above the mean of 1.070 mm.
   - The vascular arm (A4–A6, 60–62, 66–68): pending.
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
   recommendation on each open decision.
