@@ -180,11 +180,47 @@ across, at the top of the band, and its edge has just reached the parent vessels
 at 384--\SI{396}{\hour}). What it does next depends on the parents (\cref{sec:stab-lobes}). The final model
 differs from the 6~mm model in five mechanisms, not only in co-option, but bed decay alone predicts the core
 onset to within \SI{11}{\percent}.
-\TODO{Runs with $k_{\mathrm{reg}} = \infty$ in the final model, three seeds: does the plateau return, and
-at what size? Runs with $1/k_{\mathrm{reg}} = 48$ and \SI{336}{\hour}: core onset against
-\cref{eq:tstar} (108--109 and 758--\SI{761}{\hour}).}
+\paragraph{Without co-option the plateau returns.} Three runs of the final model with no co-opted bed
+($k_{\mathrm{reg}} = \infty$, the bed under the tumour lost at once; seeds 1--3) test this account. The core
+forms by diffusion limitation, as in the 6~mm model: the first sample with more than 50 anoxic cells falls at
+276, 312 and \SI{288}{\hour}, against 408--\SI{420}{\hour} on the same seeds with co-option, \SI{124}{\hour}
+earlier on average against a seed spread (2~SD) of \SI{24}{\hour}. Every seed then holds
+$|\dot R| < \SI{0.2}{\micro\metre\per\hour}$ for 552--\SI{696}{\hour} (from 384--432 to
+960--\SI{1080}{\hour}) at $D = 0.997$--\SI{1.001}{\milli\metre}. The plateau ends as in the 6~mm model, by
+the boundary instability: an edge mode first exceeds 0.1 at 720--\SI{888}{\hour} ($l = 2$ or 3), and at
+\SI{1200}{\hour} $D = 1.09$--\SI{1.13}{\milli\metre}, with the long axis not along the parent vessels.
+
+Two of the other new mechanisms move this plateau, each tested on the same background. Without apoptosis
+($k_{\mathrm{apo}} = 0$) the plateau sits at $D = 1.058$--\SI{1.064}{\milli\metre}, without the
+oxygen-dependent cycle ($K_{\mathrm{cyc}} = 0$) at 1.069--\SI{1.073}{\milli\metre}; both shifts exceed the
+seed spread more than tenfold (\cref{tab:ablation-plateau}). Without the cycle, hypoxic rim cells divide at
+the full rate, the edge fingers sooner (420--\SI{588}{\hour}) and every seed breaks out of the plateau
+(816--\SI{900}{\hour}), reaching 2.2--\SI{2.3}{\milli\metre} by \SI{1200}{\hour}. The balance calibrated without co-option
+predicts both shifts in sign but overstates them, by \SI{8}{\percent} without apoptosis and \SI{3}{\percent}
+without the cycle: half of the first miss is apoptotic debris at the core edge, which the balance does not
+count, and half is births.
+\begin{table}[tbp]
+  \centering\small
+  \caption[The plateau without co-option]{The plateau of the final model without co-option
+    ($k_{\mathrm{reg}} = \infty$), alone and with apoptosis or the oxygen-dependent cycle also removed; three
+    seeds each. Plateau: $|\dot R| < \SI{0.2}{\micro\metre\per\hour}$ for at least \SI{200}{\hour}, with no
+    size band. Predicted $D$: a disc balance of rim births against core lysis (\cref{sec:plateau-balance}),
+    calibrated on the first row and applied unchanged to the others.}
+  \label{tab:ablation-plateau}
+  \begin{tabularx}{\textwidth}{@{}X l l l l@{}}
+    \toprule
+    Runs & Plateau $D$ (mm) & Predicted & Plateau (h) & Fingering (h) \\
+    \midrule
+    No co-option & 0.997--1.001 & fitted & 384--1080 & 720--888 \\
+    \quad and no apoptosis & 1.058--1.064 & 1.145 & 372--996 & 708--816 \\
+    \quad and no O$_2$-dependent cycle & 1.069--1.073 & 1.099 & 324--660 & 420--588 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\TODO{Runs with $1/k_{\mathrm{reg}} = 48$ and \SI{336}{\hour}: core onset against \cref{eq:tstar}
+(108--109 and 758--\SI{761}{\hour}).}
 
 The answer to the question of this chapter therefore depends on the host bed: if the bed under the tumour
-is lost at once, a plateau emerges at \SI{1.1}{\milli\metre}, set by how far oxygen reaches; if the tumour
+is lost at once, a plateau returns at \SI{1.0}{\milli\metre}, set by how far oxygen reaches; if the tumour
 co-opts it, the necrotic core waits for the bed to decay, about \SI{380}{\hour} at the assumed regression
 rate, and the tumour grows through the 1--\SI{2}{\milli\metre} band without a plateau.
