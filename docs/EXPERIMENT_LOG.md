@@ -53,6 +53,11 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     (RESEARCH_PLAN 1.4).
   - **Not predicted, reported:** runtime per level; core onset; births, deaths and lysis; the γ ordering check of
     RESEARCH_PLAN 1.4 waits for E6.
+- **Known before launch (Claude, 2026-12-07; the hypothesis is unchanged):** E4-3 is likely to fail for a modelling
+  reason, not a numerical one. `init_host_vessels` puts one parent node in every grid cell along y, and
+  `initiate_sprouts` (Eq. 7 of Owen 2009) draws p_sprout per node. At dx 10 µm there are twice as many candidate
+  nodes per mm of parent, so the initiation rate per mm doubles until the Delta-Notch exclusion (d_notch 0.2 mm)
+  limits it. If E4-3 fails, the remedy is to define p_sprout per unit vessel length, not to refine the grid.
 - **Uses of the result:** clears (or blocks) the defaults for every later sweep; the numerical error bars for
   chapter 3.
 - **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).
