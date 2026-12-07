@@ -300,6 +300,18 @@ To this is added the travel time g/u_tip, with u_tip ∝ χ_tip·|∇v|.
 Π_VEGF·e^(−g/ℓ_V) collapses all (g, p_sprout/K_v) points onto one decreasing curve, with a floor set by
 the travel time.
 
+**Correction (Claude, 2026-12-07, for the researcher's decision):** near the edge the sprouting rate is saturated,
+so the form above holds only beyond about 3ℓ_V.
+- Measured on runs 47–51 at 384–432 h, along the line through the centre parallel to the parents: v_edge = 0.112,
+  ℓ_V = 0.217 mm, exponential out to 2.9 mm from the edge (scratch analysis `mapA_levels.m`).
+- v at the nearest parent node is 0.042 at g = ℓ_V and 0.014 at 2ℓ_V, against K_v = 0.01, so p_sprout·v/(K_v + v)
+  is near its ceiling there.
+- Proposed collapse variable: the expected sprout rate E(g, p_sprout) = Σ_nodes p_sprout·v/(K_v + v), with v from
+  each gap's avascular control at t_ref.
+- With K_v fixed, p_sprout = 1.8 × 10⁻⁴, 4.5 × 10⁻⁴, 9.0 × 10⁻⁴ and 1.8 × 10⁻³ /h give 2, 5, 10 and 20 expected
+  sprouts per 100 h at g = 2ℓ_V. At 1ℓ_V that becomes 3.1–31, at 4ℓ_V 0.45–4.5 and at 7ℓ_V 0.02–0.24.
+- These levels assume the default runs' VEGF. Recompute them from runs 87–89 (distant parents) before launch.
+
 The switch beats the instability when Δt_s < t_onset (from RQ2). This gives a predicted boundary between
 staying on the plateau and switching.
 

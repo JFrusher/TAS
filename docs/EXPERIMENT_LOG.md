@@ -495,6 +495,24 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     - 12 of 16 perfusion collapses start a wave within 48 h. The other 4 are the earliest (276–408 h), when 0, 0,
       0 and 519 live cells stood on host bed below h* (`docs/COOPTION_DORMANCY.md` Eq. 2): the co-opted bed alone
       still fed nearly every cell, so losing the sprouts started no wave;
+    - **What sets a wave's size** (Claude analysis, 2026-12-07; scratch scripts `wave_replay2.m`, `wave_replay3.m`,
+      `wave_dyn.m`, seed 1 dynamic, seeds 1–5 static):
+      - The first waves kill 14 700–17 800 cells above the background death rate, measured from 24 h before the
+        onset to 48 h after it.
+      - Live cells on bed below h* are 1 300–4 700, so they explain a third or less of the wave.
+      - A static replay counts the cells pushed below c_nec once every sprout's flow is set to zero, with cells held
+        fixed. On the snapshot before the collapse it gives 3 800–7 800. With the bed decayed to 48 h after the onset
+        it gives 8 000–11 600.
+      - A dynamic replay from the 528 h snapshot of seed 1 runs the model forward on the current code.
+        - With the vessels kept, the perfusion collapses at 576 h (564 h in the run) and 22 150 cells die over
+          576–648 h (21 732 in the run).
+        - With every sprout removed at 528 h, about 15 300 cells die above background in 72 h, against the wave's
+          15 900. Deaths then return to background.
+      - So a wave is the necrosis of the cells only the sprouts were keeping alive. It plays out over about 60 h, not in
+        one step. The first 12 h match the static count (7 865 deaths against 7 385 pushed below c_nec, plus about 900
+        from apoptosis). The further 7 500 deaths over the next 48 h are not explained yet: the bed keeps regressing,
+        the rim keeps dividing (1 100–1 800 births per 12 h), or the tissue flow keeps moving cells. None of the three
+        has been tested;
     - at 1200 h, vascular: shed cells 25 / 177 / 104 / 208 / 68; cumulative births 187–228 k, necrotic
       transitions 135–146 k, lysed 112–126 k; edge modes A_2 0.12–0.18, A_3 0.025–0.13, A_4 0.14–0.24
       (avascular breakup modes in `docs/COOPTION_DORMANCY.md` §3);
