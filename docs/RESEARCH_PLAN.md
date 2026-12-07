@@ -300,7 +300,7 @@ To this is added the travel time g/u_tip, with u_tip ∝ χ_tip·|∇v|.
 Π_VEGF·e^(−g/ℓ_V) collapses all (g, p_sprout/K_v) points onto one decreasing curve, with a floor set by
 the travel time.
 
-**Correction (Claude, 2026-12-07, for the researcher's decision):** near the edge the sprouting rate is saturated,
+**Correction (Claude, 2026-12-07; decided by the researcher the same day: Map A registers the expected sprout rate E as its collapse variable):** near the edge the sprouting rate is saturated,
 so the form above holds only beyond about 3ℓ_V.
 - Measured on runs 47–51 at 384–432 h, along the line through the centre parallel to the parents: v_edge = 0.112,
   ℓ_V = 0.217 mm, exponential out to 2.9 mm from the edge (scratch analysis `mapA_levels.m`).

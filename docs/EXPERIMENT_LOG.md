@@ -57,7 +57,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   chapter 3.
 - **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ### 2026-12-05 — Plateau size predicted across O2 uptake and lysis (E5): runs 90–116
@@ -105,6 +105,8 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
       ln k_lys; the fitted change across each axis (a factor of 4) must be under 5 %.
     - A point with a plateau on fewer than 2 of 3 seeds counts as a miss.
     - Refuted otherwise; the direction of the miss says which term is missing.
+    - The 10 % tolerance stands after A1's +8 % (researcher, 2026-12-07): a miss at the corners is a finding about
+      the balance, and the trend test says which term is missing.
   - **E5-2, rim width.** w within 10 % of the prediction at all 9 points (`measure_plateau_balance`, window from the
     plateau start to the earlier of its end and the fingering onset). Tests the O2 part on its own.
   - **E5-3, balance.** β within 25 % and b within 10 % of the prediction at all 9 points. Tests the birth–death part
@@ -138,7 +140,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - At A3's size they raise the edge O2 by about 0.002. The reference point rerun at the new positions therefore
     also tests that 69–71, which fixed the calibration, can stand for it.
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ### 2026-12-05 — Doubled apoptosis (E5b): runs 117–119
@@ -163,7 +165,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   balance at both ends.
 - **Change vs. previous run:** k_apo 2.89 × 10⁻³ → 5.78 × 10⁻³ /h (69–71 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ### 2026-12-05 — Plateau length against surface tension, with the onset prediction (E6, E7): runs 120–136
@@ -196,7 +198,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   fate map (RESEARCH_PLAN 3.4).
 - **Change vs. previous run:** γ per level (69–71 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ### 2026-12-05 — Pruning threshold (E9): runs 137–142
@@ -224,7 +226,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Uses of the result:** the robustness check of the boom-and-bust; decides Map C.
 - **Change vs. previous run:** wss_crit 0.833 → 0.3 or 0.1 Pa (52–54 otherwise; t_ref 408 h).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ### 2026-12-05 — Cell stiffness (E8a): runs 143–144 (2 runs proposed instead of the planned 6)
@@ -244,7 +246,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   than the snapshots show, and the 6-run design (3 seeds per level) is restored.
 - **Change vs. previous run:** E_cell 1 → 0.5 or 2 kPa (run 69 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (revised 2026-12-03 after the baseline)
