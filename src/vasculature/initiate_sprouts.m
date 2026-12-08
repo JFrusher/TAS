@@ -18,7 +18,7 @@ function vessels = initiate_sprouts(vessels, v_field, sigma_map, params)
 %   - Verification Test: tests/unit/test_initiate_sprouts.m
 %
 % INPUTS:       vessels graph; v_field [Ny x Nx] VEGF [-]; sigma_map [Ny x Nx] compressive stress [Pa];
-%               params.vasc.{p_sprout [1/h], K_v [-], v_thresh [-], d_notch [mm], r_sprout [mm], sigma_collapse [Pa],
+%               params.vasc.{p_sprout [1/h], l_node_ref [mm], K_v [-], v_thresh [-], d_notch [mm], r_sprout [mm], sigma_collapse [Pa],
 %               Q_perfused [mm^3/s]}, params.time.dt_bio [h], params.domain
 % OUTPUTS:      vessels with one new segment (base node -> new tip one grid spacing up the VEGF gradient) per new sprout
 % ASSUMPTIONS:  Candidates: perfused, non-tip nodes with v > v_thresh and sigma < sigma_collapse. Perfused means the
@@ -30,7 +30,9 @@ function vessels = initiate_sprouts(vessels, v_field, sigma_map, params)
 %               deterministic for a given RNG state). Flat VEGF: random initial direction.
 %
 % PARAMETERS & UNITS:
-%   - p_sprout: maximum sprouting rate per node [1/h]; K_v: VEGF half-saturation [-]; v_thresh: VEGF threshold [-]
+%   - p_sprout: maximum sprouting rate per node [1/h], per l_node_ref of length on the parent vessels, whose nodes
+%     sit one per dy (so the rate per mm of parent does not change with the grid; sprout nodes are not grid-tied)
+%   - l_node_ref: parent length that p_sprout refers to [mm]; K_v: VEGF half-saturation [-]; v_thresh: VEGF threshold [-]
 %   - d_notch: exclusion radius [mm]; r_sprout: radius of a new sprout [mm]; Q_perfused: flow floor [mm^3/s]
 % ========================================================================
 q = params.vasc; d = params.domain; nodes = vessels.nodes;
@@ -41,7 +43,8 @@ e = vessels.edges; on = abs(e.Q) > q.Q_perfused;                         % segme
 perf = nodes.is_parent; perf([e.node_a(on); e.node_b(on)]) = true;
 cand = find(perf & ~nodes.is_tip & v > q.v_thresh & sigma_map(px) < q.sigma_collapse);
 if isempty(cand), return; end
-P = params.time.dt_bio * q.p_sprout * v(cand) ./ (q.K_v + v(cand));   % Ref: [Owen2009], Eq. (7)
+w = ones(numel(cand), 1); w(nodes.is_parent(cand)) = d.dy / q.l_node_ref;   % parent nodes sit one per dy: rate per length
+P = params.time.dt_bio * q.p_sprout * w .* v(cand) ./ (q.K_v + v(cand));   % Ref: [Owen2009], Eq. (7)
 hit = cand(rand(numel(cand), 1) < P);
 taken = nodes.pos([find(nodes.is_tip); unique(nodes.base(~nodes.is_parent))], :);   % active tips and sprout bases
 [gx, gy] = gradient(v_field, d.dx, d.dy);

@@ -104,6 +104,7 @@ Source of truth for values: `config/default_params.m`. Model units: **mm**, **h*
 | x_parent | `params.vasc.x_parent` | [3.0, 5.0] | mm | parent vessel x-positions (1 mm either side of the centre) | [2.0, 4.0] in the 6 mm domain; SPEC.md §2.3; moved from [0.8, 5.2] 2026-12-01 (researcher decision): ~2 VEGF decay lengths from the dormant edge. Dormant size unchanged (600 h, p_sprout = 0: D 1.133 vs 1.129 mm) |
 | r_0 | `params.vasc.r0_vessel` | 0.01 | mm | parent vessel radius | [Assumed] |
 | p_sprout | `params.vasc.p_sprout` | 0 (Phase 2 runs: 0.02) | 1/h | maximum sprouting rate per perfused vessel node; 0 = angiogenesis off (Gate 1) | [Owen2009] Table 4 (0.333e-3 /min) |
+| l_node_ref | `params.vasc.l_node_ref` | 0.02 | mm | parent-vessel length that p_sprout refers to: a parent node, one per dy, sprouts at dt·p_sprout·(dy/l_node_ref)·v/(K_v + v); sprout nodes keep weight 1 | Numerical choice (researcher decision 2026-12-08): equal to the default dy, so default runs are unchanged bit for bit, and refining dx keeps the sprouting rate per mm of parent. [Owen2009] Eq. 7 is per lattice site (40 µm there) |
 
 Phase 2 parameters (`v_thresh`, `K_v`, `d_notch`, `s_tip`, `sigma_vegf_bias`, `r_anast`, `sigma_collapse`, `T_prune`) are added with the vascular modules that use them.
 

@@ -83,6 +83,7 @@ params.abm.K_cyc        = params.abm.c_hyp; % O2 half-saturation of cell-cycle s
 params.vasc.x_parent  = [3.0, 5.0];     % parent host vessel x-positions [mm]: 1 mm either side of the centre (gap to the plateau edge ~0.45 mm = 2 VEGF decay lengths); was [2, 4] in the 6 mm domain, SPEC 2.3 had 0.8/5.2
 params.vasc.r0_vessel = 0.01;           % parent vessel radius [mm] [Assumed]
 params.vasc.p_sprout  = 0;              % maximum sprouting rate per vessel node [1/h]; 0 = angiogenesis off (Gate 1); Phase 2 runs: 0.02 (0.333e-3 /min) [Owen2009] Table 4
+params.vasc.l_node_ref = 0.02;          % parent-vessel length per node that p_sprout refers to [mm] (20 um, the default dy): parent nodes weigh dy/l_node_ref, so dx refinement keeps the rate per mm (researcher decision 2026-12-08)
 params.vasc.K_v       = 1e-2;           % VEGF half-saturation for sprouting [-] [Assumed — Phase Sweep Range]; during dormancy v << K_v, so only p_sprout/K_v matters: a Phase 3 phase-diagram axis (researcher decision 2026-12-01)
 params.vasc.v_thresh  = 0;              % VEGF threshold below which no sprout starts [-] (SPEC 2.4) [Assumed — 0: the saturating form of [Owen2009] Eq. (7) needs no threshold]
 params.vasc.d_notch   = 0.2;            % Delta-Notch exclusion radius around a sprout [mm] [Owen2009] R_ex = 5 sites x 40 um

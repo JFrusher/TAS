@@ -59,7 +59,10 @@ run('<the sweep script>.m')
   ones resume from their last checkpoint. Restarts do not count against the relaunch limit.
 - Do not edit `src/`, `config/` or `experiments/` while a sweep runs: a run refuses to record if that code changed.
 
-### The current queue (2026-12-07)
+### The current queue (2026-12-08)
+
+Run E4 first (researcher, 2026-12-08), then the k_reg and vascular ablation script. Keep `n_workers = 3` on a
+4-core PC.
 
 `experiments/run_windows_kreg_vascular.m` runs the approved k_reg sweep (runs 81–86) and the vascular ablations
 (60–62, 66–68, 72–80), 21 runs in all. Set `n_workers` on its first code line to your physical cores minus one,

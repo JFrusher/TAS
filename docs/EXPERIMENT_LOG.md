@@ -58,6 +58,10 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   `initiate_sprouts` (Eq. 7 of Owen 2009) draws p_sprout per node. At dx 10 µm there are twice as many candidate
   nodes per mm of parent, so the initiation rate per mm doubles until the Delta-Notch exclusion (d_notch 0.2 mm)
   limits it. If E4-3 fails, the remedy is to define p_sprout per unit vessel length, not to refine the grid.
+  **Decided (researcher, 2026-12-08, on Claude's recommendation): p_sprout is now a rate per 20 µm of parent vessel**
+  (`vasc.l_node_ref`, parent nodes weighted dy/l_node_ref), before E4 runs. At the default dy the weight is exactly 1:
+  a vascular simulation and the sprouting step give bitwise-identical results on the old and new code. So E4-3 now
+  tests the grid, not the node count.
 - **Uses of the result:** clears (or blocks) the defaults for every later sweep; the numerical error bars for
   chapter 3.
 - **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).
@@ -254,7 +258,7 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
-### 2026-12-08 — Map A, the switch against the gap and the sprouting rate: runs 166–225 (draft, not approved)
+### 2026-12-08 — Map A, the switch against the gap and the sprouting rate: runs 166–225
 - **run_id / git_commit:** filled in by the runner at launch. Sweep `mapA`; no code change. Vascular, default
   parameters except the parents and p_sprout, seeds 1–3, K_v = 0.01 fixed.
 
@@ -290,12 +294,12 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     the core at 4ℓ_V and 7ℓ_V).
 - **Uses of the result:** the RQ3 collapse figure and the regime map, and the gap for Map B.
 - **Preconditions:** the classifier thresholds are frozen first, from the baseline and all ablations, including the
-  vascular arm still to run (RESEARCH_PLAN 4.4). E4 must pass, or the default is refined first. The p_sprout-per-node
-  question raised on E4 changes nothing here (Map A keeps dx = 20 µm), but if p_sprout is redefined per unit length,
-  the levels are converted.
+  vascular arm still to run (RESEARCH_PLAN 4.4). E4 must pass, or the default is refined first. p_sprout is now a rate per
+  20 µm of parent (decision 2026-12-08); at dx = 20 µm that leaves the levels unchanged.
 - **Change vs. previous run:** x_parent and p_sprout as in the table (baseline 52–56 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-08.
+- **Author:** Claude (draft), 2026-12-08; hypothesis approved by Jacob Frusher 2026-12-08, as drafted. Windows queue
+  order (researcher, 2026-12-08): E4 first, then the k_reg and vascular ablation runs; Map A after both.
 - **Takeaway:** pending.
 
 ### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (revised 2026-12-03 after the baseline)

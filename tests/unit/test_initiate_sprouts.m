@@ -49,6 +49,8 @@ assert(isequaln(initiate_sprouts(vp, V, Z, q), vp));
 q = p; q.vasc.d_notch = 0; q.vasc.p_sprout = 0.3 / q.time.dt_bio; q.vasc.K_v = 0;   % P = 0.3 per node, no spacing
 rng(2, 'twister'); w = initiate_sprouts(vp, V, Z, q); k = numel(w.nodes.id) - n0;
 assert(abs(k - 0.3 * n0) < 5 * sqrt(n0 * 0.3 * 0.7));     % binomial: within 5 SD of the stated rate
+q2 = q; q2.vasc.l_node_ref = 2 * d.dy; rng(2, 'twister'); w = initiate_sprouts(vp, V, Z, q2); k = numel(w.nodes.id) - n0;
+assert(abs(k - 0.15 * n0) < 5 * sqrt(n0 * 0.15 * 0.85));   % parent nodes twice as dense per l_node_ref: half the rate per node
 rng(3, 'twister'); a = initiate_sprouts(vp, V, Z, q); rng(3, 'twister'); b = initiate_sprouts(vp, V, Z, q);
 assert(isequaln(a, b));                                     % deterministic for a given seed
 q.vasc.p_sprout = 1e6; rng(4, 'twister'); w = initiate_sprouts(vp, 0.5 * ones(d.Ny, d.Nx), Z, q);   % flat VEGF: random direction
