@@ -66,6 +66,9 @@ run('<the sweep script>.m')
 then `run('experiments/run_windows_kreg_vascular.m')`. Each run takes about an hour or more of one core; the vascular
 runs take longest.
 
+`experiments/run_windows_e4.m` runs E4, the convergence check (runs 145–165), which gates E5 and E6. Its dx 10 µm
+runs have four times the grid points and take several times longer than a default run.
+
 ## 5. Hand the results back
 
 When the sweep prints its `NEXT:` line:
