@@ -22,7 +22,8 @@ $\gammat$ delays the fingering: a tenfold rise lengthens the plateau from about 
 the size, the stability of the boundary sets the length. The avascular tumour of the final model does not
 finger. Once its necrotic front reaches the edge, it splits into two lobes, one on each parent vessel, and
 grows only along them (\cref{sec:stab-lobes}): there the layout of the oxygen sources, not the stability of
-the boundary, sets the shape.
+the boundary, sets the shape. With the parents out of reach it neither splits nor stalls: its viable shell
+thins, and it shrinks by 13--\SI{20}{\percent} in diameter before it regrows.
 
 \textbf{RQ3.} Angiogenesis restarts growth before the matched control on every seed in both models: 96 to
 \SI{576}{\hour} earlier in the 6~mm model however the restart is measured, and 252 to \SI{276}{\hour} earlier
@@ -123,9 +124,10 @@ The limitations follow mostly from the assumptions of \cref{sec:assumptions}.
         its \SI{8}{\milli\metre} domain: the closest cell stays 1.66--\SI{1.83}{\milli\metre} from it without
         vessels and 1.08--\SI{1.34}{\milli\metre} with them. The parent vessels still run the length of the
         domain, so the box sets how long they are.
-  \item \textbf{The gap of the regime map.} The gap levels were set against the plateau radius of the 6~mm
-        model. In the final model the edge reaches the parent vessels when the core forms, so the gap must be
-        redefined before the map is run (\cref{sec:regime-design}).
+  \item \textbf{The gap of the regime map.} The final model has no plateau edge to measure a gap from,
+        so the gap is measured from the radius at the reference time and the switch delay from that time
+        (\cref{sec:regime-design}). At the large gaps the controls shrink rather than hold, so the delay there
+        measures a switch out of a shrinking tumour, not out of a plateau.
   \item \textbf{Uniform cells} (\cref{ass:cells}). Every cell follows the same rules, so the model
         has no clonal selection, for instance of cells that tolerate hypoxia.
   \item \textbf{Replicates.} The 6~mm model has three seeds for most conditions and the final model five,
