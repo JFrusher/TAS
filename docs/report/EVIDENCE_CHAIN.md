@@ -669,8 +669,18 @@
       - So a wave is the necrosis of the cells only the sprouts were keeping alive. It plays out over about 60 h, not in
         one step. The first 12 h match the static count (7 865 deaths against 7 385 pushed below c_nec, plus about 900
         from apoptosis). The further 7 500 deaths over the next 48 h are not explained yet: the bed keeps regressing,
-        the rim keeps dividing (1 100–1 800 births per 12 h), or the tissue flow keeps moving cells. None of the three
-        has been tested;
+        the rim keeps dividing (1 100–1 800 births per 12 h), or the tissue flow keeps moving cells.
+        - Bed regression is refuted (Claude, 2026-12-07). A replay from the same snapshot with the bed frozen
+          (k_reg = 0 from 528 h, vessels kept) still collapses at 576 h, and 20 686 cells die over 576–648 h, against
+          22 150 in the matched replay with the bed decaying (7 % fewer). The frozen bed mainly adds births (26 518
+          against 18 882 over 528–672 h), so 27 976 cells are alive at 672 h against 19 100. Scratch `wave_dyn.m`,
+          mode `onfrozen`; one seed, so a difference of 7 % may be within what a different random stream could give.
+        - Births probably feed the second stage (Claude, 2026-12-07; one replay, confounded). With division off from
+          528 h (T_cycle = Inf, mode `onnobirth`), perfusion collapses at 612 h, not 576 h, with 22 567 live cells
+          against 30 823. In the first 12 h, 9 158 cells die. Over the next 24 h about 2 500 die above the background
+          of about 800 per 12 h, and then deaths return to background, against about 7 500 over 48 h with division
+          on. Two confounds: the later collapse, and 8 000 fewer live cells at collapse.
+        - Tissue flow remains untested;
     - at 1200 h, vascular: shed cells 25 / 177 / 104 / 208 / 68; cumulative births 187–228 k, necrotic
       transitions 135–146 k, lysed 112–126 k; edge modes A_2 0.12–0.18, A_3 0.025–0.13, A_4 0.14–0.24
       (avascular breakup modes in `docs/COOPTION_DORMANCY.md` §3);
@@ -1021,7 +1031,7 @@
   than the snapshots show, and the 6-run design (3 seeds per level) is restored.
 - **Change vs. previous run:** E_cell 1 → 0.5 or 2 kPa (run 69 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ## 2026-12-05 — Pruning threshold (E9): runs 137–142
@@ -1050,7 +1060,7 @@
 - **Uses of the result:** the robustness check of the boom-and-bust; decides Map C.
 - **Change vs. previous run:** wss_crit 0.833 → 0.3 or 0.1 Pa (52–54 otherwise; t_ref 408 h).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ## 2026-12-05 — Plateau length against surface tension, with the onset prediction (E6, E7): runs 120–136
@@ -1084,7 +1094,7 @@
   fate map (RESEARCH_PLAN 3.4).
 - **Change vs. previous run:** γ per level (69–71 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ## 2026-12-05 — Doubled apoptosis (E5b): runs 117–119
@@ -1110,7 +1120,7 @@
   balance at both ends.
 - **Change vs. previous run:** k_apo 2.89 × 10⁻³ → 5.78 × 10⁻³ /h (69–71 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ## 2026-12-05 — Plateau size predicted across O2 uptake and lysis (E5): runs 90–116
@@ -1159,6 +1169,8 @@
       ln k_lys; the fitted change across each axis (a factor of 4) must be under 5 %.
     - A point with a plateau on fewer than 2 of 3 seeds counts as a miss.
     - Refuted otherwise; the direction of the miss says which term is missing.
+    - The 10 % tolerance stands after A1's +8 % (researcher, 2026-12-07): a miss at the corners is a finding about
+      the balance, and the trend test says which term is missing.
   - **E5-2, rim width.** w within 10 % of the prediction at all 9 points (`measure_plateau_balance`, window from the
     plateau start to the earlier of its end and the fingering onset). Tests the O2 part on its own.
   - **E5-3, balance.** β within 25 % and b within 10 % of the prediction at all 9 points. Tests the birth–death part
@@ -1192,7 +1204,7 @@
   - At A3's size they raise the edge O2 by about 0.002. The reference point rerun at the new positions therefore
     also tests that 69–71, which fixed the calibration, can stand for it.
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
 ## 2026-12-05 — Convergence on the final model (E4): runs 145–165, to run before E5 and E6
@@ -1233,10 +1245,15 @@
     (RESEARCH_PLAN 1.4).
   - **Not predicted, reported:** runtime per level; core onset; births, deaths and lysis; the γ ordering check of
     RESEARCH_PLAN 1.4 waits for E6.
+- **Known before launch (Claude, 2026-12-07; the hypothesis is unchanged):** E4-3 is likely to fail for a modelling
+  reason, not a numerical one. `init_host_vessels` puts one parent node in every grid cell along y, and
+  `initiate_sprouts` (Eq. 7 of Owen 2009) draws p_sprout per node. At dx 10 µm there are twice as many candidate
+  nodes per mm of parent, so the initiation rate per mm doubles until the Delta-Notch exclusion (d_notch 0.2 mm)
+  limits it. If E4-3 fails, the remedy is to define p_sprout per unit vessel length, not to refine the grid.
 - **Uses of the result:** clears (or blocks) the defaults for every later sweep; the numerical error bars for
   chapter 3.
 - **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).
 - **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 

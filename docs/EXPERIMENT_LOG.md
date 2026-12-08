@@ -382,7 +382,9 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Takeaway:** pending.
 
 ### 2026-12-03 — Parents out of reach of the edge: runs 87–89
-- **run_id / git_commit:** filled in by the runner at launch. Sweep `parents_2mm`; no code change.
+- **run_id / git_commit:** 87 `20261208T002137Z_e040a21f`, 88 `20261208T002512Z_4c8e67c2`, 89
+  `20261208T001810Z_fe172055`; commit e8d7a56, whose src/, config/ and experiments/ are identical to d0cd0d0. Sweep
+  `parents_2mm`; no code change.
   Avascular (p_sprout = 0), seeds 1–3, default parameters except the parent positions:
   `vasc.x_parent` = [2, 6] mm, 2 mm from the centre instead of 1 mm.
 - **Why:** after the core forms, the baseline tumour grows only along the parents. The edge away from them stops
@@ -405,7 +407,31 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   levels of Map A.
 - **Change vs. previous run:** `vasc.x_parent` [3, 5] → [2, 6] mm, and `params.regime.t_ref_h` 288 → 408 h, which
   the simulation does not read (baseline 47–49 otherwise).
-- **Evidence:** pending.
+- **Evidence** (Claude draft, 2026-12-08; scratch `ev_parents.m`, same metrics as `analysis/evidence_ablations.m`):
+  - **P1, supported.** First N_anoxic > 50 at 408 / 396 / 420 h, all inside 310–449 h. Seed-matched baseline: 408 /
+    420 / 420 h.
+  - **P2, refuted.** The longest band-free stretch at |dR/dt| < 0.2 µm/h is 96 / 24 / 48 h (948–1044, 828–852,
+    1032–1080 h), all after the onset; none reaches 200 h. At 0.4 µm/h: 240 / 36 / 96 h. The registered gate
+    passes on no seed.
+  - **The ring is not favoured either.** The edge does not keep moving outward. The tumour shrinks after the core
+    forms, then regrows:
+    - D at 408 / 600 / 900 / 1200 h: 2.05 / 1.85 / 1.65 / 1.87, 2.04 / 1.83 / 1.78 / 2.12 and 2.07 / 1.83 / 1.75 /
+      1.79 mm.
+    - Live cells: about 12 000 at 408 h, 6 900–7 500 at 600 h and 3 500–4 300 at 900 h, then 5 200–9 100 at 1200 h.
+    - Neither A (a plateau) nor the ring (an edge that keeps moving on fresh bed) predicted a shrinking tumour. But
+      `docs/COOPTION_DORMANCY.md` Eq. (4) already implies it: the necrotic front follows the edge's position t*
+      earlier, when the edge grew fast, so it catches up with the slow edge and the viable shell thins. Whether the
+      thinning alone accounts for the loss of 8 000 live cells is untested.
+  - **Reported.** Fingering at 624 / 648 / 984 h. The edge does not reach the parents: the live cell nearest a
+    parent is 0.89–0.98 mm away at 480–672 h. By 1200 h it is 0.97 / 0.094 / 0.88 mm, with seed 2 regrowing
+    towards one. Classifier at t_ref 408 h: DORMANT_PLATEAU on all three (no restart). Shed cells 99 / 77 / 918.
+    Runtime 4956 / 5040 / 4872 s.
+  - **Map A levels (RESEARCH_PLAN 4.2), recomputed as planned.** VEGF along the centre line at 384–432 h:
+    v_edge = 0.114, ℓ_V = 0.217 mm (runs 47–51: 0.112, 0.217 mm). The p_sprout giving 2 / 5 / 10 / 20 expected sprouts
+    per 100 h at 2ℓ_V is 1.76 × 10⁻⁴ to 1.76 × 10⁻³ /h, within 2 % of the registered levels, which therefore stand.
+  - **Bearing on Map A.** With the parents beyond R(t*), the default avascular tumour has no dormant phase. At the
+    large gaps (4ℓ_V and 7ℓ_V) the controls will shrink rather than hold, so the switch delay cannot be measured
+    from a plateau start there. Map A's draft must define it from t_ref.
 - **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03.
 - **Takeaway:** pending.
 
@@ -521,8 +547,18 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
       - So a wave is the necrosis of the cells only the sprouts were keeping alive. It plays out over about 60 h, not in
         one step. The first 12 h match the static count (7 865 deaths against 7 385 pushed below c_nec, plus about 900
         from apoptosis). The further 7 500 deaths over the next 48 h are not explained yet: the bed keeps regressing,
-        the rim keeps dividing (1 100–1 800 births per 12 h), or the tissue flow keeps moving cells. None of the three
-        has been tested;
+        the rim keeps dividing (1 100–1 800 births per 12 h), or the tissue flow keeps moving cells.
+        - Bed regression is refuted (Claude, 2026-12-07). A replay from the same snapshot with the bed frozen
+          (k_reg = 0 from 528 h, vessels kept) still collapses at 576 h, and 20 686 cells die over 576–648 h, against
+          22 150 in the matched replay with the bed decaying (7 % fewer). The frozen bed mainly adds births (26 518
+          against 18 882 over 528–672 h), so 27 976 cells are alive at 672 h against 19 100. Scratch `wave_dyn.m`,
+          mode `onfrozen`; one seed, so a difference of 7 % may be within what a different random stream could give.
+        - Births probably feed the second stage (Claude, 2026-12-07; one replay, confounded). With division off from
+          528 h (T_cycle = Inf, mode `onnobirth`), perfusion collapses at 612 h, not 576 h, with 22 567 live cells
+          against 30 823. In the first 12 h, 9 158 cells die. Over the next 24 h about 2 500 die above the background
+          of about 800 per 12 h, and then deaths return to background, against about 7 500 over 48 h with division
+          on. Two confounds: the later collapse, and 8 000 fewer live cells at collapse.
+        - Tissue flow remains untested;
     - at 1200 h, vascular: shed cells 25 / 177 / 104 / 208 / 68; cumulative births 187–228 k, necrotic
       transitions 135–146 k, lysed 112–126 k; edge modes A_2 0.12–0.18, A_3 0.025–0.13, A_4 0.14–0.24
       (avascular breakup modes in `docs/COOPTION_DORMANCY.md` §3);

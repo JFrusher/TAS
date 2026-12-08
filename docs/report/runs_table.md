@@ -69,3 +69,6 @@
 | 63 | [`20261205T004205Z_59d1144b`](../../results/runs/20261205T004205Z_59d1144b/REPORT.md) | 2026-12-05T00:42:05Z | completed | b740e46 | false | 59d1144b | 2.336 | 1.313 | pending. |
 | 64 | [`20261205T004527Z_5ea0d797`](../../results/runs/20261205T004527Z_5ea0d797/REPORT.md) | 2026-12-05T00:45:27Z | completed | b740e46 | false | 5ea0d797 | 2.166 | 1.599 | pending. |
 | 65 | [`20261207T225042Z_ccbfcfa7`](../../results/runs/20261207T225042Z_ccbfcfa7/REPORT.md) | 2026-12-07T22:50:42Z | completed | e8d7a56 | false | ccbfcfa7 | 2.222 | 1.425 | pending. |
+| 20261208T001810Z_fe172055 | [`20261208T001810Z_fe172055`](../../results/runs/20261208T001810Z_fe172055/REPORT.md) | 2026-12-08T00:18:10Z | completed | e8d7a56 | false | fe172055 | 1.794 | 0.2537 |  |
+| 20261208T002137Z_e040a21f | [`20261208T002137Z_e040a21f`](../../results/runs/20261208T002137Z_e040a21f/REPORT.md) | 2026-12-08T00:21:37Z | completed | e8d7a56 | false | e040a21f | 1.865 | 0.5741 |  |
+| 20261208T002512Z_4c8e67c2 | [`20261208T002512Z_4c8e67c2`](../../results/runs/20261208T002512Z_4c8e67c2/REPORT.md) | 2026-12-08T00:25:12Z | completed | e8d7a56 | false | 4c8e67c2 | 2.125 | 0.4966 |  |
