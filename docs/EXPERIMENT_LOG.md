@@ -254,6 +254,50 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 - **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
 - **Takeaway:** pending.
 
+### 2026-12-08 — Map A, the switch against the gap and the sprouting rate: runs 166–225 (draft, not approved)
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `mapA`; no code change. Vascular, default
+  parameters except the parents and p_sprout, seeds 1–3, K_v = 0.01 fixed.
+
+  | Runs | Gap g (ℓ_V = 0.228 mm) | x_parent [mm] | p_sprout [1/h] |
+  |---|---|---|---|
+  | 166–177 | 1ℓ_V = 0.228 mm | [2.742, 5.258] | 1.8 × 10⁻⁴, 4.5 × 10⁻⁴, 9.0 × 10⁻⁴, 1.8 × 10⁻³ |
+  | 178–189 | 2ℓ_V = 0.456 mm | [2.514, 5.486] | same four |
+  | 190–201 | 4ℓ_V = 0.912 mm | [2.058, 5.942] | same four |
+  | 202–213 | 7ℓ_V = 1.596 mm | [1.374, 6.626] | same four |
+  | 214–225 | the four gaps | as above | 0 (avascular controls) |
+
+  The parents sit R_ref + g from the centre (x = 4 mm), with R_ref = 1.03 mm, the baseline radius at t_ref = 408 h
+  (RESEARCH_PLAN 4.3).
+- **Why:** RQ3 asks when angiogenesis ends the avascular phase and whether one variable collapses the switch.
+  RESEARCH_PLAN 4.2 registers E, the expected sprout rate, as that variable (researcher, 2026-12-07). The p_sprout
+  levels give 2, 5, 10 and 20 expected sprouts per 100 h at 2ℓ_V. They were computed on runs 47–51 and agree within 2 %
+  with runs 87–89.
+- **Changed from the plan, because of runs 87–89:** the plan measures the switch delay Δt_s from the start of the
+  plateau. At the default k_reg there is no plateau: with the parents beyond R(t*), the tumour shrinks after the core
+  forms (87–89, P2 refuted). Δt_s is therefore measured from t_ref:
+  Δt_s = t_restart − 408 h, with t_restart from `classify_switch_regime`.
+- **Hypothesis:**
+  - **MA-1, collapse.** For each run, E is computed from the controls: Σ over parent nodes of p_sprout·v/(K_v + v),
+    with v the seed-mean VEGF of that gap's control at 384–432 h, per 100 h. Over all runs that restart by 1200 h,
+    Δt_s against E falls on one curve, Δt_s = t_0 + A/E, with t_0 and A fitted across all points.
+    - Supported if that fit removes ≥ 80 % of the variance of Δt_s (RESEARCH_PLAN 4.4).
+    - The same test is reported against the plan's first variable, Π_VEGF·e^(−g/ℓ_V), which ignores saturation. It is
+      expected to remove less, because v/(K_v + v) is near 1 at 1ℓ_V.
+  - **MA-2, monotone switching.** The fraction of seeds that restart by 1200 h does not fall as E rises
+    (Spearman ρ ≥ 0 over the 16 points). Refuted by ρ < 0 with p < 0.05.
+  - **Not predicted, reported:** regime labels, number of crashes, first perfused sprout node inside the tumour,
+    whether t_0 matches the tip travel time g/u_tip, and the controls' own growth (from 87–89, expected to shrink after
+    the core at 4ℓ_V and 7ℓ_V).
+- **Uses of the result:** the RQ3 collapse figure and the regime map, and the gap for Map B.
+- **Preconditions:** the classifier thresholds are frozen first, from the baseline and all ablations, including the
+  vascular arm still to run (RESEARCH_PLAN 4.4). E4 must pass, or the default is refined first. The p_sprout-per-node
+  question raised on E4 changes nothing here (Map A keeps dx = 20 µm), but if p_sprout is redefined per unit length,
+  the levels are converted.
+- **Change vs. previous run:** x_parent and p_sprout as in the table (baseline 52–56 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-08.
+- **Takeaway:** pending.
+
 ### 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (revised 2026-12-03 after the baseline)
 - **Why revised:** baseline H1 failed (0 of 5 avascular seeds have a dormant window), so the plateau metrics that
   A1, A2 and A3 compared against do not exist, and the reference time that A5's restart needed was then undefined.
