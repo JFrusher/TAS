@@ -18,10 +18,10 @@ addpath(genpath(fullfile(root, 'src')), fullfile(root, 'config'), fullfile(root,
 p = small_test_params(); p.abm.R0 = 0.25;                 % ~570 cells: every 5-degree sector occupied
 tmp = tempname(); mkdir(fullfile(tmp, 'results', 'runs')); mkdir(fullfile(tmp, 'docs'));
 st = init_simulation_state(p); hist = compute_growth_metrics(st, p);
-snaps = struct('t', {}, 'cells', {}, 'c', {}, 'v', {}, 'host_bed', {});
+snaps = struct('t', {}, 'cells', {}, 'c', {}, 'v', {}, 'host_bed', {}, 'vessels', {});
 for k = 1:3
     st = step_simulation(st, p); hist(end + 1, 1) = compute_growth_metrics(st, p);
-    snaps(end + 1) = struct('t', st.t, 'cells', st.cells, 'c', st.fields.c, 'v', st.fields.v, 'host_bed', st.fields.host_bed);
+    snaps(end + 1) = struct('t', st.t, 'cells', st.cells, 'c', st.fields.c, 'v', st.fields.v, 'host_bed', st.fields.host_bed, 'vessels', st.vessels);
 end
 run = struct('outputs', {{'snapshots.mat'}}, 'runtime_sec', 1, 'hypothesis', 'pipeline smoke test', ...
              'metrics', struct('D_end_mm', 2 * hist(end).R_eff));

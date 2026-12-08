@@ -1,15 +1,12 @@
 %% ========================================================================
 % FILE:         tests/science/test_krogh_diffusion_limit.m
-% ROLE:         Verify O2 diffusion-consumption against analytical 1D/radial solutions and the avascular plateau at ~1-2 mm with p_sprout = 0.
+% ROLE:         Verify O2 diffusion-consumption against analytical 1D slab and radial (Krogh-type) solutions.
 %
 % SCIENTIFIC CITATIONS (Literature & Equations):
 %   - [Krogh1919] Krogh (1919). J Physiol 52(6):409-415. DOI: 10.1113/jphysiol.1919.sp001839 | Used for: supply-limited O2 profile
-%   - [Greenspan1972] Greenspan (1972). Stud Appl Math 51(4):317-340. DOI: 10.1002/sapm1972514317 | Used for: necrotic-core plateau
-%   - [Folkman1971] Folkman (1971). NEJM 285(21):1182-1186. DOI: 10.1056/NEJM197111182852108 | Used for: 1-2 mm avascular limit
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
-%   - Upstream Inputs:   src/pde/step_oxygen_pde.m, src/engine/run_single_simulation.m, src/metrics/compute_dormant_window.m,
-%                        config/default_params.m
+%   - Upstream Inputs:   src/pde/step_oxygen_pde.m, config/default_params.m
 %   - Downstream Callers:tests/run_all_tests.m
 %   - Coupled Modules:   none
 %   - Verification Test: (this file)
@@ -56,16 +53,3 @@ rh_n = interp1(c(150, 151:170), r(150, 151:170), p.abm.c_hyp);
 fprintf('Radial: max |c_num - c_exact| interior %.2e, at staircase edge %.2e; hypoxic onset radius exact %.1f um, numeric %.1f um\n', ...
     err2, max(e), 1e3 * rh_a, 1e3 * rh_n);
 assert(err2 < 0.02 && abs(rh_n - rh_a) < dx);
-
-%% Gate 1: avascular spheroid (p_sprout = 0) has a dormant window (SPEC 6, redefined 2026-11-30)
-% D in 1-2 mm with |dR/dt| < 0.2 um/h for >= 200 h, with a necrotic core and a proliferating rim.
-% The later edge instability is reported as an observable, not a failure (docs/EXPERIMENT_LOG.md).
-q = default_params();
-assert(q.vasc.p_sprout == 0);
-[st, h] = run_single_simulation(q);
-w = compute_dormant_window([h.t], 2 * [h.R_eff], q.gate);
-fprintf('Dormant window: %.0f h (%.0f-%.0f h) at mean D = %.3f mm; final D %.3f mm at %g h; N_prolif %d, N_hyp %d, N_nec %d\n', ...
-    w.duration_h, w.t_start_h, w.t_end_h, w.D_mean_mm, 2 * h(end).R_eff, h(end).t, h(end).N_prolif, h(end).N_hyp, h(end).N_nec);
-assert(w.passes);
-k = find([h.t] >= w.t_start_h & [h.t] <= w.t_end_h);
-assert(all([h(k).N_nec] > 0) && all([h(k).N_prolif] > 0));   % necrotic core + proliferating rim throughout

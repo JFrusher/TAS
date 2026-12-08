@@ -47,6 +47,7 @@ commit_all();
 %% Crashed run: error rethrown, crash record complete with partial data
 q = p; q.domain.Lx = 0.5; q.domain.Ly = 0.5; q.domain.Nx = 25; q.domain.Ny = 25;
 q.vasc.x_parent = [0.05 0.45]; q.abm.R0 = 0.15; q.abm.T_cycle = 1; q.time.t_end = 20;   % mechanics pushes cells out of the domain in the step to t = 3.5 h
+q.abm.K_cyc = 0; q.abm.k_apo = 0; q.pde.k_reg = Inf;   % pre-2026-12-02 cell rules: the O2-dependent cycle delays this crash to 4.5 h
 pause(1.1);                                                               % distinct second-resolution run_id
 try, run_snapshot_series('crashes', q, repo); error('x:noThrow', 'no throw');
 catch e, assert(strcmp(e.identifier, 'project_cells_to_grid:outside'), e.message); end
@@ -60,6 +61,7 @@ S = load(fullfile(d, 'crash_state.mat'));
 assert(S.results.history(end).t == 3 && isequal([S.results.snapshots.t], [1 2 3]) && S.results.final_state.t == 3);
 assert(all(S.results.final_state.cells.pos(:) > 0 & S.results.final_state.cells.pos(:) < 0.5));   % truly last good state
 assert(exist(fullfile(d, 'crash_state.mat.dvc'), 'file') == 2);
+assert(numel(dir(fullfile(repo, 'results', 'checkpoints', '*.mat'))) == 0);   % a crash deletes its checkpoint too
 rep = fileread(fullfile(d, 'REPORT.md'));
 assert(~isempty(strfind(rep, '| status | crashed |')) && ~isempty(strfind(rep, 'figures/shape_metrics.png')));
 nb = fileread(fullfile(repo, 'docs', 'NOTEBOOK.md'));

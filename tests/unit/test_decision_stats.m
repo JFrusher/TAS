@@ -7,7 +7,8 @@
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   analysis/{seed_stats, anova_oneway, decision_registry, plot_seed_replicates,
-%                        plot_gamma_dose_response, plot_fix_identity, plot_gamma_literature_range}.m
+%                        plot_gamma_dose_response, plot_fix_identity, plot_gamma_literature_range,
+%                        plot_angio_switch, plot_boom_bust}.m
 %   - Downstream Callers:tests/run_all_tests.m
 %   - Coupled Modules:   analysis/build_decision_evidence.m, analysis/summarize_run.m (run on recorded data by rebuild_run_records)
 %   - Verification Test: (this file)
@@ -44,7 +45,7 @@ end
 %% decision_registry: ids unique, kinds known, every run_id is a recorded run
 d = decision_registry();
 assert(numel(unique({d.id})) == numel(d));
-assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace'})));
+assert(all(ismember({d.kind}, {'seeds', 'grid', 'dose', 'identity', 'gamma_range', 'trace', 'rule_compare', 'angio_switch', 'boom_bust'})));
 ids = unique([d.runs]);
 assert(all(cellfun(@(id) exist(fullfile(root, 'results', 'runs', id, 'run_manifest.json'), 'file') == 2, ids)));
 
@@ -68,7 +69,40 @@ ps = small_test_params(); cl = struct('pos', [0.5 0.5; 0.52 0.5], 'state', uint8
 ev = plot_void_collapse(h, struct('t', {0, 12}, 'cells', {cl, cl}), ps, fullfile(out, 'v.png'));
 assert(ev.t_void == 5 && ev.void_mm2 == 1 && ev.void_next_mm2 == 0 && abs(ev.dA_closed + 0.1) < 1e-12);
 assert(ev.anoxic_before == 10 && ev.anoxic_peak == 100 && ev.t_anoxic_peak == 5.5 && ev.dN_nec == 50);
-for f = {'s', 'g', 'f', 'l', 'v'}
+h2 = h; for i = 1:n, h2(i).R_eff = 0.5; h2(i).A_enclosed = h2(i).A_closed; end
+for i = 1:n, h(i).R_eff = 0.5 + tt(i) / 100; end
+ec = plot_hole_rule_comparison(h, h2, {'a', 'b'}, fullfile(out, 'c.png'));
+assert(ec(1).max_void_drop_mm2 == 1 && ec(2).max_void_drop_mm2 == 0 && ec(1).max_nec_gain_12h == 50 && ec(2).max_nec_gain_12h == 50);
+assert(ec(1).hole_end_mm2 == 0 && abs(ec(1).D_end_mm - 1.4) < 1e-12 && ec(2).D_end_mm == 1);
+tq = 0:12:48; mk = @(c, np) struct('t', num2cell(tq), 'N_prolif', num2cell(c), 'N_hyp', num2cell(0 * c), 'N_nec', num2cell(0 * c), ...
+                                    'N_perfused_sprout_segments', num2cell(np));
+hc = mk([10 10 12 14 16], 0 * tq); ha = mk([10 10 16 30 40], [0 2 5 9 3]);   % t_ref 12 h: control never exceeds 1.5x = 15 until 48 h
+ea = plot_angio_switch({hc, hc}, {ha, hc}, {'c1', 'c2', 'a1', 'a2'}, 12, 1.5, fullfile(out, 'a.png'));
+assert(ea(1).restart_ctl_h == 48 && ea(1).restart_ang_h == 24 && ea(2).restart_ang_h == 48);
+e5 = plot_angio_switch(repmat({hc}, 1, 5), repmat({ha}, 1, 5), [arrayfun(@(i) sprintf('c%d', i), 1:5, 'uni', 0), arrayfun(@(i) sprintf('a%d', i), 1:5, 'uni', 0)], 12, 1.5, fullfile(out, 'a5.png'));
+assert(isequal([e5.restart_ang_h], 24 * ones(1, 5)) && isequal([e5.restart_ctl_h], 48 * ones(1, 5)));   % 5 seeds wrap to 2 blocks of 3
+ea = plot_angio_switch({hc}, {hc}, {'c', 'a'}, 12, 2, fullfile(out, 'a.png'));
+assert(isinf(ea.restart_ctl_h) && isinf(ea.restart_ang_h));                  % never restarts: Inf
+try
+    plot_angio_switch({hc}, {ha}, {'c', 'a'}, 6, 1.5, fullfile(out, 'x.png')); error('no error');
+catch err
+    assert(strcmp(err.identifier, 'plot_angio_switch:t_ref'));
+end
+% plot_boom_bust, by hand: cells = prolif + nec = [100 100 650 1570 50 100 100 80] at t = 0:12:84.
+% N_nec gains 600 (24 h) and 900 (36 h) > 500: one wave, onset 24 h. Falls > 10 %: 36->48 h (1570 -> 50) and 72->84 h
+% (100 -> 80): busts at 48 and 84 h, losses 1 - 50/1570 and 0.2, lags 24 and 60 h. Without necrosis (cells = prolif):
+% busts at 24, 48, 84 h and no wave, so every lag is NaN.
+tb = 0:12:84; pb = [100 100 50 70 50 100 100 80];
+hb = struct('t', num2cell(tb), 'N_prolif', num2cell(pb), 'N_hyp', num2cell(0 * tb), ...
+    'N_nec', num2cell([0 0 600 1500 0 0 0 0]), 'N_perfused_sprout_segments', num2cell(0 * tb));
+hb2 = hb; for j = 1:numel(hb2), hb2(j).N_nec = 0; end
+eb = plot_boom_bust({hb', hb2}, {'b1', 'b2'}, 500, 0.1, fullfile(out, 'b.png'));    % column history accepted
+assert(isequal(eb(1).wave_h, 24) && isequal(eb(1).bust_h, [48 84]) && isequal(eb(1).lag_h, [24 60]));
+assert(max(abs(eb(1).bust_loss - [1 - 50 / 1570, 0.2])) < 1e-12);
+assert(isempty(eb(2).wave_h) && isequal(eb(2).bust_h, [24 48 84]) && all(isnan(eb(2).lag_h)));
+e5 = plot_boom_bust(repmat({hb}, 1, 5), arrayfun(@(i) sprintf('b%d', i), 1:5, 'uni', 0), 500, 0.1, fullfile(out, 'b5.png'));   % 5 seeds wrap to 2 blocks of 3
+assert(isequal([e5.wave_h], 24 * ones(1, 5)));
+for f = {'s', 'g', 'f', 'l', 'v', 'c', 'a', 'b', 'a5', 'b5'}
     assert(exist(fullfile(out, [f{1} '.png']), 'file') == 2 && exist(fullfile(out, [f{1} '.pdf']), 'file') == 2);
 end
 rmdir(out, 's');

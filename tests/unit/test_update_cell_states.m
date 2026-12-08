@@ -28,7 +28,7 @@ cells.sigma = [0; 2 * a.sigma_arrest; 0; 0; 0; 0; 0];
 
 %% All branches in one update
 o = update_cell_states(cells, c, p);
-assert(o.state(1) == 1 && o.age(1) == 1 + dt);           % normoxic, unstressed: cycles
+assert(o.state(1) == 1 && abs(o.age(1) - (1 + dt)) < 1e-12);   % normoxic, unstressed: cycles
 assert(o.state(2) == 2 && o.age(2) == 1);                 % stress-arrested: frozen
 assert(o.state(3) == 2 && o.hyp_time(3) == 0);            % hypoxic, not anoxic
 assert(o.state(4) == 2 && o.hyp_time(4) == dt);           % anoxic: accumulates
@@ -40,3 +40,14 @@ assert(o.hyp_time(7) == 3 + dt && o.state(7) == 2);       % anoxic prolif -> hyp
 cells2 = cells; cells2.pos(4, :) = pos(5); cells2.hyp_time(4) = 4;
 o = update_cell_states(cells2, c, p);
 assert(o.hyp_time(4) == 0 && o.state(4) == 1);
+
+% O2-dependent cycle speed (RESEARCH_PLAN 1.2): c/(c+K_cyc), scaled to 1 at c_blood
+c3 = c; c3(1, 5) = 0.5;
+o = update_cell_states(cells, c3, p);
+K = a.K_cyc; assert(K > 0);
+assert(abs(o.age(1) - (1 + dt * (0.5 / (0.5 + K)) * (1 + K))) < 1e-12);   % half O2: slower cycle
+o = update_cell_states(cells, c, p);
+assert(abs(o.age(1) - (1 + dt)) < 1e-12);                                 % at c_blood: full speed
+q = p; q.abm.K_cyc = 0;
+o = update_cell_states(cells, c3, q);
+assert(o.age(1) == 1 + dt);                                               % K_cyc = 0: fixed T_cycle, exactly

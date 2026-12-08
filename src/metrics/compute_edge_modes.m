@@ -10,8 +10,10 @@ function [A, l_dom, R_mean] = compute_edge_modes(cells, n_modes)
 %
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   snapshot cells (pos [mm]) from experiments/run_snapshot_series.m
-%   - Downstream Callers:analysis/plot_edge_modes.m (via analysis/build_report_pack.m)
-%   - Coupled Modules:   src/metrics/compute_shape_metrics.m (same 72-sector edge radius)
+%   - Downstream Callers:analysis/plot_edge_modes.m (via analysis/build_report_pack.m), analysis/summarize_run.m,
+%                        src/metrics/compute_growth_metrics.m (history.edge_modes)
+%   - Coupled Modules:   src/metrics/compute_shape_metrics.m (same 72-sector edge radius),
+%                        analysis/compute_principal_axis.m (axis of the l = 2 shape)
 %   - Verification Test: tests/unit/test_compute_edge_modes.m
 %
 % INPUTS:       cells.pos [N x 2] mm; n_modes — highest mode returned (<= 35)
