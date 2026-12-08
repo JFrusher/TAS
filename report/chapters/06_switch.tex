@@ -1,0 +1,239 @@
+%% report/chapters/06_switch.tex
+%% RQ3. Sources: docs/report/decisions/DECISIONS.md (D11--D14), docs/report/review/restart_sensitivity.csv,
+%% docs/EXPERIMENT_LOG.md (final-model baseline), analysis/evidence_baseline_{switch,boom_bust}.m.
+\chapter{The angiogenic switch}
+\label{ch:switch}
+\label{sec:res-switch-section}
+When does angiogenesis restart growth, and what does the tumour do afterwards? This chapter compares runs
+with sprouting on against seed-matched avascular controls, first in the final model and then in the
+6~mm model, in which the mechanism behind what follows was traced, and sets out the map that will answer
+the question across parameters.
+
+\section{Angiogenesis restarts growth in the final model}
+\label{sec:switch-final}
+With sprouting on ($p_{\mathrm{sprout}} = \SI{0.02}{\per\hour}$), perfused sprouts reach the inside of the
+tumour at 240--\SI{288}{\hour} on all five seeds, before the necrotic core of the matched control has
+formed. Measured from the cell count with the reference at \SI{408}{\hour} (\cref{def:restart}),
+angiogenesis restarts growth at 516--\SI{528}{\hour} against 780--\SI{804}{\hour} in the control,
+252--\SI{276}{\hour} earlier on every seed (\cref{fig:d14}). The reference time was fixed after these runs,
+but the outcome does not depend on it: with any reference time from 288 to \SI{432}{\hour}, every
+angiogenesis run passes 1.5 times its reference count before its control. At \SI{432}{\hour} the vascular
+tumours hold 1.60--1.72 times the live cells of their controls, and at \SI{1200}{\hour} they are larger on
+every seed, $D = 3.93$--\SI{4.82}{\milli\metre} against 3.67--\SI{4.30}{\milli\metre}. In the final model,
+then, angiogenesis restarts growth on every seed, about \SI{260}{\hour} before the avascular tumour regrows
+along its parent vessels.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D14.pdf}
+  \caption[Angiogenesis against the matched control, final model]{Final model, five seeds, each a pair of
+    panels: total cells against time, angiogenesis (orange) against the seed-matched avascular control (blue),
+    with the restart (\cref{def:restart}, reference time \SI{408}{\hour}) marked (upper panel), and perfused
+    sprout segments in the angiogenesis run (lower panel). Legends give the run labels of
+    \cref{app:reproducibility}.}
+  \label{fig:d14}
+\end{figure}
+
+\section{Boom and bust in the final model}
+\label{sec:boom-bust-final}
+Does the boom and bust of the 6~mm model (\cref{sec:res-boom-bust}) survive in the final model, and does it
+follow the same chain? It does (\cref{fig:boom-bust-final}). The vascular runs crash one to three times each
+(\cref{def:crash}), and every one of the ten crashes comes 60 to \SI{108}{\hour} after the onset of a necrosis
+wave, the time it takes to lyse the starved cohort. Fourteen of the fifteen waves begin within
+\SI{48}{\hour} of a perfusion collapse, with the perfused sprout segments at 0 to 0.5 of their recent maximum;
+the exception begins \SI{12}{\hour} before the end of its run. The controls have neither: their largest gain
+in necrotic cells is 1\,174--1\,309 per sample and their largest fall in cells 4.8--\SI{5.9}{\percent}.
+
+Co-option gates the chain. Twelve of the sixteen perfusion collapses start a wave. The other four are the
+earliest, at 276--\SI{408}{\hour}, when 0, 0, 0 and 519 live cells stood on host bed below $h^{*}$
+(\cref{eq:hstar}): the co-opted bed still fed almost every cell, so losing the sprouts starved none. Once the
+bed under the tumour has decayed, the sprouts are the tumour's oxygen supply, and their collapse starves it.
+The busts can erase the advantage of angiogenesis for a while: one seed holds 1.02 and 0.96 times the live
+cells of its control at 576 and \SI{1200}{\hour}, inside a bust both times, where the others hold 1.46--2.52
+times. As in the 6~mm model, the chain rests on the pruning threshold (\cref{sec:res-boom-bust}).
+Once the co-opted bed has decayed, every crash of the final model follows the chain of the 6~mm model:
+perfusion collapse, necrosis wave, and the crash one lysis time later.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{boom_bust_baseline.pdf}
+  \caption[Boom and bust in the final model]{Final model with angiogenesis, five seeds, each a column of three
+    panels: total cells with each crash marked at the last sample before the fall (top), necrotic cells
+    (middle) and perfused sprout segments (bottom). Vertical lines mark the onset of each necrosis wave.}
+  \label{fig:boom-bust-final}
+\end{figure}
+
+\section{The mechanism in the 6~mm model}
+\label{sec:switch-6mm}
+The first angiogenesis runs, in the 6~mm model, show what gates the switch and trace the chain behind the
+busts.
+
+\subsection{The avascular control}
+\label{sec:res-control}
+The controls have sprouting off and the parent vessels \SI{1.0}{\milli\metre} from the centre,
+\SI{0.45}{\milli\metre} from the plateau edge (\cref{sec:dev-vessels}). They plateau for 288, 312 and
+\SI{192}{\hour} at $D = 1.117$, 1.113 and \SI{1.117}{\milli\metre}, the same as with the vessels far away
+(mean \SI{264}{\hour} against \SI{260}{\hour}; \cref{fig:d11}). The vessels' own oxygen therefore does not
+set the plateau.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D11.pdf}
+  \caption[Avascular control with the parent vessels moved]{Avascular control with the parent vessels at
+    $x = 2.0$ and \SI{4.0}{\milli\metre} and sprouting off, 6~mm model (runs 40--42, seeds 1--3): diameter against
+    time with the plateau marked, and plateau length per seed with the mean and 95\,\% \gls{ci}.}
+  \label{fig:d11}
+\end{figure}
+
+\subsection{Angiogenesis restarts growth}
+\label{sec:res-switch}
+With sprouting on ($p_{\mathrm{sprout}} = \SI{0.02}{\per\hour}$), perfused sprouts reach the
+inside of the tumour at 288, 528 and \SI{336}{\hour} on seeds 1--3, during the plateau of the matched
+controls. Up to then all six runs hold 3\,300--3\,700 cells at $D = 1.04$--\SI{1.11}{\milli\metre}.
+
+The restart is measured from the cell count (\cref{def:restart}): the first sample after a reference time at
+which the count exceeds a multiple of its value then. With the reference at \SI{288}{\hour} and a factor of
+1.5, angiogenesis restarts growth 492, 312 and \SI{360}{\hour} before the control (324, 516 and
+\SI{348}{\hour} against 816, 828 and \SI{708}{\hour}; \cref{fig:d12}). Both settings were chosen after the
+runs, so every combination of reference time 240, 288 and \SI{336}{\hour} and factor 1.25, 1.5 and 2 was
+checked: angiogenesis restarts first on all 27 seed--setting pairs, by 96 to \SI{576}{\hour} (median
+\SI{372}{\hour}). One run stopped at \SI{1061}{\hour} when the tumour, growing along the corridor between the
+parent vessels, reached the edge of the \SI{6}{\milli\metre} domain, which is why the final model uses
+\SI{8}{\milli\metre}.
+
+What gates the switch is distance. With the parent vessels seven \gls{vegf} decay lengths from the tumour no
+sprout formed; at two decay lengths sprouts formed on every seed. \Cref{fig:vessels} shows one switch in
+space: perfused sprouts enter the tumour, it nearly doubles, the sprouts are pruned and most of the new
+cells die, and a later network supports a larger tumour.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{vessel_snapshots.pdf}
+  \caption[Tumour and vessels through one switch]{6~mm model, run~45 (seed~3) at 336, 432, 480 and
+    \SI{816}{\hour}. At \SI{336}{\hour} perfused sprouts (red) enter the tumour; by \SI{432}{\hour} it has
+    grown from 4\,987 to 9\,448 cells; at \SI{480}{\hour} the sprout bridges have been pruned, the starved
+    cohort has died and been lysed, and 2\,855 cells remain; at \SI{816}{\hour} a new network supports a
+    much larger tumour.}
+  \label{fig:vessels}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D12.pdf}
+  \caption[Angiogenesis against the matched avascular control, 6~mm model]{6~mm model, three seeds
+    (runs 40--45): total cells against time, angiogenesis (orange) against the matched control (blue), with
+    the restart (\cref{def:restart}, reference time \SI{288}{\hour}) marked (top), and perfused sprout
+    segments in the angiogenesis run (bottom).}
+  \label{fig:d12}
+\end{figure}
+
+\subsection{Boom and bust}
+\label{sec:res-boom-bust}
+After the restart the vascular tumours do not grow steadily. They expand and then lose 17--57\,\% of their
+cells within a few samples, repeatedly (\cref{fig:d13}). All 11 crashes on the three seeds follow a necrosis
+wave (\cref{def:crash}), the first 60 to \SI{108}{\hour} after the wave begins (most often \SI{84}{\hour}, 5
+of 8), the others later losses from the same cohort. The lag is the time to lyse a dead cell,
+\SI{80}{\hour}.
+
+Deterministic replays of two of these runs show what starts each wave. A segment whose \gls{wss} stays below
+\SI{0.833}{\pascal} for \SI{66.7}{\hour} is pruned \parencite{Owen2009}, and no flowing sprout segment ever
+reaches that value (largest \SI{0.34}{\pascal}; parent vessels \SI{1.11}{\pascal}). The sprout network
+therefore falls apart (in one run from 514 to 11 sprout segments), oxygen delivery stops in the region it fed, the
+median cell oxygen falls from 0.35 to 0.02, and the starved cells die together. Reopening every closed
+segment or resetting every radius restores no flow, and raising the inlet pressure to \SI{45}{mmHg} still
+leaves 0 of 273 flowing sprouts above the threshold. Structural radius adaptation
+\parencite[Eqs.~1--3, 22]{Owen2009} widens the sprouts to a median \SI{25}{\micro\metre} but lowers their
+shear stress further, to 0.004--\SI{0.14}{\pascal}: a bridge carries a flow set by the rest of the network,
+so widening it lowers $\tau_w \propto Q/R^{3}$. Adaptation is left out of the time step.
+
+The boom and bust is therefore conditional on the pruning threshold. Taken from \textcite{Owen2009}, it
+lies above every shear stress the sprouts reach, so every sprout is eventually pruned; a threshold below the
+largest sprout stress, \SI{0.34}{\pascal}, would spare at least the strongest sprouts. \textcite{Owen2009} report the same pattern, ``periods of
+relative stagnation followed by sudden expansions in tumour size'', and in other models vessel collapse and
+regression likewise reshape perfusion: they can increase it \parencite{Welter2008}, and stressed vessels
+close inside the tumour while new ones encapsulate it \parencite{Macklin2009}.
+\TODO{Sweep the pruning threshold (0.1, 0.3 and \SI{0.833}{\pascal}) in the final model; report the sprout
+shear stresses and whether the crashes persist.}
+
+The network cycles with the tumour (\cref{fig:network}). Sprout length and the number of independent loops
+build up and collapse: one run carries \SI{227}{\milli\metre} of sprouts and 181 loops at \SI{480}{\hour}
+(\SI{48}{\milli\metre} of it perfused) and \SI{27}{\milli\metre} and 14 loops at \SI{576}{\hour}. Each network
+collapse comes before a fall in the cell count. In space (\cref{fig:kymograph}), each collapse opens a
+necrotic core (528--\SI{576}{\hour} in the same run, out to about \SI{0.8}{\milli\metre}) that is cleared at
+the next crash. In both versions of the model, then, angiogenesis restarts growth on every seed once perfused
+sprouts reach the tumour, and growth after the switch comes in booms and busts that follow the pruning of
+sprouts whose shear stress stays below the survival threshold.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D13.pdf}
+  \caption[Boom and bust after the angiogenic switch, 6~mm model]{6~mm model, runs 43--45 (columns): total cells with each
+    crash marked at the last sample before the fall (top), necrotic cells (middle) and perfused sprout
+    segments (bottom). Dotted lines mark the onset of each necrosis wave.}
+  \label{fig:d13}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{network.pdf}
+  \caption[Network growth and collapse]{6~mm model, runs 43--45, at every \SI{48}{\hour} snapshot: total cells,
+    sprout length (all, solid; perfused, dashed) and the number of independent loops $E - V + C$ (edges
+    minus nodes plus connected components; each anastomosis adds one).}
+  \label{fig:network}
+\end{figure}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{kymograph.pdf}
+  \caption[Kymograph of cell state]{Most numerous cell state at each distance from the centroid
+    (\SI{40}{\micro\metre} bins) and snapshot (\SI{48}{\hour}) for runs 43--45 of the 6~mm model. Black line: $\Reff$ of
+    the closed tumour mass.}
+  \label{fig:kymograph}
+\end{figure}
+
+\section{Mapping the switch}
+\label{sec:regime-design}
+\label{sec:res-regimes}
+The regime map asks which combination of transport, angiogenic drive and vessel mechanics decides
+whether a tumour stays at its plateau, switches briefly or breaks out. Each parameter set is reduced to three
+dimensionless groups:
+\begin{equation}
+  \mathrm{Da}_{\mathrm{O_2}} = \frac{k_{c}L_{0}^{2}}{\Dc} = \Bigl(\frac{L_{0}}{\ell}\Bigr)^{2}, \qquad
+  \Pi_{\mathrm{VEGF}} = \frac{p_{\mathrm{sprout}}}{K_{v}}\,\hat{v}_{\mathrm{par}}\,\Tcycle, \qquad
+  \Pi_{\sigma} = \frac{\sigarrest}{\sigma_{\mathrm{collapse}}},
+  \label{eq:groups}
+\end{equation}
+with $L_{0} = \SI{1}{\milli\metre}$ the scale of an avascular lesion \parencite{Folkman1971}. $\mathrm{Da}_{\mathrm{O_2}}$ compares
+oxygen consumption with diffusion over that size; at the defaults it is about 111, so oxygen cannot
+reach the core of a millimetre-sized tumour without vessels. $\Pi_{\mathrm{VEGF}}$ is the expected number
+of sprouts started per cell cycle at a parent vessel, with $\hat{v}_{\mathrm{par}}$ the steady \gls{vegf}
+at the parent vessels per unit secretion. Below saturation the sprouting rate of \cref{eq:sprout} depends
+on $p_{\mathrm{sprout}}$ and $K_{v}$ only through their ratio, which is why the ratio is the angiogenic
+axis. $\Pi_{\sigma}$ compares the stress that arrests cells with the stress that
+closes vessels; at the defaults it is about 1.8, so a vessel closes at a lower stress than the one
+that stops the cells around it dividing.
+
+\paragraph{Maps.} The first map varies the gap $g$ between the parent vessels and the tumour,
+$g/\ell_{\mathrm{VEGF}} \in \{1, 2, 4, 7\}$, and $p_{\mathrm{sprout}}/K_{v}$ at four levels, spanning 2 to about 20
+expected sprouts per \SI{100}{\hour} at $g = 2\ell_{\mathrm{VEGF}}$, with three seeds per point: 48 recorded
+runs of \SI{1200}{\hour}. The second varies $\sigma_{\mathrm{collapse}}$ (2, 3.3, 5 and \SI{8}{\kilo\pascal})
+against $p_{\mathrm{sprout}}/K_{v}$ at the gap where the first map shows switching: 36 runs, 12 of them shared
+with the first. The other groups stay at their defaults; $\gammat$, the branching rate and
+$\tau_{\mathrm{void}}$ are the next axes once the maps show where the boundaries lie.
+\TODO{Levels of $p_{\mathrm{sprout}}/K_{v}$; the value of $\hat{v}_{\mathrm{par}}$.}
+In the final model the edge reaches the parent vessels when the core forms (\cref{sec:cooption}), and
+with the parents out of reach the tumour shrinks instead of holding (\cref{sec:stab-lobes}), so there is no
+plateau edge to measure the gap from. The gap is therefore measured from $R_{\mathrm{ref}} = \SI{1.03}{\milli\metre}$,
+the radius at $t_{\mathrm{ref}} = \SI{408}{\hour}$, and the switch delay from $t_{\mathrm{ref}}$.
+
+\paragraph{Regimes.} Each run is assigned one of four regimes from its trajectory up to \SI{1200}{\hour},
+from the restart and crash rules (\cref{def:restart,def:crash}) and the reference count $N_{\mathrm{ref}}$, the
+total cell count at $t_{\mathrm{ref}}$:
+\begin{description}
+  \item[Dormant plateau] no perfused sprout and no restart.
+  \item[Avascular restart] no perfused sprout, but growth restarts.
+  \item[Aborted switch] perfused sprouts, but no restart, two or more crashes, or no more than
+        $2N_{\mathrm{ref}}$ cells at the end (boom and bust, \cref{def:crash}).
+  \item[Vascular breakout] perfused sprouts, a restart, more than $2N_{\mathrm{ref}}$ cells at the end and
+        at most one crash.
+\end{description}
+Size is measured by cell count rather than $\Reff$, which jumps when bays seal
+(\cref{sec:disc-limitations}). On the final-model runs of \cref{sec:switch-final}, every control is an
+avascular restart, here by the split along the parents (\cref{sec:stab-lobes}) rather than by fingering, and
+the five angiogenesis runs give one vascular breakout and four aborted switches. All ten end with 3.4 to 4.7
+times their reference count, so the end-size threshold separates none of them, and a single crash decides
+the label: one crash against two or three.
+\TODO{Settle the classifier thresholds with the ablation runs before the maps, then freeze them.}
+\TODO{Run both maps, classify each run and fit the growth exponent after the switch in each regime.}

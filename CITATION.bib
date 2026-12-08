@@ -173,3 +173,208 @@
   doi     = {10.1016/j.physa.2005.02.008},
   note    = {Used for: measured eta/sigma of cell aggregates, which sets the gamma_tension sweep range (docs/LITERATURE_NOTES.md)}
 }
+
+@article{Pries1994,
+  author  = {Pries, A. R. and Secomb, T. W. and Gessner, T. and Sperandio, M. B. and Gross, J. F. and Gaehtgens, P.},
+  title   = {Resistance to blood flow in microvessels in vivo},
+  journal = {Circulation Research},
+  year    = {1994},
+  volume  = {75},
+  number  = {5},
+  pages   = {904--915},
+  doi     = {10.1161/01.RES.75.5.904},
+  note    = {Used for: in vivo viscosity law, Eqs. (5), (9), (10); identical to [Owen2009] Eqs. (19)-(21) with D = 2R}
+}
+
+@article{Pries2001,
+  author  = {Pries, A. R. and Reglin, B. and Secomb, T. W.},
+  title   = {Structural adaptation of microvascular networks: functional roles of adaptive responses},
+  journal = {American Journal of Physiology-Heart and Circulatory Physiology},
+  year    = {2001},
+  volume  = {281},
+  number  = {3},
+  pages   = {H1015--H1025},
+  doi     = {10.1152/ajpheart.2001.281.3.H1015},
+  note    = {Read 2026-12-01. Structural adaptation of vessel radii (shear, pressure, metabolic stimuli); does not contain the viscosity law that [Owen2009] cites it for. Not used for viscosity (see [Pries1994]). Used for: WSS set point tau_e(P), Eq. p. H1017 = [Owen2009] Eq. (22) (src/vasculature/compute_wss_set_point.m).}
+}
+
+@article{Padera2004,
+  author  = {Padera, Timothy P. and Stoll, Brian R. and Tooredman, Jessica B. and Capen, Diane and di Tomaso, Emmanuelle and Jain, Rakesh K.},
+  title   = {Cancer cells compress intratumour vessels},
+  journal = {Nature},
+  year    = {2004},
+  volume  = {427},
+  number  = {6976},
+  pages   = {695},
+  doi     = {10.1038/427695a},
+  note    = {Used for: qualitative basis of solid-stress vessel collapse (no threshold value read)}
+}
+
+@article{Bull2020,
+  author  = {Bull, Joshua A. and Mech, Franziska and Quaiser, Tom and Waters, Sarah L. and Byrne, Helen M.},
+  title   = {Mathematical modelling reveals cellular dynamics within tumour spheroids},
+  journal = {PLoS Computational Biology},
+  year    = {2020},
+  volume  = {16},
+  number  = {8},
+  pages   = {e1007961},
+  doi     = {10.1371/journal.pcbi.1007961},
+  note    = {Used for: gradual necrotic volume loss, so enclosed voids close at a finite rate (tau_void in src/abm/apply_tissue_flow.m)}
+}
+
+% ---- Added 2026-12-02 (report review): each DOI checked against Crossref; content checked against the abstract (PubMed/Crossref).
+
+@article{Sutherland1988,
+  author  = {Sutherland, Robert M.},
+  title   = {Cell and Environment Interactions in Tumor Microregions: The Multicell Spheroid Model},
+  journal = {Science},
+  year    = {1988},
+  volume  = {240},
+  number  = {4849},
+  pages   = {177--184},
+  doi     = {10.1126/science.2451290}
+}
+
+@article{HanahanFolkman1996,
+  author  = {Hanahan, Douglas and Folkman, Judah},
+  title   = {Patterns and Emerging Mechanisms of the Angiogenic Switch during Tumorigenesis},
+  journal = {Cell},
+  year    = {1996},
+  volume  = {86},
+  number  = {3},
+  pages   = {353--364},
+  doi     = {10.1016/s0092-8674(00)80108-7}
+}
+
+@article{Holmgren1995,
+  author  = {Holmgren, Lars and O'Reilly, Michael S. and Folkman, Judah},
+  title   = {Dormancy of micrometastases: Balanced proliferation and apoptosis in the presence of angiogenesis suppression},
+  journal = {Nature Medicine},
+  year    = {1995},
+  volume  = {1},
+  number  = {2},
+  pages   = {149--153},
+  doi     = {10.1038/nm0295-149}
+}
+
+@article{Naumov2006,
+  author  = {Naumov, George N. and Bender, Elise and Zurakowski, David and Kang, Soo-Young and Sampson, David and Flynn, Evelyn and Watnick, Randolph S. and Straume, Oddbjorn and Akslen, Lars A. and Folkman, Judah and Almog, Nava},
+  title   = {A Model of Human Tumor Dormancy: An Angiogenic Switch From the Nonangiogenic Phenotype},
+  journal = {JNCI: Journal of the National Cancer Institute},
+  year    = {2006},
+  volume  = {98},
+  number  = {5},
+  pages   = {316--325},
+  doi     = {10.1093/jnci/djj068}
+}
+
+@article{Cristini2003,
+  author  = {Cristini, Vittorio and Lowengrub, John and Nie, Qing},
+  title   = {Nonlinear simulation of tumor growth},
+  journal = {Journal of Mathematical Biology},
+  year    = {2003},
+  volume  = {46},
+  number  = {3},
+  pages   = {191--224},
+  doi     = {10.1007/s00285-002-0174-6}
+}
+
+@article{Macklin2009,
+  author  = {Macklin, Paul and McDougall, Steven and Anderson, Alexander R. A. and Chaplain, Mark A. J. and Cristini, Vittorio and Lowengrub, John},
+  title   = {Multiscale modelling and nonlinear simulation of vascular tumour growth},
+  journal = {Journal of Mathematical Biology},
+  year    = {2009},
+  volume  = {58},
+  number  = {4-5},
+  pages   = {765--798},
+  doi     = {10.1007/s00285-008-0216-9}
+}
+
+@article{Shirinifard2009,
+  author  = {Shirinifard, Abbas and Gens, J. Scott and Zaitlen, Benjamin L. and Pop{\l}awski, Nikodem J. and Swat, Maciej and Glazier, James A.},
+  title   = {3D Multi-Cell Simulation of Tumor Growth and Angiogenesis},
+  journal = {PLoS ONE},
+  year    = {2009},
+  volume  = {4},
+  number  = {10},
+  pages   = {e7190},
+  doi     = {10.1371/journal.pone.0007190}
+}
+
+@article{BarthaRieger2006,
+  author  = {Bartha, K. and Rieger, H.},
+  title   = {Vascular network remodeling via vessel cooption, regression and growth in tumors},
+  journal = {Journal of Theoretical Biology},
+  year    = {2006},
+  volume  = {241},
+  number  = {4},
+  pages   = {903--918},
+  doi     = {10.1016/j.jtbi.2006.01.022}
+}
+
+@article{Welter2008,
+  author  = {Welter, M. and Bartha, K. and Rieger, H.},
+  title   = {Emergent vascular network inhomogeneities and resulting blood flow patterns in a growing tumor},
+  journal = {Journal of Theoretical Biology},
+  year    = {2008},
+  volume  = {250},
+  number  = {2},
+  pages   = {257--280},
+  doi     = {10.1016/j.jtbi.2007.09.031}
+}
+
+@article{Perfahl2011,
+  author  = {Perfahl, Holger and Byrne, Helen M. and Chen, Tingan and Estrella, Veronica and Alarc{\'o}n, Tom{\'a}s and Lapin, Alexei and Gatenby, Robert A. and Gillies, Robert J. and Lloyd, Mark C. and Maini, Philip K. and Reuss, Matthias and Owen, Markus R.},
+  title   = {Multiscale Modelling of Vascular Tumour Growth in 3D: The Roles of Domain Size and Boundary Conditions},
+  journal = {PLoS ONE},
+  year    = {2011},
+  volume  = {6},
+  number  = {4},
+  pages   = {e14790},
+  doi     = {10.1371/journal.pone.0014790}
+}
+
+@article{RejniakAnderson2011,
+  author  = {Rejniak, Katarzyna A. and Anderson, Alexander R. A.},
+  title   = {Hybrid models of tumor growth},
+  journal = {WIREs Systems Biology and Medicine},
+  year    = {2011},
+  volume  = {3},
+  number  = {1},
+  pages   = {115--125},
+  doi     = {10.1002/wsbm.102}
+}
+
+@article{Byrne2010,
+  author  = {Byrne, Helen M.},
+  title   = {Dissecting cancer through mathematics: from the cell to the animal model},
+  journal = {Nature Reviews Cancer},
+  year    = {2010},
+  volume  = {10},
+  number  = {3},
+  pages   = {221--230},
+  doi     = {10.1038/nrc2808}
+}
+
+@article{Grimes2014,
+  author  = {Grimes, David Robert and Kelly, Catherine and Bloch, Katarzyna and Partridge, Mike},
+  title   = {A method for estimating the oxygen consumption rate in multicellular tumour spheroids},
+  journal = {Journal of The Royal Society Interface},
+  year    = {2014},
+  volume  = {11},
+  number  = {92},
+  pages   = {20131124},
+  doi     = {10.1098/rsif.2013.1124}
+}
+
+@article{FolkmanHochberg1973,
+  author  = {Folkman, Judah and Hochberg, Mark},
+  title   = {Self-Regulation Of Growth In Three Dimensions},
+  journal = {The Journal of Experimental Medicine},
+  year    = {1973},
+  volume  = {138},
+  number  = {4},
+  pages   = {745--753},
+  doi     = {10.1084/jem.138.4.745}
+}
+

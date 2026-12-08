@@ -1,0 +1,157 @@
+%% report/chapters/05_stability.tex
+%% RQ2. Sources: docs/report/decisions/DECISIONS.md (D2), docs/report/review/plateau_sensitivity.csv.
+\chapter{How the plateau ends}
+\label{ch:stability}
+The avascular plateau of the 6~mm model is not permanent, and the tumour of the final model stalls only
+briefly when its core forms (\cref{sec:cooption}). What ends the stall without vessels, and what sets how
+long it lasts?
+
+\section{The boundary destabilises}
+\label{sec:stab-onset}
+In every avascular run of the 6~mm model the plateau ends the same way. The boundary develops bays and fingers, the
+proliferating rim lengthens with the perimeter, births outrun deaths (\cref{fig:balance}), and growth
+resumes along the fingers (\cref{fig:d9}). The tumour does not grow back as a disc. This is the behaviour
+\textcite{Cristini2003} predict for avascular tumours: the shape is governed by two dimensionless groups,
+one comparing mitosis with relaxation by cell mobility and adhesion, the other apoptosis with mitosis,
+and away from critical values of these groups the boundary is unstable and the tumour grows by
+fingering; well-vascularised tumours instead stay compact. The plateau is therefore a transient, quasi-steady
+state, not a stable dormancy.
+
+In the model the relaxing term is the tension--mobility coefficient $\gammat$, which moves cells down
+gradients of boundary curvature (\cref{sec:abm}) and flattens bays at a rate that grows with their
+curvature. Without it the boundary destabilises as soon as the necrotic core forms, and the tumour has no
+plateau at all.
+
+\section{Tension sets the plateau length, not its size}
+\label{sec:stab-gamma}
+\label{sec:res-gamma}
+The plateau lengthens with $\gammat$, far beyond seed-to-seed spread (\cref{fig:d2}). At three seeds per
+level it lasts \SI{288 \pm 24}{\hour} at $\gammat = \SI{3e-5}{\milli\metre\cubed\per\hour}$,
+\SI{540 \pm 52}{\hour} at \num{1e-4} and at least \SI{900 \pm 12}{\hour} at \num{3e-4}, where every plateau
+is still open at \SI{1200}{\hour} (one-way \gls{anova}, $F(2,6) = 246.4$, $p = \num{1.7e-6}$; open
+plateaus enter at their lower bound, which understates the effect). The fingering onset moves from
+\SI{384}{\hour} without tension to 544, 720 and beyond \SI{1200}{\hour}. The plateau diameter barely moves
+(1.10, 1.09 and \SI{1.08}{\milli\metre}): tension sets how long the tumour holds, not where it stops.
+
+The ordering does not depend on the measurement. The plateau end, which unlike its start does not drift
+with the rate threshold, falls at 540--\SI{672}{\hour} at $\gammat = \num{3e-5}$, 804--\SI{1032}{\hour} at
+\num{1e-4} and \SI{936}{\hour} to beyond \SI{1200}{\hour} at \num{3e-4}, at every threshold from 0.1 to
+\SI{0.4}{\micro\metre\per\hour} (\cref{fig:plateau-sensitivity}, right). Without tension there is no
+plateau at any threshold.
+
+This sweep was run on the first form of the 6~mm model, which closed a void left inside the tumour in a
+single step (the instant void sink, \cref{app:development}). The default $\gammat = \num{3e-5}$ was
+chosen from it as the smallest value that gives a plateau of about \SI{200}{\hour}, so the plateau length
+in \cref{ch:plateau} is calibrated, not predicted.
+\TODO{Rerun the sweep on the final model with $k_{\mathrm{reg}} = \infty$, if that restores the plateau:
+$\gammat \in \{0, \num{3e-5}, \num{1e-4}, \num{3e-4}\}$, five seeds each; replace \cref{fig:d2} and the
+numbers above, and report the plateau end at the three thresholds.}
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{D2.pdf}
+  \caption[Plateau length against $\gammat$]{Plateau length and fingering onset against $\gammat$ in the
+    first form of the 6~mm model (instant void sink), three seeds per level; triangles mark plateaus
+    still open at \SI{1200}{\hour}.}
+  \label{fig:d2}
+\end{figure}
+
+\section{A linear-stability estimate of the onset}
+\label{sec:stab-linear}
+This estimate concerns the plateau of the 6~mm model.
+\paragraph{The base state.} On a disc of radius $R$ the boundary pressure $\gammat\kappa = \gammat/R$ is
+uniform, so it moves no cell: the plateau radius and the necrotic core are set by oxygen, birth, death and
+lysis alone. This is why the plateau diameter barely moves with $\gammat$ (\cref{sec:stab-gamma}).
+
+\paragraph{Relaxation by tension.} Perturb the boundary to $r = R + \delta\cos l\theta$ with
+$\delta \ll R$. To first order its curvature is $\kappa = 1/R + \delta(l^{2}-1)\cos l\theta / R^{2}$, and the
+interior pressure that matches it is $P_{1} = \gammat\delta(l^{2}-1)(r/R)^{l}\cos l\theta / R^{2}$. Darcy
+flow, $\vec{u} = -\nabla P$, then moves the boundary at
+\begin{equation}
+  \frac{\mathrm{d}\delta}{\mathrm{d}t} = -\frac{\gammat\, l(l^{2}-1)}{R^{3}}\,\delta ,
+  \label{eq:stab-relax}
+\end{equation}
+the one-phase Hele-Shaw rate, which tends to $\gammat k^{3}$ with $k = l/R$ \parencite{Greenspan1976}. The
+model reproduces it for a single bump (\cref{app:verification}), but its smoothed curvature delivers only a
+fraction $f_l$ of the ideal rate. On the run grid at the plateau radius, $f_l$ falls from about 0.95 at
+$l = 2$ through 0.45 at $l = 6$ to 0.12 at $l = 13$, the same at perturbations of 20 and
+\SI{40}{\micro\metre}: the grid weakens tension on short waves, so it relaxes them roughly as $l^{2}$, not
+$l^{3}$.
+
+\paragraph{Growth rate and critical tension.} Call $a_l$ the rate at which the rim's birth, death and lysis
+drive mode $l$. It has no closed form for this model, so it is measured from runs at $\gammat = 0$. Because
+\cref{eq:stab-relax} is linear and the base state does not depend on $\gammat$, the two effects add:
+\begin{equation}
+  \sigma_l = a_l - f_l\,\gammat\,\frac{l(l^{2}-1)}{R^{3}} ,
+  \qquad
+  \gammat_{\mathrm{crit}} = \max_{l:\,a_l>0} \frac{a_l R^{3}}{f_l\, l(l^{2}-1)} .
+  \label{eq:stab-sigma}
+\end{equation}
+The plateau is linearly stable when $\gammat > \gammat_{\mathrm{crit}}$. Because tension
+damps short waves most, stronger tension should give fewer, wider fingers. At the default $\gammat$ and
+$R \approx \SI{0.55}{\milli\metre}$, with the measured $f_l$, tension relaxes mode 6 in about
+\SI{59}{\hour} and mode 3 in about \SI{300}{\hour}, against a cell-cycle rate of $\ln 2/T_{\mathrm{cycle}} = \SI{0.029}{\per\hour}$: tension
+and growth compete over exactly the modes the edge metric sees.
+
+\paragraph{Onset.} If mode $l$ has relative amplitude $\varepsilon_{0,l}$ when the core forms at
+$t_{\mathrm{core}}$ and then grows at $\sigma_l$, the boundary has fingered when some mode reaches
+$A_{\mathrm{on}} = 0.1$:
+\begin{equation}
+  t_{\mathrm{onset}} = t_{\mathrm{core}} + \min_{l:\,\sigma_l>0} \frac{\ln(A_{\mathrm{on}}/\varepsilon_{0,l})}{\sigma_l} .
+  \label{eq:stab-onset}
+\end{equation}
+The delay after $t_{\mathrm{core}}$ scales as $1/\sigma_{l^{*}}$, so it should diverge as $\gammat$
+approaches $\gammat_{\mathrm{crit}}$, consistent with the plateaus still open at \SI{1200}{\hour} at the
+largest $\gammat$.
+
+\paragraph{Test.} The estimate is tested without fitting the runs it predicts. The drive $a_l$ and
+amplitudes $\varepsilon_{0,l}$ come from the $\gammat = 0$ runs, fitted to $\ln A_l(t)$ over the
+\SI{96}{\hour} after the core forms; $f_l$ is measured at the plateau radius on the run grid; and
+\cref{eq:stab-sigma,eq:stab-onset} then predict the onset and the dominant mode at each $\gammat > 0$.
+\TODO{Fit $a_l$ from the $\gammat = 0$ runs of the rerun sweep and compare the predicted onsets and $l^{*}$
+with the measured ones.}
+
+\section{With co-option the tumour splits along the parent vessels}
+\label{sec:stab-lobes}
+How does the tumour of the final model grow again after its core forms, without vessels? Not by
+fingering. Once the necrotic front reaches the edge (\cref{sec:cooption}), cells survive only near another
+oxygen source, the two parent vessels \SI{1.0}{\milli\metre} either side of the centre, and the tumour splits
+into two lobes, one on each parent (\cref{fig:cooption}, bottom).
+
+The split is set by the geometry of the parents. The first edge mode to pass $A_{l} = 0.1$, at
+540--\SI{564}{\hour}, is $l = 2$ on four seeds and $l = 4$ on the fifth ($l = 2$ from \SI{624}{\hour}); $A_{2}$
+reaches 0.30--0.35 by \SI{720}{\hour}, while odd modes stay at or below 0.11. From 576 to \SI{720}{\hour} the
+long axis of the tumour lies within \ang{3.8} of the line joining the parents on all five seeds, with an
+elongation of 0.50--0.61, against 0.01--0.04 while it is round at \SI{432}{\hour}. In an isotropic setting a
+boundary instability would pick its axis at random from seed to seed, and the square grid could favour $x$
+or $y$ but not $x$ over $y$. The survivors sit on the parents: at \SI{672}{\hour}, 75--\SI{82}{\percent} of the
+proliferating cells lie within \SI{0.4}{\milli\metre} of a parent vessel, a strip that covers 54--\SI{57}{\percent}
+of the tumour area, where oxygen is two to three times the interior level.
+
+After the split the lobes grow only along the parents. From 576 to \SI{960}{\hour} the half-height of the
+tumour within \SI{0.3}{\milli\metre} of a parent grows from 0.61--0.70 to 1.43--\SI{1.57}{\milli\metre},
+2.1--\SI{2.4}{\micro\metre\per\hour} at each end, while midway between the parents it changes by $-0.06$ to
+\SI{+0.14}{\milli\metre}, and across the parents the lobes stop about \SI{1}{\milli\metre} beyond each
+(width 3.78--\SI{4.00}{\milli\metre} at \SI{960}{\hour}; 3.80--\SI{3.88}{\milli\metre} at \SI{1200}{\hour} on four
+seeds). The flanks stop although 73--\SI{79}{\percent} of the live cells more than \SI{0.6}{\milli\metre} from a
+parent stand on bed above $h^{*}$: fresh bed under an edge does not keep it moving. Since the parents run
+the length of the domain, the lobes keep lengthening, and $D$ reaches 3.67--\SI{4.30}{\milli\metre} at
+\SI{1200}{\hour}.
+\paragraph{With the parents out of reach.} If growth after the core needed only the parents, moving them out of
+reach should stop the edge everywhere near $D \approx \SI{2}{\milli\metre}$, as the flanks stop here, and give a
+plateau. Three runs with the parents \SI{2}{\milli\metre} either side of the centre test this (seeds 1--3; the
+edge is still \SI{0.9}{\milli\metre} from them when the core forms). The core forms at 396--\SI{420}{\hour},
+as on the same seeds with the parents at \SI{1}{\milli\metre} (408--\SI{420}{\hour}): the onset is set by the bed
+under the interior (\cref{eq:tstar}), not by the parents. But no plateau follows. The longest stretch with
+$|\dot R| < \SI{0.2}{\micro\metre\per\hour}$ lasts 24--\SI{96}{\hour}. Instead the tumour shrinks: $D$ falls from
+2.04--\SI{2.07}{\milli\metre} at \SI{408}{\hour} to 1.65--\SI{1.78}{\milli\metre} at \SI{900}{\hour}, and the live
+cells from about 12\,000 to 3\,500--4\,300. It then regrows to 1.79--\SI{2.12}{\milli\metre} by \SI{1200}{\hour},
+without reaching a parent. Neither alternative predicted this, but \cref{eq:front} implies it. The necrotic front
+lies where the edge stood $t^{*}$ earlier, when the edge was moving fast. Once the edge slows, the front catches
+up with it and the viable shell thins (\cref{sec:cooption}). Whether that thinning alone accounts for the loss
+of two thirds of the live cells is not yet tested. So, at the assumed regression rate, the avascular tumour of
+the final model has no dormant phase with the parents at either distance: a plateau needs the co-opted bed to be
+lost early (\cref{tab:ablation-plateau}).
+
+Without vessels, then, the plateau of the 6~mm model ends when its boundary fingers, at a time that the
+tension coefficient sets, while the tumour of the final model has no plateau to end: it splits along the parent vessels and grows
+along them, in a direction that their geometry sets, or, with the parents out of reach, shrinks and regrows.

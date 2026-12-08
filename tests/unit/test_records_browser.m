@@ -40,10 +40,12 @@ end
 rmdir(out, 's');
 
 %% Shared labels: manifest label > 'run X' in the hypothesis > single-run title letter > run_id
-e = struct('title', {'Grid test (runs K = a, L = b)', 'Thing (run Q)'}, 'run_ids', {{'id1', 'id2'}, {'id3'}})';
+e = struct('title', {'Grid test (runs K = a, L = b)', 'Thing (run Q)', 'Sweep: runs 52-53'}, 'text', {'', '', '- 52 `id6` (seed 1), 53 `id7`'}, ...
+           'run_ids', {{'id1', 'id2'}, {'id3'}, {'id6', 'id7'}})';
 assert(strcmp(run_label(struct('metrics', struct('label', 'run_B')), 'x', e), 'B'));
 assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Grid refinement run L (dx = 0.01)'), 'id2', e), 'L'));
 assert(strcmp(run_label(struct('metrics', struct()), 'id1', e), 'id1'));          % multi-run title not used
 assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Run 27 (seed 3, gamma 3e-4).'), 'id4', e), '27'));          % numeric labels after Z
 assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Run W (grid)'), 'id5', e), 'W'));
 assert(strcmp(run_label(struct('metrics', struct()), 'id3', e), 'Q'));
+assert(strcmp(run_label(struct('metrics', struct(), 'hypothesis', 'Sweep (runs 52-53)'), 'id7', e), '53'));   % label from the entry's run list

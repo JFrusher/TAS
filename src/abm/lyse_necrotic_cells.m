@@ -11,7 +11,7 @@ function [cells, lost] = lyse_necrotic_cells(cells, params)
 %   - Upstream Inputs:   src/abm/update_cell_states.m (state)
 %   - Downstream Callers:src/engine/step_simulation.m
 %   - Coupled Modules:   src/abm/apply_tissue_flow.m (moves cells into the freed area)
-%   - Verification Test: tests/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/unit/test_lyse_necrotic_cells.m
 %
 % INPUTS:       cells; params.abm (k_lys, r_min_frac, r_cell); params.time.dt_bio
 % OUTPUTS:      cells with necrotic radii shrunk and dissolved cells deleted;

@@ -1,0 +1,326 @@
+%% report/chapters/02_model.tex
+%% The final model only. Sources: SPEC.md §2-5, file headers in src/, config/default_params.m.
+%% Code files per equation: Appendix D. Development history: Appendix B.
+\chapter{The model}
+\label{ch:methods}
+
+\section{Model overview}
+\label{sec:model-overview}
+The model couples three layers on one two-dimensional domain: a continuum layer of oxygen and
+VEGF fields (\cref{sec:oxygen,sec:vegf}), a cell layer in which every tumour cell is an agent with its
+own position, size, state and stress (\cref{sec:abm}), and a vascular layer of host vessels
+(\cref{sec:vasculature}). Tissue-scale motion is added by an incompressible tissue flow
+(\cref{sec:tissue-flow}).
+
+The layers are advanced by operator splitting with one biological step $\dtbio$: the vascular network is updated from the previous step's
+\gls{vegf} field and cell stress (\cref{sec:vasculature}); the cells are projected onto the grid; the host bed
+decays where the tumour covers it; oxygen and VEGF are solved from the current cells; cell
+states are updated; viable cells die by apoptosis; cells divide; necrotic cells lyse; the tissue flow closes
+the freed area; and contact mechanics relaxes overlaps. The stress field used by the state rules therefore lags the
+mechanics by one step. \Cref{ch:numerics} gives the solvers and checks.
+\Cref{fig:architecture} shows what each layer passes to the others.
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+      layer/.style={draw, rounded corners, thick, align=center, minimum width=4.2cm, minimum height=1.5cm, font=\small},
+      lab/.style={font=\footnotesize, align=center},
+      >={Stealth[length=2.2mm]}]
+    \node[layer]  (pde)  at (0, 0)      {Continuum layer\\ oxygen $\Oxy$, VEGF $\Vegf$\\ (grid, \cref{sec:oxygen,sec:vegf})};
+    \node[layer]   (abm)  at (-4.2, -3.6) {Cell layer\\ agents: state, size, stress\\ (\cref{sec:abm,sec:tissue-flow})};
+    \node[layer] (vas) at (4.2, -3.6)  {Vascular layer\\ graph: radius, flow, timers\\ (\cref{sec:vasculature})};
+    \draw[->, thick] ([xshift=-6mm]pde.south west) -- node[lab, left, xshift=-1mm] {$\Oxy$ sets\\ cell state} ([xshift=-6mm]abm.north);
+    \draw[->, thick] ([xshift=6mm]abm.north) -- node[lab, right, xshift=1mm, yshift=-2mm] {uptake,\\ VEGF secretion} ([xshift=6mm]pde.south west);
+    \draw[->, thick] ([xshift=-6mm]vas.north) -- node[lab, left, xshift=-1mm, yshift=-2mm] {O$_2$ supply and\\ VEGF uptake} ([xshift=-6mm]pde.south east);
+    \draw[->, thick] ([xshift=6mm]pde.south east) -- node[lab, right, xshift=1mm] {$\grad\Vegf$ drives\\ sprouts, tips} ([xshift=6mm]vas.north);
+    \draw[->, thick] (abm.east) -- node[lab, above] {stress collapses vessels} node[lab, below] {footprint regresses host bed} (vas.west);
+  \end{tikzpicture}
+  \caption[Model architecture]{The three layers and what they exchange each step. The continuum fields
+    are solved from the current cells and perfused vessels; cells read oxygen and stress; vessels read
+    the \gls{vegf} gradient and the cell stress.}
+  \label{fig:architecture}
+\end{figure}
+
+\section{Model assumptions}
+\label{sec:assumptions}
+The model rests on the following assumptions; \cref{sec:disc-limitations} discusses what each one
+costs.
+\begin{assumption}[Two-dimensional tissue]
+  \label{ass:2d}
+  The tissue is a thin slice: cells, fields and vessels live in one plane, and the third dimension
+  enters only through the parameters.
+\end{assumption}
+\begin{assumption}[Quasi-steady oxygen]
+  \label{ass:o2-steady}
+  Oxygen reaches steady state within each step, since it relaxes in about \SI{4.5}{\second} against a
+  step of \SI{0.5}{\hour} (\cref{sec:oxygen}).
+\end{assumption}
+\begin{assumption}[Uniform cells]
+  \label{ass:cells}
+  All tumour cells share one parameter set. A cell's state depends only on the oxygen in its pixel,
+  its own compressive stress and its anoxia timer, apart from apoptosis at a constant rate; there is no
+  genetic or epigenetic heterogeneity.
+\end{assumption}
+\begin{assumption}[Tissue as a viscous liquid]
+  \label{ass:tissue}
+  On time scales of hours the tumour body behaves as an incompressible liquid with a surface tension:
+  area freed by necrosis is closed by Darcy flow, and enclosed voids close at the rate of necrotic
+  dissolution (\cref{sec:tissue-flow}).
+\end{assumption}
+\begin{assumption}[Oxygen delivery by flow]
+  \label{ass:o2-flow}
+  A vessel segment releases oxygen only while it carries flow, in proportion to its radius, and
+  haematocrit is the same in every flowing segment.
+\end{assumption}
+\begin{assumption}[Host tissue]
+  \label{ass:host}
+  The host capillary bed, a vascular bed perpendicular to the plane, supplies oxygen everywhere. The
+  tumour co-opts it: under the tumour footprint the bed keeps supplying oxygen but regresses irreversibly
+  at a constant rate. The two parent vessels are fixed, with pressures of \SI{25}{mmHg} and
+  \SI{15}{mmHg} held at their ends.
+\end{assumption}
+\begin{assumption}[Stress scale]
+  \label{ass:stress}
+  Cell stress is the summed overlap strain times an assumed cell modulus. The thresholds for growth arrest
+  and vessel collapse are measured stresses, so comparing them with this read-out assumes the modulus.
+\end{assumption}
+\begin{assumption}[Parameters]
+  \label{ass:params}
+  Where no measurement exists, a rate or threshold is assumed and labelled as such in
+  \cref{app:parameters}; this includes the three rates that the final model adds, of apoptosis, of the
+  oxygen-dependent cell cycle and of host-bed regression. Two values were calibrated to behaviour in the
+  6~mm model (\cref{sec:domain}): the lysis rate $k_{\mathrm{lys}}$, to an avascular plateau between 1 and
+  \SI{2}{\milli\metre}, and the default $\gammat$, to a plateau of at least \SI{200}{\hour}. The final model
+  keeps both. A plateau of the 6~mm model is therefore a consistency check, not a prediction;
+  \cref{ch:plateau,ch:stability} vary them.
+\end{assumption}
+
+\section{Spatial domain and discretisation}
+\label{sec:domain}
+The domain is an \SI{8}{\milli\metre} square, discretised into $400 \times 400$ square pixels of side
+$\dx = \SI{20}{\micro\metre}$, about one cell diameter. Diffusion uses a cell-centred
+finite-volume Laplacian with zero-flux walls imposed through ghost cells \parencite{LeVeque2007},
+whose column sums are exactly zero, so the discrete operator conserves mass
+(\cref{eq:code-laplacian}). The biological step is
+$\dtbio = \SI{0.5}{\hour}$ and runs last \SI{1200}{\hour} (50~days). Two parent host vessels run
+vertically at $x = 3.0$ and \SI{5.0}{\milli\metre}, \SI{1.0}{\milli\metre} either side of the centre
+(\paramref{vasc.x_parent}); the tumour starts as a disc of radius \SI{0.15}{\milli\metre} at the centre
+(\cref{fig:fields}).
+
+\paragraph{The 6~mm model.} Several results come from an earlier version of the model, called the 6~mm
+model below. Its domain was a \SI{6}{\milli\metre} square of $300 \times 300$ pixels, with the parent vessels
+first \SI{2.2}{\milli\metre} and then, as in the final model, \SI{1.0}{\milli\metre} from the centre
+(\cref{sec:dev-vessels}). It lacked five mechanisms of the final model: the host bed under the tumour
+regressed at once instead of being co-opted, vessels supplied oxygen whatever their radius, only perfused
+vessels took up \gls{vegf}, viable cells did not die by apoptosis, and the cell cycle had a fixed length.
+Its first form also closed voids inside the tumour in a single step (\cref{sec:void-rule-history}). The
+domain was enlarged when a vascular tumour reached its edge (\cref{sec:res-switch}).
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{domain_fields.pdf}
+  \caption[Geometry and fields]{Geometry and fields of the final model with angiogenesis (one seed) at
+    \SI{432}{\hour}. The parent vessels run vertically at $x = 3.0$ and \SI{5.0}{\milli\metre}, with
+    pressure falling from \SI{25}{mmHg} at $y = 0$ to \SI{15}{mmHg} at $y = \SI{8}{\milli\metre}$; white
+    lines are perfused vessels, here also a tangle of perfused sprouts inside the tumour. Left: oxygen,
+    depleted inside the tumour. Right: \gls{vegf}, secreted by hypoxic cells and decaying within about
+    \SI{0.23}{\milli\metre}.}
+  \label{fig:fields}
+\end{figure}
+
+\section{Oxygen transport}
+\label{sec:oxygen}
+Oxygen relaxes on a time scale far below $\dtbio$, so it is solved at quasi-steady state:
+\begin{equation}
+  -\Dc\lap\Oxy + (U + \mathcal{P})\,\Oxy = \mathcal{P}\,\cblood,
+  \qquad U = k_{c}\,\phiv + \lambda_{H}\,H,
+  \qquad \mathcal{P} = P_{c}\,w_{v} + P_{H}\,H,
+  \label{eq:oxygen}
+\end{equation}
+where $H$ is the host capillary bed (\gls{host-bed}), 1 where intact and decaying under the tumour
+(\cref{sec:vasculature}), and $w_{v}$ is the vessel supply map: in a pixel holding a node of a flowing
+segment, the largest radius ratio $r/r_{0}$ of the flowing segments that meet there, and 0 elsewhere
+(\cref{sec:vasculature}). Symbols: \cref{sec:symbols-master}; discrete form: \cref{eq:code-oxygen}.
+Oxygen relaxes over its diffusion length $\ell = \sqrt{\Dc/k_{c}} \approx \SI{95}{\micro\metre}$ in
+$\ell^{2}/\Dc = 1/k_{c} \approx \SI{4.5}{\second}$, about 400 times shorter than $\dtbio$, so the field is
+at steady state for the cells at every step. Parameter values and sources are in \cref{app:parameters}.
+
+\section{VEGF transport}
+\label{sec:vegf}
+VEGF is advanced with backward Euler, which is unconditionally stable and preserves non-negativity:
+\begin{equation}
+  \pd{\Vegf}{t} = \Dv\lap\Vegf + k_{s}\,\phihyp\,\rho(\Oxy) - \bigl(k_{v}\,w_{e} + \lambda_{v}\bigr)\Vegf,
+  \qquad \rho(\Oxy) = \min\Bigl(\max\Bigl(\tfrac{\chyp - \Oxy}{\chyp - \cnec}, 0\Bigr), 1\Bigr),
+  \label{eq:vegf}
+\end{equation}
+where $w_{e}$ is the map of $w_{v}$ taken over every vessel segment, flowing or not
+(\cref{sec:vasculature}).
+
+\section{Tumour cell agent-based model}
+\label{sec:abm}
+\subsection{Phenotype rules}
+Each cell is proliferating, hypoxic (quiescent or stress-arrested) or necrotic
+(\cref{eq:code-states}). A live cell proliferates while the oxygen
+in its pixel is at least $\chyp = 0.25$ of vessel oxygen (about \SI{10}{\mmHg},
+\cite{HockelVaupel2001}) and its compressive stress is below $\sigarrest = \SI{6}{\kilo\pascal}$, the lower
+end of the stresses that arrest spheroid growth \parencite{Helmlinger1997}; otherwise it is hypoxic and its
+cycle pauses. A cell dies (becomes necrotic) after $\Tnec = \SI{6}{\hour}$ of continuous anoxia,
+$\Oxy < \cnec = 0.05$ (about \SI{2}{\mmHg}); the anoxia timer resets whenever oxygen recovers.
+Viable cells, proliferating or hypoxic, also die by apoptosis at a constant rate
+$k_{\mathrm{apo}} = 0.1\ln 2/\Tcycle \approx \SI{2.9e-3}{\per\hour}$, a tenth of the division rate at full
+oxygen. The value is assumed; that apoptosis balances proliferation in dormant micrometastases
+\parencite{Holmgren1995} motivates the term, not its size. An apoptotic cell becomes necrotic and is lysed
+like any other.
+\subsection{Division and necrotic lysis}
+A proliferating cell's cycle age $a$ advances at the rate
+\begin{equation}
+  \frac{\dd a}{\dd t} = \frac{\Oxy}{\Oxy + K_{\mathrm{cyc}}}\,\frac{\cblood + K_{\mathrm{cyc}}}{\cblood},
+  \label{eq:cycle}
+\end{equation}
+which is 1 at vessel oxygen and falls with oxygen. With $K_{\mathrm{cyc}} = \chyp = 0.25$ (assumed) the
+cycle lasts $\Tcycle = \SI{24}{\hour}$ at vessel oxygen and \SI{38}{\hour} at the hypoxic threshold. The cell
+divides once its cycle age reaches $\Tcycle$, into two daughters of
+radius $\rcell = \SI{10}{\micro\metre}$ placed half a radius either side of the mother along a random
+direction (\cref{eq:code-division}). Initial ages are uniform over one cycle, so divisions are not
+synchronised. Necrotic cells shrink so that their area decays at rate $k_{\mathrm{lys}} = \SI{0.03}{\per\hour}$
+and are removed below \SI{30}{\percent} of $\rcell$, which takes $\tau_{\mathrm{clear}} =
+2\ln(1/0.3)/k_{\mathrm{lys}} \approx \SI{80}{\hour}$ (\cref{eq:code-lysis}). The value of $k_{\mathrm{lys}}$ is
+calibrated: it was chosen so that the avascular tumour of the 6~mm model plateaus between 1 and
+\SI{2}{\milli\metre} (\cref{ass:params}). The area that lysis frees each step drives the tissue flow of
+\cref{sec:tissue-flow}.
+\subsection{Cell mechanics}
+Cells interact through centre-based contact mechanics of the form used by \textcite{Drasdo2005}
+(\cref{eq:code-mech}). Overlapping pairs are pushed apart by a
+repulsion that stiffens as the overlap grows; pairs within \SI{10}{\percent} of contact attract weakly
+(adhesion at 0.2 of the repulsion strength). Overlaps are relaxed in ten iterations per step. Each
+cell's compressive stress is its summed overlap strain times a cell modulus of \SI{1}{\kilo\pascal}
+(\cref{eq:code-stress}); this stress enters the proliferation rule above and the vessel collapse rule
+below. The modulus is assumed, so stresses are in units of an assumed scale (\cref{ass:stress}).
+
+\section{Tissue flow and surface tension}
+\label{sec:tissue-flow}
+Necrotic lysis frees area inside the tumour. Following the continuum picture of
+\textcite{Greenspan1972, Greenspan1976}, this volume loss draws the surrounding tissue inward through an
+incompressible Darcy flow, and the balance between rim proliferation and this inward flow is what holds
+the tumour at a steady size \parencite[see also][]{Bull2020}. Each step solves
+\begin{equation}
+  \vect{u}\,\dtbio = -\grad \Phi, \qquad \lap \Phi = q \ \text{in the tumour}, \qquad \Phi = \gammat\,\dtbio\,\kappa \ \text{on its boundary},
+  \label{eq:darcy}
+\end{equation}
+with $\Phi$ a displacement potential and $\kappa$ the smoothed boundary curvature (discrete form:
+\cref{eq:code-flow}). The sink density $q$ has two parts: the area freed by lysis in each pixel, and
+enclosed voids (tumour area not covered by cells and not connected to the exterior), which close at a
+finite rate,
+\begin{equation}
+  q = \frac{1}{\dx^{2}}\sum_{i \in \text{pixel}} \Delta A_{i} \; + \; \min\!\Bigl(1, \frac{\dtbio}{\tau_{\mathrm{void}}}\Bigr)\,[\text{void}],
+  \qquad \tau_{\mathrm{void}} = 1/k_{\mathrm{lys}} \approx \SI{33}{\hour}.
+  \label{eq:void-sink}
+\end{equation}
+Necrotic volume is lost gradually rather than instantly: in the spheroid model of \textcite{Bull2020} a
+necrotic cell keeps occupying space while it shrinks over an assumed \SI{48}{\hour}. Here voids close on
+the same time scale as necrotic debris dissolves; $\tau_{\mathrm{void}}$ is a sweep parameter
+(\SIrange{24}{72}{\hour}). Lysis on a pixel open to the exterior frees area at the free boundary, which
+recedes by itself and drives no interior flow.
+
+The boundary pressure is the Laplace--Young term $\gammat\kappa$: tissue behaves as a liquid with a
+surface tension on long time scales \parencite{Mombach2005}. The coefficient $\gammat$ is a surface
+tension multiplied by a tissue mobility, with units of \si{\milli\metre\cubed\per\hour}; it is called
+the tension--mobility coefficient below. It is mapped to measured aggregate rounding through
+$\gammat = (\sigma/\eta)R^{2}/6$ at the plateau radius, which places the neural-retina value at
+\SI{1.8e-4}{\milli\metre\cubed\per\hour}. The default, \SI{3e-5}{\milli\metre\cubed\per\hour}, is a
+calibration: the smallest tested value that holds a plateau of the 6~mm model for at least
+\SI{200}{\hour} (\cref{ch:stability} varies it). The explicit
+step is stable below $\gammat_{\max} = \ell_{s}^{3}\e^{3/2}/(3^{3/2}\dtbio) \approx \SI{3.7e-4}{\milli\metre\cubed\per\hour}$
+(\cref{eq:code-gamma-max}).
+
+\paragraph{Detached cells.} The flow acts on the main body only: a cell that breaks off the boundary
+moves by contact mechanics alone. Without this rule the flow solve fails once cells detach; with it,
+trajectories are unchanged up to the first detachment (\cref{app:development}).
+
+\section{Vascular network}
+\label{sec:vasculature}
+The vessels are a graph of nodes (positions) joined by straight segments, each with an unstressed
+radius $r_{0}$, an effective radius $r$, a flow $Q$ and a pruning timer. Two parent vessels of radius
+$r_{0} = \SI{10}{\micro\metre}$ run the height of the domain at $x = 3.0$ and \SI{5.0}{\milli\metre}. At the start of each step the network is advanced in
+a fixed order: stress collapse, flow, pruning, sprout
+initiation, branching, tip migration, anastomosis and segment ageing.
+
+\paragraph{Sprouting.} A perfused node that is not a tip starts a sprout with probability
+\begin{equation}
+  P_{\mathrm{sprout}} = \dtbio\, p_{\mathrm{sprout}}\, \frac{\Vegf}{K_{v} + \Vegf}
+  \label{eq:sprout}
+\end{equation}
+per step \parencite[Eq.~7]{Owen2009}, with $p_{\mathrm{sprout}} = \SI{0.02}{\per\hour}$ when angiogenesis
+is on and $K_{v} = 10^{-2}$. Parent vessels carry one node per grid cell, so their nodes take
+$P_{\mathrm{sprout}}$ multiplied by $\Delta y/\SI{20}{\micro\metre}$: $p_{\mathrm{sprout}}$ is then a rate per
+\SI{20}{\micro\metre} of parent, and refining the grid does not raise the sprouting rate per unit length. At the
+default spacing the factor is 1. Nodes under a stress above
+$\sigma_{\mathrm{collapse}}$ cannot sprout. Delta--Notch lateral inhibition is modelled as an exclusion
+radius $d_{\mathrm{notch}} = \SI{0.2}{\milli\metre}$ around active tips, existing sprout bases and sprouts
+started in the same step \parencite{Owen2009}. A new sprout has radius \SI{4}{\micro\metre} and its first
+segment points one grid spacing up the \gls{vegf} gradient.
+
+\paragraph{Tip migration.} Each tip moves by a biased random walk, the continuum limit of the lattice
+walk of \textcite[Eq.~8]{Owen2009},
+\begin{equation}
+  \Delta\vect{x} = \chi\,\grad\Vegf\,\dtbio + \sqrt{2D_{\mathrm{tip}}\dtbio}\;\vect{\xi},
+  \qquad \vect{\xi} \sim \mathcal{N}(0, I),
+  \label{eq:tip}
+\end{equation}
+with $D_{\mathrm{tip}} = \SI{3.2e-3}{\milli\metre\squared\per\hour}$ and
+$\chi = \SI{0.256}{\milli\metre\squared\per\hour}$ per unit $\Vegf$, and lays a new segment behind it. A tip older than $T_{\mathrm{branch}} = \SI{18}{\hour}$
+branches at rate $k_{\mathrm{branch}}\,\Vegf/(K_{v} + \Vegf)$, $k_{\mathrm{branch}} = 1/\SI{18}{\hour}$,
+following the branching age of \textcite[§4]{Anderson1998}; the new tip leaves at right angles if there
+is room.
+
+\paragraph{Anastomosis.} A tip that comes within $r_{\mathrm{anast}} = \SI{20}{\micro\metre}$ of another
+node joins it and stops being a tip, which closes a loop through which blood can flow. Its own previous
+node, and its own base within $d_{\mathrm{notch}}$, are excluded.
+
+\paragraph{Flow.} Each open segment conducts as a Poiseuille tube,
+\begin{equation}
+  Q = \frac{\pi r^{4}}{8\mu L}\,\Delta P,
+  \label{eq:poiseuille}
+\end{equation}
+\parencite[Eq.~18]{Owen2009}, with the apparent viscosity $\mu(r, H)$ of the in vivo law of
+\textcite{Pries1994}, discharge haematocrit
+$H = 0.45$ in every segment and plasma viscosity \SI{1.2e-3}{\pascal\second}. Each parent vessel has
+\SI{25}{mmHg} at $y = 0$ and \SI{15}{mmHg} at $y = L_{y}$ \parencite{Owen2009}. Mass conservation at
+every internal node gives a sparse linear system for the node pressures. Blind sprouts carry no flow.
+
+\paragraph{Oxygen and VEGF exchange.} A node supplies oxygen ($w_{v} > 0$ in \cref{eq:oxygen}) only
+while a segment touching it carries flow, since a vessel without flow carries no haematocrit and
+delivers no oxygen \parencite{Owen2009}; the parent vessels always supply. Supply is weighted by the
+radius of the flowing segment, $w_{v} = r/r_{0}$, because a vessel transfers oxygen through its wall, of
+area $2\pi r$ per unit length \parencite[Eq.~5]{Owen2009}. A new sprout has 0.4 of a parent vessel's weight;
+since delivery at the default transfer rate is limited partly by diffusion into the tissue, a line of sprout
+delivers 0.61 of what a line of parent vessel does, and 0.4 only where transfer through the wall limits it
+(\repofile{tests/science/test_vessel_radius_supply.m}). Every
+segment takes up \gls{vegf}, flowing or not, weighted by radius in the same way ($w_{e}$ in
+\cref{eq:vegf}), since endothelial cells bind it whether or not the vessel carries blood
+\parencite{Anderson1998}.
+
+\paragraph{Host-bed co-option.} The tumour co-opts the host capillary bed. Under the closed tumour
+footprint the bed keeps supplying oxygen but regresses irreversibly,
+\begin{equation}
+  H \leftarrow H\,\e^{-k_{\mathrm{reg}}\dtbio} \quad \text{each step}, \qquad 1/k_{\mathrm{reg}} = \SI{168}{\hour},
+  \label{eq:hostbed}
+\end{equation}
+as host vessels co-opted by a growing tumour later regress \parencite{Holash1999}. The rate is assumed. The
+6~mm model removed the bed at once ($k_{\mathrm{reg}} = \infty$).
+
+\paragraph{Collapse and pruning.} Solid stress compresses vessels \parencite{Padera2004, Jain2014}. A
+segment's radius follows the mean cell stress $\sigma$ of the pixel at its midpoint,
+\begin{equation}
+  r = r_{0}\max\Bigl(0,\, 1 - \frac{\sigma}{\sigma_{\mathrm{collapse}}}\Bigr),
+  \qquad \sigma_{\mathrm{collapse}} = \SI{3.3}{\kilo\pascal},
+  \label{eq:collapse}
+\end{equation}
+and closes completely below $r_{\min} = \SI{1}{\micro\metre}$. The threshold is of the order of the luminal
+pressure and of measured solid stresses in tumours \parencite{Stylianopoulos2012} and is a sweep
+parameter; collapse is reversible. A segment's pruning timer runs while its wall shear stress is below
+\SI{0.833}{\pascal}, while it carries no flow or while it is collapsed, and the segment is removed once
+the timer reaches $T_{\mathrm{prune}} = \SI{66.7}{\hour}$ \parencite{Owen2009}. Segments between parent nodes are never pruned.
+
+\paragraph{Radius adaptation.} Structural adaptation of radii to shear, pressure and metabolic stimuli
+\parencite[Eqs.~1--3, 22]{Owen2009} is implemented and tested but left out of the time step, for the reasons given
+in \cref{sec:res-boom-bust}.
+

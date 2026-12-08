@@ -1,0 +1,45 @@
+%% report/appendices/C_reproducibility.tex
+%% Sources: docs/RUN_RECORDS.md, results/run_log.csv, docs/EXPERIMENT_LOG.md, docs/report/decisions/DECISIONS.md.
+\chapter{Reproducibility and run records}
+\label{app:reproducibility}
+Every run in this thesis is a recorded run (\cref{sec:runrecords}). Its record holds the manifest
+(parameters, seed, git commit), a report, figures and a log entry in git, and its data under \gls{dvc}
+(\repofile{docs/RUN_RECORDS.md}). To reproduce a figure, clone the repository, fetch the data with
+\texttt{dvc pull}, and run \repofile{analysis/build_decision_evidence.m}, which rebuilds every decision
+figure and its statistics from \repofile{results/} alone. \repofile{analysis/rebuild_run_records.m}
+rebuilds the per-run reports and the notebook, and \repofile{analysis/build_readme_assets.m} the
+geometry, vessel, network and kymograph figures. For the final model, \repofile{analysis/evidence_baseline_switch.m}
+prints the numbers of \cref{sec:switch-final}, \repofile{analysis/evidence_cooption_dormancy.m} those of
+\cref{sec:cooption,sec:stab-lobes} from the avascular runs, and \repofile{analysis/evidence_baseline_boom_bust.m}
+those of \cref{sec:boom-bust-final}, again from \repofile{results/} alone. To rerun a simulation, check out the commit in its
+manifest and run the runner named there with the recorded parameters and seed; identical parameters and
+seed give a bitwise-identical trajectory (\repofile{tests/science/test_seed_determinism.m}).
+
+\Cref{tab:figure-runs} lists the runs behind each figure. Run labels are those of the decision evidence
+(\repofile{docs/report/decisions/DECISIONS.md}); each identifier links to the run's report.
+\begin{table}[htbp]
+  \centering\footnotesize
+  \caption{Runs behind each results figure and table.}
+  \label{tab:figure-runs}
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Figure & Evidence & Runs (label and identifier) \\
+    \midrule
+    \cref{fig:d7} & \decision{D7} & 28~(\runid{20261201T080218Z_64d07bf7}), 29~(\runid{20261201T104852Z_5a9c6364}) \\
+    \cref{fig:d8} & \decision{D8} & 28~(\runid{20261201T080218Z_64d07bf7}), 34~(\runid{20261201T125458Z_9a9cd824}) \\
+    \cref{fig:d9} & \decision{D9} & 35~(\runid{20261201T124619Z_cc03351c}), 36~(\runid{20261201T124446Z_e3793d6f}), 37~(\runid{20261201T124422Z_bc7d7d52}) \\
+    \cref{fig:d2} & \decision{D2} & V~(\runid{20261130T211903Z_b5e776c2}), P~(\runid{20261130T185717Z_8115acdb}), R~(\runid{20261130T185726Z_137120d3}), U~(\runid{20261130T211319Z_5df5b019}), S~(\runid{20261130T185544Z_355274eb}), X~(\runid{20261201T001634Z_1dbd36fd}), Y~(\runid{20261201T001515Z_49eec00d}), T~(\runid{20261130T185629Z_37f1fb8b}), Z~(\runid{20261201T001321Z_1bf9238a}), 27~(\runid{20261201T001438Z_a807d1f6}) \\
+    \cref{fig:d10} & \decision{D10} & 35~(\runid{20261201T124619Z_cc03351c}), 36~(\runid{20261201T124446Z_e3793d6f}), 37~(\runid{20261201T124422Z_bc7d7d52}), 39~(\runid{20261201T183355Z_d2d52d56}) \\
+    \cref{fig:d11} & \decision{D11} & 40~(\runid{20261201T222016Z_f413a36a}), 41~(\runid{20261201T220941Z_de2acf3c}), 42~(\runid{20261201T222211Z_8d272219}) \\
+    \cref{fig:d12} & \decision{D12} & 40~(\runid{20261201T222016Z_f413a36a}), 41~(\runid{20261201T220941Z_de2acf3c}), 42~(\runid{20261201T222211Z_8d272219}), 43~(\runid{20261201T225008Z_d9148ae7}), 44~(\runid{20261201T223342Z_995b33ff}), 45~(\runid{20261201T223840Z_82b06617}) \\
+    \cref{fig:d13} & \decision{D13} & 43~(\runid{20261201T225008Z_d9148ae7}), 44~(\runid{20261201T223342Z_995b33ff}), 45~(\runid{20261201T223840Z_82b06617}) \\
+    \cref{fig:vessels} & -- & 45~(\runid{20261201T223840Z_82b06617}) \\
+    \cref{fig:network}, \cref{fig:kymograph} & -- & 43~(\runid{20261201T225008Z_d9148ae7}), 44~(\runid{20261201T223342Z_995b33ff}), 45~(\runid{20261201T223840Z_82b06617}) \\
+    \cref{fig:fields} & -- & 52~(\runid{20261203T113705Z_b1867f4d}) \\
+    \cref{fig:cooption} & -- & 47~(\runid{20261203T091509Z_ce967e80}) \\
+    \cref{tab:cooption} & -- & 47~(\runid{20261203T091509Z_ce967e80}), 48~(\runid{20261203T091305Z_ffada043}), 49~(\runid{20261203T090942Z_70f75a3a}), 50~(\runid{20261203T091717Z_e479c2c0}), 51~(\runid{20261203T104847Z_7ffeb9db}) \\
+    \cref{fig:d14} & \decision{D14} & 47~(\runid{20261203T091509Z_ce967e80}), 48~(\runid{20261203T091305Z_ffada043}), 49~(\runid{20261203T090942Z_70f75a3a}), 50~(\runid{20261203T091717Z_e479c2c0}), 51~(\runid{20261203T104847Z_7ffeb9db}), 52~(\runid{20261203T113705Z_b1867f4d}), 53~(\runid{20261203T113955Z_670d8d55}), 54~(\runid{20261203T115101Z_44fb62ae}), 55~(\runid{20261203T163911Z_776d38da}), 56~(\runid{20261203T172031Z_e7d322a1}) \\
+    \cref{fig:boom-bust-final} & -- & 52~(\runid{20261203T113705Z_b1867f4d}), 53~(\runid{20261203T113955Z_670d8d55}), 54~(\runid{20261203T115101Z_44fb62ae}), 55~(\runid{20261203T163911Z_776d38da}), 56~(\runid{20261203T172031Z_e7d322a1}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

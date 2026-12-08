@@ -9,9 +9,9 @@ function [state, history] = run_single_simulation(params)
 % CODEBASE LINKS (Upstream / Downstream Traceability):
 %   - Upstream Inputs:   config/default_params.m, src/engine/init_simulation_state.m,
 %                        src/engine/step_simulation.m, src/metrics/compute_growth_metrics.m
-%   - Downstream Callers:tests/test_krogh_diffusion_limit.m; Phase 3 experiments/*.m
+%   - Downstream Callers:tests/unit/test_run_single_simulation.m
 %   - Coupled Modules:   none
-%   - Verification Test: tests/test_krogh_diffusion_limit.m
+%   - Verification Test: tests/unit/test_run_single_simulation.m
 %
 % INPUTS:       params
 % OUTPUTS:      state at t_end; history [K x 1] struct array of compute_growth_metrics outputs

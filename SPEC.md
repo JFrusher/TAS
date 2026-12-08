@@ -49,11 +49,12 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
 ---
 
 ### 2.3 Discrete Tumor Cell ABM Layer (`src/abm/`)
-* **Representation:** Off-lattice center-based agents (or hybrid lattice-occupancy with continuous repulsion forces) initialized as a small avascular spheroid cluster ($R_0 \approx 150\ \mu\text{m}$, ~150–200 cells) at the domain center, surrounded by two parent host vessels at $x = 0.8\text{ mm}$ and $x = 5.2\text{ mm}$.
+* **Representation:** Off-lattice center-based agents (or hybrid lattice-occupancy with continuous repulsion forces) initialized as a small avascular spheroid cluster ($R_0 \approx 150\ \mu\text{m}$, ~150–200 cells) at the domain center, surrounded by two parent host vessels at $x = 2.0\text{ mm}$ and $x = 4.0\text{ mm}$ (0.8/5.2 mm until 2026-12-01: VEGF, decay length 0.23 mm, never reached them; see docs/PHASE2_PLAN.md 2.10).
 * **Cell Phenotypic States:**
   1. **Proliferative (`STATE_PROLIF = 1`):** $c(\mathbf{x}_i) \ge c_{\text{hyp}}$ and local mechanical compressive stress $\sigma_i < \sigma_{\text{arrest}}$. Advances internal cell-cycle timer $\tau_i$; divides when $\tau_i \ge T_{\text{cycle}}$.
   2. **Quiescent / Hypoxic (`STATE_HYPOX = 2`):** $c_{\text{nec}} \le c(\mathbf{x}_i) < c_{\text{hyp}}$ (or stress-arrested). Halts cell-cycle progression and secretes VEGF. Reversible if re-oxygenated.
   3. **Necrotic (`STATE_NECROTIC = 3`):** $c(\mathbf{x}_i) < c_{\text{nec}}$ sustained for duration $> T_{\text{nec}}$. Irreversible; ceases oxygen consumption and VEGF secretion, undergoes slow volume dissolution/clearance at rate $k_{\text{lys}}$.
+  *Added 2026-12-02 (docs/RESEARCH_PLAN.md 1.2):* viable cells also die by apoptosis at rate $k_{\text{apo}}$ (entering state 3 and the same clearance); the cycle timer advances at speed $\frac{c}{c+K_{\text{cyc}}}\cdot\frac{c_{\text{blood}}+K_{\text{cyc}}}{c_{\text{blood}}}$; the host capillary bed under the tumour footprint regresses at rate $k_{\text{reg}}$ (co-option, `[Holash1999]`).
 * **Mechanical Crowding & Solid Stress (`compute_solid_stress.m`):**
   * Pairwise short-range repulsive Hertz/Morse forces resolve cell-cell overlap (`[Drasdo2005]`).
   * Local compressive solid stress tensor/scalar $\sigma(\mathbf{x})$ is projected onto the continuum grid via kernel density / virial stress summation so vascular segments experience local mechanical compression.
@@ -69,7 +70,8 @@ $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + S_v(\mathbf{x}, t) - U_v(\mat
   4. **Perfusion & Stress-Induced Vessel Collapse (`update_vessel_perfusion.m`):**
      * Connected components linking inlet and outlet parent vessels conduct blood flow (solved via Poiseuille resistor network $\Delta P = R_{\text{hyd}} Q$, where $R_{\text{hyd}} \propto r^{-4}$).
      * **Solid-Stress Feedback:** Local tumor compressive stress $\sigma(\mathbf{x})$ reduces effective vessel radius $r_{\text{eff}} = r_0 \max\left(0, 1 - \frac{\sigma}{\sigma_{\text{collapse}}}\right)$ (`[Jain2014]`, `[Stylianopoulos2012]`).
-     * **Pruning:** Vessel segments with zero perfusion ($Q_v = 0$) or collapsed radius ($r_{\text{eff}} \le r_{\text{min}}$) for longer than $T_{\text{prune}}$ regress and are removed.
+     * **Pruning:** Vessel segments whose wall shear stress stays below $\tau_{\text{crit}}$ (which includes $Q_v = 0$ and collapse) for longer than $T_{\text{prune}}$ regress and are removed (`[Owen2009]`; replaces the original $Q_v = 0$ / $r_{\text{eff}} \le r_{\text{min}}$ rule).
+     * **Radius adaptation (implemented and tested 2026-12-02; not in the time step by researcher decision, see docs/PHASE2_PLAN.md 2.11b):** flowing segments relax to the reduced structural-adaptation equilibrium of `[Owen2009]` Eqs. 1–3 (`[Pries2001]`, conducted stimuli neglected), iterated with flow and stress collapse until max |ΔR/R| < R_reltol (`src/engine/relax_vessel_network.m`).
 
 ---
 
@@ -142,7 +144,7 @@ angiogenic-switch-engine/
 │   ├── plot_phase_diagram.m      # 2D regime phase map + transition boundary contours
 │   └── plot_scaling_collapse.m   # Dimensionless data collapse & growth exponent fits
 ├── tests/
-│   ├── test_krogh_diffusion_limit.m # Verifies avascular plateau ~1-2 mm when sprouting=0
+│   ├── test_krogh_diffusion_limit.m # Verifies O2 diffusion-consumption against 1D slab and radial solutions
 │   ├── test_poiseuille_network.m   # Verifies flow conservation & stress-induced collapse
 │   ├── test_mass_conservation.m    # Checks PDE flux balance & non-negativity
 │   └── test_seed_determinism.m     # Asserts identical outputs for identical seeds
@@ -157,8 +159,9 @@ angiogenic-switch-engine/
 To test data collapse across parameter sweeps, every parameter set is mapped onto three core dimensionless numbers:
 1. **Oxygen Damköhler Number ($\text{Da}_{O_2}$):** Ratio of maximum cellular oxygen consumption rate to diffusive oxygen transport across a characteristic $L_0 = 1\text{ mm}$ lesion scale:
    $$\text{Da}_{O_2} = \frac{k_{\text{uptake},c} \, \rho_{\max} \, L_0^2}{D_c \, c_{\text{blood}}}$$
-2. **Angiogenic Recruitment Number ($\Pi_{\text{VEGF}}$):** Ratio of hypoxic VEGF production/chemotactic drive to VEGF decay and sprouting threshold:
-   $$\Pi_{\text{VEGF}} = \frac{k_{\text{sec},v} \, \rho_{\max}}{\lambda_v \, v_{\text{thresh}}} \cdot \frac{s_{\text{tip}} \, T_{\text{cycle}}}{L_0}$$
+2. **Angiogenic Recruitment Number ($\Pi_{\text{VEGF}}$):** expected sprouts per vessel node per cell cycle at the saturated hypoxic VEGF level, in the linear regime $v \ll K_v$ (*amended 2026-12-02, researcher decision*: the original form divided by $v_{\text{thresh}} = 0$):
+   $$\Pi_{\text{VEGF}} = \frac{p_{\text{sprout}}}{K_v} \cdot \frac{k_{\text{sec},v}}{\lambda_v} \cdot T_{\text{cycle}}$$
+   The parent-vessel gap $g$ enters the analysis as $\Pi_{\text{VEGF}}\, e^{-g/\ell_V}$, $\ell_V = \sqrt{D_v/\lambda_v}$ (docs/RESEARCH_PLAN.md 4.2). With $c$ normalised ($c_{\text{blood}} = 1$, $\rho_{\max} = 1$), $\text{Da}_{O_2} = k_{\text{uptake},c} L_0^2 / D_c$.
 3. **Mechano-Vascular Compliance Ratio ($\Pi_{\sigma}$):** Ratio of characteristic tumor solid compressive stress to vessel collapse threshold:
    $$\Pi_{\sigma} = \frac{\sigma_{\text{arrest}}}{\sigma_{\text{collapse}}}$$
 
@@ -167,6 +170,7 @@ Each trajectory of duration $T_{\text{end}}$ (e.g., $T_{\text{end}} = 1200\text{
 * **Regime 1 (`DORMANT_PLATEAU`):** Total perfused neo-vessel length $L_{\text{perf}}(T_{\text{end}}) \approx 0$ AND final effective radius $R_{\text{eff}}(T_{\text{end}}) < 1.3\text{ mm}$ with late-time growth rate $\frac{dR_{\text{eff}}}{dt} < 0.2\ \mu\text{m/h}$.
 * **Regime 2 (`ABORTED_OSCILLATORY`):** Sprouting occurred ($\max_t L_{\text{sprout}}(t) > 0.5\text{ mm}$), but sustained perfusion failed to establish or collapsed under solid stress, keeping $R_{\text{eff}}(T_{\text{end}}) < 1.5\text{ mm}$ or exhibiting cyclic sprout-and-prune oscillations.
 * **Regime 3 (`VASCULAR_BREAKOUT`):** Functional anastomosed neo-vessels perfuse the tumor core ($Q_{\text{neo}}(T_{\text{end}}) > Q_{\text{crit}}$), relieving core hypoxia and driving sustained expansion past $R_{\text{eff}} > 1.5\text{ mm}$.
+* *Amended 2026-12-02 (researcher decision, docs/RESEARCH_PLAN.md 4.4):* the implemented classifier uses cell counts, not the hole-filled $R_{\text{eff}}$. With $N_{\text{ref}}$ the cell count at `params.regime.t_ref_h`: restart = first time $N > 1.5 N_{\text{ref}}$ (D12); crash = a run of samples each losing > 10 % of cells (D13). `DORMANT_PLATEAU`: no perfused sprout and no restart. `AVASCULAR_RESTART` (added): restart without perfused sprouts, the boundary instability. `VASCULAR_BREAKOUT`: perfused sprouts, restart, $N > 2 N_{\text{ref}}$ at the end and fewer than 2 crashes. Otherwise `ABORTED_OSCILLATORY`.
 
 ---
 
@@ -177,6 +181,7 @@ Each trajectory of duration $T_{\text{end}}$ (e.g., $T_{\text{end}} = 1200\text{
 2. Implement `src/pde/step_oxygen_pde.m` and `src/abm/` modules (`init_tumor_spheroid.m`, `compute_solid_stress.m`, `update_cell_states.m`).
 3. **Gate 1 Verification (`tests/science/test_krogh_diffusion_limit.m`):** With angiogenesis disabled ($p_{\text{sprout}} = 0$), confirm that an initially growing spheroid reaches a **dormant window**: diameter **1.0–2.0 mm** with $|dR_{\text{eff}}/dt| < 0.2\ \mu$m/h held for **≥ 200 h** (`src/metrics/compute_dormant_window.m`, thresholds in `params.gate`), with a necrotic core and a viable rim throughout, matching analytical reaction–diffusion theory.
    *Amended 2026-11-30 (researcher decision):* the original wording ("arrests at a stable steady state") was replaced. Runs K–O showed that in every model version the tumor edge later develops a physical long-wavelength growth instability (grid-independent, see `docs/EXPERIMENT_LOG.md`). Surface tension delays it but does not remove it. Dormancy duration and the onset time and mode of the instability are reported as observables for the phase diagram.
+   *Amended 2026-12-03 (researcher decision):* the full simulation was removed from this test, which keeps only the analytical O2 checks. The final-model baseline has no dormant window (runs 47–51, `docs/EXPERIMENT_LOG.md`); whether co-option alone removes it is tested by ablation A3 (runs 69–71), an experiment rather than a verification check.
 
 ### Phase 2: Dynamic Vascular Network & Mechano-Perfusion Coupling
 1. Implement `src/pde/step_vegf_pde.m` and `src/vasculature/` modules (`init_host_vessels.m`, `step_sprouting.m`, `resolve_anastomosis.m`, `update_vessel_perfusion.m`).

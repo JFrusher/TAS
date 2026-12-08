@@ -42,7 +42,7 @@ title(sprintf('anoxic %d -> %d by %g h; necrotic +%d within 12 h', ev.anoxic_bef
 ts = [snaps.t]; pick = [find(ts <= ev.t_void, 1, 'last'), find(ts > ev.t_void, 1)];
 d = params.domain; x = ((1:d.Nx) - 0.5) * d.dx;
 for j = 1:numel(pick)
-    g = project_cells_to_grid(snaps(pick(j)).cells, params); [cl, en] = compute_tumor_masks(g.phi_total);
+    g = project_cells_to_grid(snaps(pick(j)).cells, params); [cl, en] = compute_tumor_masks(g.phi_total, params);
     subplot(2, 2, 2 + j); imagesc(x, x, double(cl) + double(en)); axis image xy; caxis([0 2]);
     colormap(gca, [1 1 1; 0.90 0.62 0.00; 0.30 0.30 0.30]);
     title(sprintf('t = %g h: grey footprint, orange enclosed void', ts(pick(j)))); xlabel('x [mm]'); ylabel('y [mm]');
