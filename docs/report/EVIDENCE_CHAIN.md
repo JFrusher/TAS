@@ -804,7 +804,9 @@
 
 ## 2026-12-03 — Parents out of reach of the edge: runs 87–89
 
-- **run_id / git_commit:** filled in by the runner at launch. Sweep `parents_2mm`; no code change.
+- **run_id / git_commit:** 87 `20261208T002137Z_e040a21f`, 88 `20261208T002512Z_4c8e67c2`, 89
+  `20261208T001810Z_fe172055`; commit e8d7a56, whose src/, config/ and experiments/ are identical to d0cd0d0. Sweep
+  `parents_2mm`; no code change.
   Avascular (p_sprout = 0), seeds 1–3, default parameters except the parent positions:
   `vasc.x_parent` = [2, 6] mm, 2 mm from the centre instead of 1 mm.
 - **Why:** after the core forms, the baseline tumour grows only along the parents. The edge away from them stops
@@ -827,9 +829,63 @@
   levels of Map A.
 - **Change vs. previous run:** `vasc.x_parent` [3, 5] → [2, 6] mm, and `params.regime.t_ref_h` 288 → 408 h, which
   the simulation does not read (baseline 47–49 otherwise).
-- **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03.
-- **Takeaway:** pending.
+- **Evidence** (Claude draft, 2026-12-08; scratch `ev_parents.m`, same metrics as `analysis/evidence_ablations.m`):
+  - **P1, supported.** First N_anoxic > 50 at 408 / 396 / 420 h, all inside 310–449 h. Seed-matched baseline: 408 /
+    420 / 420 h.
+  - **P2, refuted.** The longest band-free stretch at |dR/dt| < 0.2 µm/h is 96 / 24 / 48 h (948–1044, 828–852,
+    1032–1080 h), all after the onset; none reaches 200 h. At 0.4 µm/h: 240 / 36 / 96 h. The registered gate
+    passes on no seed.
+  - **The ring is not favoured either.** The edge does not keep moving outward. The tumour shrinks after the core
+    forms, then regrows:
+    - D at 408 / 600 / 900 / 1200 h: 2.05 / 1.85 / 1.65 / 1.87, 2.04 / 1.83 / 1.78 / 2.12 and 2.07 / 1.83 / 1.75 /
+      1.79 mm.
+    - Live cells: about 12 000 at 408 h, 6 900–7 500 at 600 h and 3 500–4 300 at 900 h, then 5 200–9 100 at 1200 h.
+    - Neither A (a plateau) nor the ring (an edge that keeps moving on fresh bed) predicted a shrinking tumour. But
+      `docs/COOPTION_DORMANCY.md` Eq. (4) already implies it: the necrotic front follows the edge's position t*
+      earlier, when the edge grew fast, so it catches up with the slow edge and the viable shell thins. Whether the
+      thinning alone accounts for the loss of 8 000 live cells is untested.
+  - **Reported.** Fingering at 624 / 648 / 984 h. The edge does not reach the parents: the live cell nearest a
+    parent is 0.89–0.98 mm away at 480–672 h. By 1200 h it is 0.97 / 0.094 / 0.88 mm, with seed 2 regrowing
+    towards one. Classifier at t_ref 408 h: DORMANT_PLATEAU on all three (no restart). Shed cells 99 / 77 / 918.
+    Runtime 4956 / 5040 / 4872 s.
+  - **Map A levels (RESEARCH_PLAN 4.2), recomputed as planned.** VEGF along the centre line at 384–432 h:
+    v_edge = 0.114, ℓ_V = 0.217 mm (runs 47–51: 0.112, 0.217 mm). The p_sprout giving 2 / 5 / 10 / 20 expected sprouts
+    per 100 h at 2ℓ_V is 1.76 × 10⁻⁴ to 1.76 × 10⁻³ /h, within 2 % of the registered levels, which therefore stand.
+  - **Bearing on Map A.** With the parents beyond R(t*), the default avascular tumour has no dormant phase. At the
+    large gaps (4ℓ_V and 7ℓ_V) the controls will shrink rather than hold, so the switch delay cannot be measured
+    from a plateau start there. Map A's draft must define it from t_ref.
+- **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03. Takeaway drafted by Claude and
+  approved by Jacob Frusher 2026-12-08.
+- **Takeaway:**
+  - The core onset is set by the host bed under the interior, not by the parents. With the parents twice as far
+    away, it still falls at 396–420 h, as t* predicts (P1).
+  - Keeping the edge from the parents does not bring a plateau back at the default regression rate. Conjecture A,
+    as registered, is refuted; the ring is not supported either.
+  - Once the core forms, the necrotic front catches up with the slow edge (`docs/COOPTION_DORMANCY.md` Eq. 4). The
+    tumour loses about two thirds of its live cells and shrinks from 2.05 to about 1.7 mm, then regrows.
+  - So at the default k_reg the avascular tumour has no dormant phase at either parent distance tested. A plateau
+    needs the co-opted bed to be lost early (A3); the k_reg runs 81–86 test the rate.
+  - For Map A: the switch delay is measured from t_ref, not from a plateau start (approved 2026-12-08). The
+    controls at large gaps are expected to shrink. The sprouting levels stand, since the VEGF profile matches runs
+    47–51 within 2 %.
+
+**Run `20261208T001810Z_fe172055`** — [report](../../results/runs/20261208T001810Z_fe172055/REPORT.md)
+![growth_curves.png](../../results/runs/20261208T001810Z_fe172055/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261208T001810Z_fe172055/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261208T001810Z_fe172055/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261208T001810Z_fe172055/figures/spatial_snapshots.png)
+
+**Run `20261208T002137Z_e040a21f`** — [report](../../results/runs/20261208T002137Z_e040a21f/REPORT.md)
+![growth_curves.png](../../results/runs/20261208T002137Z_e040a21f/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261208T002137Z_e040a21f/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261208T002137Z_e040a21f/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261208T002137Z_e040a21f/figures/spatial_snapshots.png)
+
+**Run `20261208T002512Z_4c8e67c2`** — [report](../../results/runs/20261208T002512Z_4c8e67c2/REPORT.md)
+![growth_curves.png](../../results/runs/20261208T002512Z_4c8e67c2/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261208T002512Z_4c8e67c2/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261208T002512Z_4c8e67c2/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261208T002512Z_4c8e67c2/figures/spatial_snapshots.png)
 
 ## 2026-12-02 — Ablations of the five new mechanisms: runs 57–80 (revised 2026-12-03 after the baseline)
 
@@ -956,8 +1012,22 @@
     - The disc balance predicted 1.099 mm out of sample, 2.6 % above the mean of 1.070 mm.
   - The vascular arm (A4–A6, 60–62, 66–68): pending.
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
-  recommendation on each open decision.
-- **Takeaway:** pending.
+  recommendation on each open decision. Takeaway drafted by Claude and approved by Jacob Frusher 2026-12-08 for the
+  avascular arm.
+- **Takeaway:** (avascular arm, runs 57–59, 63–65, 69–71)
+  - Co-option alone removed the plateau of the final model. Without the co-opted bed the core forms by diffusion
+    limitation, 124 h earlier than at baseline, and the tumour holds at D = 1.00 mm for 552–696 h on every seed.
+  - The registered window failed only because that plateau sits on the lower edge of the 1–2 mm band. Plateaus are
+    judged band-free from now on (decision 2026-12-04).
+  - Apoptosis and the O2-dependent cycle both shrink the plateau: removing either raises D by 6–7 %, far beyond the
+    seed spread. Without the cycle, hypoxic rim cells divide at the full rate, so the edge fingers sooner and
+    every seed breaks out by 900 h.
+  - The disc balance gets the signs right but overstates both shifts: by 8 % without apoptosis, where apoptotic
+    debris at the core edge is uncounted, and by 3 % without the cycle. E5 keeps its 10 % tolerance (decision
+    2026-12-07).
+  - The plateau ends by the boundary instability, as in the 6 mm model, not by angiogenesis.
+  - The vascular arm (A4–A6, 60–62, 66–68, 72–80) is not run yet; it runs on the Windows PC after E4. Its
+    takeaway, and the frozen classifier thresholds that Map A needs, follow when it is recorded.
 
 **Run `20261204T104152Z_a82593e8`** — [report](../../results/runs/20261204T104152Z_a82593e8/REPORT.md)
 ![growth_curves.png](../../results/runs/20261204T104152Z_a82593e8/figures/growth_curves.png)
@@ -1012,6 +1082,51 @@
 ![radial_profiles.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/radial_profiles.png)
 ![shape_metrics.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261207T225042Z_ccbfcfa7/figures/spatial_snapshots.png)
+
+## 2026-12-08 — Map A, the switch against the gap and the sprouting rate: runs 166–225
+
+- **run_id / git_commit:** filled in by the runner at launch. Sweep `mapA`; no code change. Vascular, default
+  parameters except the parents and p_sprout, seeds 1–3, K_v = 0.01 fixed.
+
+  | Runs | Gap g (ℓ_V = 0.228 mm) | x_parent [mm] | p_sprout [1/h] |
+  |---|---|---|---|
+  | 166–177 | 1ℓ_V = 0.228 mm | [2.742, 5.258] | 1.8 × 10⁻⁴, 4.5 × 10⁻⁴, 9.0 × 10⁻⁴, 1.8 × 10⁻³ |
+  | 178–189 | 2ℓ_V = 0.456 mm | [2.514, 5.486] | same four |
+  | 190–201 | 4ℓ_V = 0.912 mm | [2.058, 5.942] | same four |
+  | 202–213 | 7ℓ_V = 1.596 mm | [1.374, 6.626] | same four |
+  | 214–225 | the four gaps | as above | 0 (avascular controls) |
+
+  The parents sit R_ref + g from the centre (x = 4 mm), with R_ref = 1.03 mm, the baseline radius at t_ref = 408 h
+  (RESEARCH_PLAN 4.3).
+- **Why:** RQ3 asks when angiogenesis ends the avascular phase and whether one variable collapses the switch.
+  RESEARCH_PLAN 4.2 registers E, the expected sprout rate, as that variable (researcher, 2026-12-07). The p_sprout
+  levels give 2, 5, 10 and 20 expected sprouts per 100 h at 2ℓ_V. They were computed on runs 47–51 and agree within 2 %
+  with runs 87–89.
+- **Changed from the plan, because of runs 87–89:** the plan measures the switch delay Δt_s from the start of the
+  plateau. At the default k_reg there is no plateau: with the parents beyond R(t*), the tumour shrinks after the core
+  forms (87–89, P2 refuted). Δt_s is therefore measured from t_ref:
+  Δt_s = t_restart − 408 h, with t_restart from `classify_switch_regime`.
+- **Hypothesis:**
+  - **MA-1, collapse.** For each run, E is computed from the controls: Σ over parent nodes of p_sprout·v/(K_v + v),
+    with v the seed-mean VEGF of that gap's control at 384–432 h, per 100 h. Over all runs that restart by 1200 h,
+    Δt_s against E falls on one curve, Δt_s = t_0 + A/E, with t_0 and A fitted across all points.
+    - Supported if that fit removes ≥ 80 % of the variance of Δt_s (RESEARCH_PLAN 4.4).
+    - The same test is reported against the plan's first variable, Π_VEGF·e^(−g/ℓ_V), which ignores saturation. It is
+      expected to remove less, because v/(K_v + v) is near 1 at 1ℓ_V.
+  - **MA-2, monotone switching.** The fraction of seeds that restart by 1200 h does not fall as E rises
+    (Spearman ρ ≥ 0 over the 16 points). Refuted by ρ < 0 with p < 0.05.
+  - **Not predicted, reported:** regime labels, number of crashes, first perfused sprout node inside the tumour,
+    whether t_0 matches the tip travel time g/u_tip, and the controls' own growth (from 87–89, expected to shrink after
+    the core at 4ℓ_V and 7ℓ_V).
+- **Uses of the result:** the RQ3 collapse figure and the regime map, and the gap for Map B.
+- **Preconditions:** the classifier thresholds are frozen first, from the baseline and all ablations, including the
+  vascular arm still to run (RESEARCH_PLAN 4.4). E4 must pass, or the default is refined first. p_sprout is now a rate per
+  20 µm of parent (decision 2026-12-08); at dx = 20 µm that leaves the levels unchanged.
+- **Change vs. previous run:** x_parent and p_sprout as in the table (baseline 52–56 otherwise).
+- **Evidence:** pending.
+- **Author:** Claude (draft), 2026-12-08; hypothesis approved by Jacob Frusher 2026-12-08, as drafted. Windows queue
+  order (researcher, 2026-12-08): E4 first, then the k_reg and vascular ablation runs; Map A after both.
+- **Takeaway:** pending.
 
 ## 2026-12-05 — Cell stiffness (E8a): runs 143–144 (2 runs proposed instead of the planned 6)
 
@@ -1250,6 +1365,10 @@
   `initiate_sprouts` (Eq. 7 of Owen 2009) draws p_sprout per node. At dx 10 µm there are twice as many candidate
   nodes per mm of parent, so the initiation rate per mm doubles until the Delta-Notch exclusion (d_notch 0.2 mm)
   limits it. If E4-3 fails, the remedy is to define p_sprout per unit vessel length, not to refine the grid.
+  **Decided (researcher, 2026-12-08, on Claude's recommendation): p_sprout is now a rate per 20 µm of parent vessel**
+  (`vasc.l_node_ref`, parent nodes weighted dy/l_node_ref), before E4 runs. At the default dy the weight is exactly 1:
+  a vascular simulation and the sprouting step give bitwise-identical results on the old and new code. So E4-3 now
+  tests the grid, not the node count.
 - **Uses of the result:** clears (or blocks) the defaults for every later sweep; the numerical error bars for
   chapter 3.
 - **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).

@@ -426,8 +426,22 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     - The disc balance predicted 1.099 mm out of sample, 2.6 % above the mean of 1.070 mm.
   - The vascular arm (A4–A6, 60–62, 66–68): pending.
 - **Author:** Claude (draft v1 2026-12-02, v2 2026-12-03); approved by Jacob Frusher 2026-12-03, with Claude's
-  recommendation on each open decision.
-- **Takeaway:** pending.
+  recommendation on each open decision. Takeaway drafted by Claude and approved by Jacob Frusher 2026-12-08 for the
+  avascular arm.
+- **Takeaway:** (avascular arm, runs 57–59, 63–65, 69–71)
+  - Co-option alone removed the plateau of the final model. Without the co-opted bed the core forms by diffusion
+    limitation, 124 h earlier than at baseline, and the tumour holds at D = 1.00 mm for 552–696 h on every seed.
+  - The registered window failed only because that plateau sits on the lower edge of the 1–2 mm band. Plateaus are
+    judged band-free from now on (decision 2026-12-04).
+  - Apoptosis and the O2-dependent cycle both shrink the plateau: removing either raises D by 6–7 %, far beyond the
+    seed spread. Without the cycle, hypoxic rim cells divide at the full rate, so the edge fingers sooner and
+    every seed breaks out by 900 h.
+  - The disc balance gets the signs right but overstates both shifts: by 8 % without apoptosis, where apoptotic
+    debris at the core edge is uncounted, and by 3 % without the cycle. E5 keeps its 10 % tolerance (decision
+    2026-12-07).
+  - The plateau ends by the boundary instability, as in the 6 mm model, not by angiogenesis.
+  - The vascular arm (A4–A6, 60–62, 66–68, 72–80) is not run yet; it runs on the Windows PC after E4. Its
+    takeaway, and the frozen classifier thresholds that Map A needs, follow when it is recorded.
 
 ### 2026-12-03 — Parents out of reach of the edge: runs 87–89
 - **run_id / git_commit:** 87 `20261208T002137Z_e040a21f`, 88 `20261208T002512Z_4c8e67c2`, 89
@@ -480,8 +494,20 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
   - **Bearing on Map A.** With the parents beyond R(t*), the default avascular tumour has no dormant phase. At the
     large gaps (4ℓ_V and 7ℓ_V) the controls will shrink rather than hold, so the switch delay cannot be measured
     from a plateau start there. Map A's draft must define it from t_ref.
-- **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03.
-- **Takeaway:** pending.
+- **Author:** Claude (draft), 2026-12-03; approved by Jacob Frusher 2026-12-03. Takeaway drafted by Claude and
+  approved by Jacob Frusher 2026-12-08.
+- **Takeaway:**
+  - The core onset is set by the host bed under the interior, not by the parents. With the parents twice as far
+    away, it still falls at 396–420 h, as t* predicts (P1).
+  - Keeping the edge from the parents does not bring a plateau back at the default regression rate. Conjecture A,
+    as registered, is refuted; the ring is not supported either.
+  - Once the core forms, the necrotic front catches up with the slow edge (`docs/COOPTION_DORMANCY.md` Eq. 4). The
+    tumour loses about two thirds of its live cells and shrinks from 2.05 to about 1.7 mm, then regrows.
+  - So at the default k_reg the avascular tumour has no dormant phase at either parent distance tested. A plateau
+    needs the co-opted bed to be lost early (A3); the k_reg runs 81–86 test the rate.
+  - For Map A: the switch delay is measured from t_ref, not from a plateau start (approved 2026-12-08). The
+    controls at large gaps are expected to shrink. The sprouting levels stand, since the VEGF profile matches runs
+    47–51 within 2 %.
 
 ### 2026-12-03 — Core onset against the regression rate: runs 81–86
 - **run_id / git_commit:** filled in by the runner at launch. Sweep `kreg_8mm`; no code change.
