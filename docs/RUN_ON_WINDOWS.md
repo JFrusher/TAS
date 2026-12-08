@@ -61,7 +61,9 @@ run('<the sweep script>.m')
 
 ### The current queue (2026-12-08)
 
-Run E4 first (researcher, 2026-12-08), then the k_reg and vascular ablation script. Keep `n_workers = 3` on a
+Run E4 first (researcher, 2026-12-08), then the k_reg and vascular ablation script, then
+`experiments/run_windows_e5_e9.m` (E5, E5b, E6/E7, E9 and E8a: runs 90–144, 55 runs, one sweep after another). Start the
+last only once Claude has confirmed that E4 passed. Keep `n_workers = 3` on a
 4-core PC.
 
 `experiments/run_windows_kreg_vascular.m` runs the approved k_reg sweep (runs 81–86) and the vascular ablations
