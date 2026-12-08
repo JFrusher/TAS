@@ -249,7 +249,10 @@ initiation, branching, tip migration, anastomosis and segment ageing.
   \label{eq:sprout}
 \end{equation}
 per step \parencite[Eq.~7]{Owen2009}, with $p_{\mathrm{sprout}} = \SI{0.02}{\per\hour}$ when angiogenesis
-is on and $K_{v} = 10^{-2}$. Nodes under a stress above
+is on and $K_{v} = 10^{-2}$. Parent vessels carry one node per grid cell, so their nodes take
+$P_{\mathrm{sprout}}$ multiplied by $\Delta y/\SI{20}{\micro\metre}$: $p_{\mathrm{sprout}}$ is then a rate per
+\SI{20}{\micro\metre} of parent, and refining the grid does not raise the sprouting rate per unit length. At the
+default spacing the factor is 1. Nodes under a stress above
 $\sigma_{\mathrm{collapse}}$ cannot sprout. Delta--Notch lateral inhibition is modelled as an exclusion
 radius $d_{\mathrm{notch}} = \SI{0.2}{\milli\metre}$ around active tips, existing sprout bases and sprouts
 started in the same step \parencite{Owen2009}. A new sprout has radius \SI{4}{\micro\metre} and its first
