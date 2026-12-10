@@ -1,0 +1,5 @@
+outs:
+- md5: a5c7110b3eaae0cb3d2be567c91526ac
+  size: 47325171
+  hash: md5
+  path: snapshots.mat
