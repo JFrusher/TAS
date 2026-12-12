@@ -96,3 +96,5 @@
 | 20261212T102258Z_a90bba64 | [`20261212T102258Z_a90bba64`](../../results/runs/20261212T102258Z_a90bba64/REPORT.md) | 2026-12-12T10:22:58Z | completed | bf90e13 | false | a90bba64 | 1.43 | 0.616 |  |
 | 20261212T102454Z_4dcceec9 | [`20261212T102454Z_4dcceec9`](../../results/runs/20261212T102454Z_4dcceec9/REPORT.md) | 2026-12-12T10:24:54Z | completed | bf90e13 | false | 4dcceec9 | 1.342 | 0.3241 |  |
 | 20261212T102656Z_684c4ba3 | [`20261212T102656Z_684c4ba3`](../../results/runs/20261212T102656Z_684c4ba3/REPORT.md) | 2026-12-12T10:26:56Z | completed | bf90e13 | false | 684c4ba3 | 1.372 | 0.2859 |  |
+| 20261212T122740Z_5256c35c | [`20261212T122740Z_5256c35c`](../../results/runs/20261212T122740Z_5256c35c/REPORT.md) | 2026-12-12T12:27:40Z | completed | 98bcf2b | false | 5256c35c | 5.06 | 1.758 |  |
+| 20261212T123726Z_7d9c3f7c | [`20261212T123726Z_7d9c3f7c`](../../results/runs/20261212T123726Z_7d9c3f7c/REPORT.md) | 2026-12-12T12:37:26Z | completed | 98bcf2b | false | 7d9c3f7c | 5.135 | 1.804 |  |
