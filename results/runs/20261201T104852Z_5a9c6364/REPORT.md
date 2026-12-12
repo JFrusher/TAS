@@ -34,7 +34,7 @@ Run 29 (holes as free boundaries: run-28 setup, defaults, seed 1, per-step histo
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

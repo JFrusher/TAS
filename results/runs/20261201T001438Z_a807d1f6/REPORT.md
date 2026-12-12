@@ -34,7 +34,7 @@ Run 27 (seed 3, gamma 3e-4; seed replicate for the gamma dose-response). Hypothe
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

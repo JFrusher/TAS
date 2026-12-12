@@ -34,7 +34,7 @@ Run 34 (rate-limited void sink A', tau_void = 1/k_lys ~ 33 h: run-28 setup, defa
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

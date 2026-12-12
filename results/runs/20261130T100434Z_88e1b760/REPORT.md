@@ -35,7 +35,7 @@ Recorded in docs/EXPERIMENT_LOG.md (run registered retroactively).
 | file | in folder | DVC pointer |
 |---|---|---|
 | `ev_budget.log` | yes | no |
-| `budget_end.mat` | yes | yes |
+| `budget_end.mat` | no | yes |
 | `evidence_budget.m` | yes | no |
 | `evidence_rim.m` | yes | no |
 | `rough_after.m` | yes | no |

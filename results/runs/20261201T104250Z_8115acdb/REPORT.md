@@ -34,7 +34,7 @@ Run 30 (Gate 1 re-verification after Phase 2 steps 2.0a/2.0b, defaults, seed 1).
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

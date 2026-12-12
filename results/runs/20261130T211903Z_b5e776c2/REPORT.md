@@ -34,7 +34,7 @@ Batch run V (seed 2, gamma = 0; shedding diagnostic). Hypothesis: shedding fell 
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

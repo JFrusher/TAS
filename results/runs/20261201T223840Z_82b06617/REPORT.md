@@ -34,7 +34,7 @@ Run 45 (Phase 2 step 2.11 angiogenesis, seed 3; p_sprout = 0.02 /h, K_v = 1e-2, 
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

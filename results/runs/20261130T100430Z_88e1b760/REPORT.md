@@ -34,7 +34,7 @@ Recorded in docs/EXPERIMENT_LOG.md (run registered retroactively).
 | file | in folder | DVC pointer |
 |---|---|---|
 | `run1200d.log` | yes | no |
-| `runD_end.mat` | yes | yes |
+| `runD_end.mat` | no | yes |
 
 ## Figures
 

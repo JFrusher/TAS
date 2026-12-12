@@ -39,7 +39,7 @@ Recorded in docs/EXPERIMENT_LOG.md (run registered retroactively).
 | `snap_run.m` | yes | no |
 | `crash_hunt.m` | yes | no |
 | `crash_probe.m` | yes | no |
-| `crash_state.mat` | yes | yes |
+| `crash_state.mat` | no | yes |
 
 ## Figures
 

@@ -34,7 +34,7 @@ Run 28 (void-collapse diagnostic: defaults, seed 1, dx 20 um, per-step history).
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

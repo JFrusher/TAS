@@ -1324,7 +1324,16 @@
 
 ## 2026-12-05 — Convergence on the final model (E4): runs 145–165, to run before E5 and E6
 
-- **run_id / git_commit:** filled in by the runner at launch. Sweep `e4_convergence`; no code change. Seeds 1–3, one
+- **run_id / git_commit:** sweep `e4_convergence`, run in the cloud container (Octave 8.4, 3 workers), simulation code
+  3d2b5ff, clean (163–165 resumed from checkpoints after container restarts and record bf90e13, whose src/, config/
+  and experiments/ are identical). 145 `20261210T154918Z_bfb53f3e`, 146 `20261210T154833Z_8835565c`,
+  147 `20261210T154635Z_a7ac019b`, 148 `20261210T160047Z_b2432fe0`, 149 `20261210T160226Z_8d236212`,
+  150 `20261210T160326Z_0d15185a`, 151 `20261210T175616Z_93ff024c`, 152 `20261210T175950Z_b0947a2f`,
+  153 `20261210T175857Z_572f208b`, 154 `20261210T182534Z_a5c1b5d5`, 155 `20261210T182731Z_46990646`,
+  156 `20261210T182845Z_58e6f7b8`, 157 `20261210T192608Z_908d5af9`, 158 `20261210T192856Z_5def75c5`,
+  159 `20261210T192746Z_327c9cdc`, 160 `20261210T202302Z_0c982ea1`, 161 `20261210T202423Z_70b26d0e`,
+  162 `20261210T202729Z_4c531543`, 163 `20261212T092549Z_62ae8f82`, 164 `20261212T084906Z_d2e1c392`,
+  165 `20261212T084623Z_dad3cc79`. Seeds 1–3, one
   factor at a time from the defaults. References: A3 (69–71) for the avascular rows and baseline 52–54 for the
   vascular row.
 
@@ -1372,7 +1381,158 @@
 - **Uses of the result:** clears (or blocks) the defaults for every later sweep; the numerical error bars for
   chapter 3.
 - **Change vs. previous run:** one factor per row (69–71 or 52–54 otherwise).
-- **Evidence:** pending.
-- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted.
-- **Takeaway:** pending.
+- **Evidence** (Claude draft, 2026-12-12; `analysis/evidence_e4.m`). The default level's values are A3's recorded
+  evidence (69–71: plateau D 1.001 / 0.997 / 1.000 mm, fingering 768 / 720 / 888 h) and the baseline's (52–54), because
+  their snapshots are on the OneDrive remote, not in the container. Since those runs, src/ changed only in switches
+  that keep the default behaviour and in sprouting (inactive at p_sprout = 0; bitwise identical at dy 20 µm).
+  - **E4-1, plateau size: supported for dx, refuted for dt_bio and n_mech_iter.** Seed-mean band-free plateau D
+    (0.2 µm/h): default 0.999 mm against dx 10 µm 1.010 mm (−1.1 %), dt 0.25 h 1.028 mm (−2.8 %), 20 iterations
+    1.023 mm (−2.3 %). The misses are systematic, not noise: within a level the seeds agree to 0.2–0.7 %, and D rises
+    monotonically with resolution in both factors (dt 1.0 / 0.5 / 0.25 h: 0.955 / 0.999 / 1.028 mm; 5 / 10 / 20
+    iterations: 0.955 / 0.999 / 1.023 mm). dx 40 µm gives 1.040 mm (+4 %), non-monotonic with dx 10 µm.
+  - **E4-2, plateau end: refuted for all three factors.** Seed-mean fingering onset: default 792 h against dx 10 µm
+    976 h (−184 h), dt 0.25 h 848 h (−56 h), 20 iterations 876 h (−84 h); the tolerance is 48 h. Only dx is clearly
+    beyond seed noise: dx 10 µm fingers at 960–984 h on every seed, later than every A3 seed. The dt and iteration
+    finest levels spread over 684–1092 h and 744–1116 h, so their misses are within the seed spread.
+  - **E4-3, switch: refuted on the label, supported on the restart.** At dx 10 µm the restart is 516 h on all three
+    seeds (baseline 516–528 h). The labels are ABORTED_OSCILLATORY / VASCULAR_BREAKOUT / VASCULAR_BREAKOUT against
+    VASCULAR_BREAKOUT / ABORTED_OSCILLATORY / ABORTED_OSCILLATORY: 0 of 3 match. Every run sits on the classifier's
+    crash-count boundary (1 or 2 crashes; 2 aborts), so the label swaps while the restart does not move.
+  - Reported: no avascular run restarts (all DORMANT_PLATEAU at t_ref 408 h); core onset 252–360 h; vascular dx 10 µm
+    D at 1200 h 3.87–4.26 mm. Runtime per run: dx 10 µm 19 320–19 485 s, dx 40 µm 785–807 s, dt 0.25 h 6 629–6 797 s,
+    dt 1.0 h 1 662–1 685 s, 5 / 20 iterations 3 345–3 383 / 3 326–3 432 s, vascular dx 10 µm 29 231–30 679 s.
+- **Author:** Claude (draft), 2026-12-05; hypothesis approved by Jacob Frusher 2026-12-07, as drafted. Evidence and
+  takeaway drafted by Claude 2026-12-12, awaiting Jacob Frusher's approval.
+- **Takeaway:** (Claude draft, awaiting approval) the default is converged in dx for the plateau size but not in
+  dt_bio or n_mech_iter: halving dt or doubling the iterations raises D by 2–3 %, just over the 2 % bar, and the
+  trend has not flattened. The plateau end moves 184 h later at dx 10 µm, beyond seed noise. The switch's restart
+  time is grid-independent, but its label is not, because the runs sit on the crash-count boundary. By the
+  registered rule (RESEARCH_PLAN 1.4) the default is refined before E5 and E6; which refinement, or a relaxed
+  tolerance, is the researcher's decision.
+
+**Run `20261210T154635Z_a7ac019b`** — [report](../../results/runs/20261210T154635Z_a7ac019b/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T154635Z_a7ac019b/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T154635Z_a7ac019b/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T154635Z_a7ac019b/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T154635Z_a7ac019b/figures/spatial_snapshots.png)
+
+**Run `20261210T154833Z_8835565c`** — [report](../../results/runs/20261210T154833Z_8835565c/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T154833Z_8835565c/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T154833Z_8835565c/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T154833Z_8835565c/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T154833Z_8835565c/figures/spatial_snapshots.png)
+
+**Run `20261210T154918Z_bfb53f3e`** — [report](../../results/runs/20261210T154918Z_bfb53f3e/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T154918Z_bfb53f3e/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T154918Z_bfb53f3e/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T154918Z_bfb53f3e/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T154918Z_bfb53f3e/figures/spatial_snapshots.png)
+
+**Run `20261210T160047Z_b2432fe0`** — [report](../../results/runs/20261210T160047Z_b2432fe0/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T160047Z_b2432fe0/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T160047Z_b2432fe0/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T160047Z_b2432fe0/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T160047Z_b2432fe0/figures/spatial_snapshots.png)
+
+**Run `20261210T160226Z_8d236212`** — [report](../../results/runs/20261210T160226Z_8d236212/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T160226Z_8d236212/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T160226Z_8d236212/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T160226Z_8d236212/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T160226Z_8d236212/figures/spatial_snapshots.png)
+
+**Run `20261210T160326Z_0d15185a`** — [report](../../results/runs/20261210T160326Z_0d15185a/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T160326Z_0d15185a/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T160326Z_0d15185a/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T160326Z_0d15185a/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T160326Z_0d15185a/figures/spatial_snapshots.png)
+
+**Run `20261210T175616Z_93ff024c`** — [report](../../results/runs/20261210T175616Z_93ff024c/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T175616Z_93ff024c/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T175616Z_93ff024c/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T175616Z_93ff024c/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T175616Z_93ff024c/figures/spatial_snapshots.png)
+
+**Run `20261210T175857Z_572f208b`** — [report](../../results/runs/20261210T175857Z_572f208b/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T175857Z_572f208b/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T175857Z_572f208b/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T175857Z_572f208b/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T175857Z_572f208b/figures/spatial_snapshots.png)
+
+**Run `20261210T175950Z_b0947a2f`** — [report](../../results/runs/20261210T175950Z_b0947a2f/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T175950Z_b0947a2f/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T175950Z_b0947a2f/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T175950Z_b0947a2f/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T175950Z_b0947a2f/figures/spatial_snapshots.png)
+
+**Run `20261210T182534Z_a5c1b5d5`** — [report](../../results/runs/20261210T182534Z_a5c1b5d5/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T182534Z_a5c1b5d5/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T182534Z_a5c1b5d5/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T182534Z_a5c1b5d5/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T182534Z_a5c1b5d5/figures/spatial_snapshots.png)
+
+**Run `20261210T182731Z_46990646`** — [report](../../results/runs/20261210T182731Z_46990646/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T182731Z_46990646/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T182731Z_46990646/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T182731Z_46990646/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T182731Z_46990646/figures/spatial_snapshots.png)
+
+**Run `20261210T182845Z_58e6f7b8`** — [report](../../results/runs/20261210T182845Z_58e6f7b8/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T182845Z_58e6f7b8/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T182845Z_58e6f7b8/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T182845Z_58e6f7b8/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T182845Z_58e6f7b8/figures/spatial_snapshots.png)
+
+**Run `20261210T192608Z_908d5af9`** — [report](../../results/runs/20261210T192608Z_908d5af9/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T192608Z_908d5af9/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T192608Z_908d5af9/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T192608Z_908d5af9/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T192608Z_908d5af9/figures/spatial_snapshots.png)
+
+**Run `20261210T192746Z_327c9cdc`** — [report](../../results/runs/20261210T192746Z_327c9cdc/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T192746Z_327c9cdc/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T192746Z_327c9cdc/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T192746Z_327c9cdc/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T192746Z_327c9cdc/figures/spatial_snapshots.png)
+
+**Run `20261210T192856Z_5def75c5`** — [report](../../results/runs/20261210T192856Z_5def75c5/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T192856Z_5def75c5/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T192856Z_5def75c5/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T192856Z_5def75c5/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T192856Z_5def75c5/figures/spatial_snapshots.png)
+
+**Run `20261210T202302Z_0c982ea1`** — [report](../../results/runs/20261210T202302Z_0c982ea1/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T202302Z_0c982ea1/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T202302Z_0c982ea1/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T202302Z_0c982ea1/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T202302Z_0c982ea1/figures/spatial_snapshots.png)
+
+**Run `20261210T202423Z_70b26d0e`** — [report](../../results/runs/20261210T202423Z_70b26d0e/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T202423Z_70b26d0e/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T202423Z_70b26d0e/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T202423Z_70b26d0e/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T202423Z_70b26d0e/figures/spatial_snapshots.png)
+
+**Run `20261210T202729Z_4c531543`** — [report](../../results/runs/20261210T202729Z_4c531543/REPORT.md)
+![growth_curves.png](../../results/runs/20261210T202729Z_4c531543/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261210T202729Z_4c531543/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261210T202729Z_4c531543/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261210T202729Z_4c531543/figures/spatial_snapshots.png)
+
+**Run `20261212T084623Z_dad3cc79`** — [report](../../results/runs/20261212T084623Z_dad3cc79/REPORT.md)
+![growth_curves.png](../../results/runs/20261212T084623Z_dad3cc79/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261212T084623Z_dad3cc79/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261212T084623Z_dad3cc79/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261212T084623Z_dad3cc79/figures/spatial_snapshots.png)
+
+**Run `20261212T084906Z_d2e1c392`** — [report](../../results/runs/20261212T084906Z_d2e1c392/REPORT.md)
+![growth_curves.png](../../results/runs/20261212T084906Z_d2e1c392/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261212T084906Z_d2e1c392/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261212T084906Z_d2e1c392/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261212T084906Z_d2e1c392/figures/spatial_snapshots.png)
+
+**Run `20261212T092549Z_62ae8f82`** — [report](../../results/runs/20261212T092549Z_62ae8f82/REPORT.md)
+![growth_curves.png](../../results/runs/20261212T092549Z_62ae8f82/figures/growth_curves.png)
+![radial_profiles.png](../../results/runs/20261212T092549Z_62ae8f82/figures/radial_profiles.png)
+![shape_metrics.png](../../results/runs/20261212T092549Z_62ae8f82/figures/shape_metrics.png)
+![spatial_snapshots.png](../../results/runs/20261212T092549Z_62ae8f82/figures/spatial_snapshots.png)
 

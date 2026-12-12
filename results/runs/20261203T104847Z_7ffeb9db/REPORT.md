@@ -34,7 +34,7 @@ Final-model baseline at 8 mm (EXPERIMENT_LOG 2026-12-02, runs 47-56): H1 avascul
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

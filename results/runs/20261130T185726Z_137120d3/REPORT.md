@@ -34,7 +34,7 @@ Batch run R (seed 3): new defaults (adhesion 0.1/0.2, gamma 3e-5, cleft-robust f
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

@@ -37,7 +37,7 @@ Grid refinement run L (dx = 0.01 mm): edge fingering is a grid artefact if the d
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `crash_state.mat` | yes | yes |
+| `crash_state.mat` | no | yes |
 
 ## Figures
 

@@ -37,7 +37,7 @@ Surface tension sweep run M (gamma_tension = 3e-6 mm^3/h): P = gamma*kappa damps
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `crash_state.mat` | yes | yes |
+| `crash_state.mat` | no | yes |
 
 ## Figures
 

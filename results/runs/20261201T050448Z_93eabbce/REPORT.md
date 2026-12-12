@@ -34,7 +34,7 @@ Run W (grid refinement at the current defaults: dx 10 um vs run P at 20 um, seed
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

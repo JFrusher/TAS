@@ -38,7 +38,7 @@ Hard-core repulsion lets strong adhesion (eps 0.5, beta 0.5) act as surface tens
 | file | in folder | DVC pointer |
 |---|---|---|
 | `runJ.log` | yes | no |
-| `crash_state_J.mat` | yes | yes |
+| `crash_state_J.mat` | no | yes |
 | `crash_hunt_J.m` | yes | no |
 | `probe_J.m` | yes | no |
 | `plotJ.m` | yes | no |

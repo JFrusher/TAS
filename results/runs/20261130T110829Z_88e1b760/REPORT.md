@@ -41,7 +41,7 @@ If the lobing in run G is an artefact of the centroid drift, shape-agnostic Darc
 | `probe_H.m` | yes | no |
 | `probe_H2.m` | yes | no |
 | `plotH.m` | yes | no |
-| `crash_state_H.mat` | yes | yes |
+| `crash_state_H.mat` | no | yes |
 | `11_runH_crash_shapes.png` | yes | no |
 
 ## Figures

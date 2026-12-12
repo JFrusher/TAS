@@ -33,7 +33,7 @@ Recorded in docs/EXPERIMENT_LOG.md (run registered retroactively).
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

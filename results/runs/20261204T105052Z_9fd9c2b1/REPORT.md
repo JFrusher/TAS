@@ -34,7 +34,7 @@ Ablations of the five new mechanisms at 8 mm (EXPERIMENT_LOG 2026-12-02, revised
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

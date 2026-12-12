@@ -34,7 +34,7 @@ Run 36 (Gate 1 re-verification with the rate-limited void sink A', tau_void = 1/
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

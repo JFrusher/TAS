@@ -34,7 +34,7 @@ Parents out of reach of the edge (EXPERIMENT_LOG 2026-12-03, runs 87-89, x_paren
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

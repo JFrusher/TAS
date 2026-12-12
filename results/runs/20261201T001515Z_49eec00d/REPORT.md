@@ -34,7 +34,7 @@ Run Y (seed 3, gamma 1e-4; seed replicate for the gamma dose-response). Hypothes
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

@@ -33,7 +33,7 @@ Stronger cell adhesion (eps_adh 0.5, beta_adh 0.5) acts as surface tension: edge
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

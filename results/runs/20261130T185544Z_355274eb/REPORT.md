@@ -34,7 +34,7 @@ Batch run S (gamma 1e-4): larger gamma damps the long-wavelength modes (l = 2-3)
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

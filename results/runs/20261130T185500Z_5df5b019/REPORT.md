@@ -37,7 +37,7 @@ Batch run Q (seed 2): new defaults (adhesion 0.1/0.2, gamma 3e-5, cleft-robust f
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `crash_state.mat` | yes | yes |
+| `crash_state.mat` | no | yes |
 
 ## Figures
 

@@ -34,7 +34,7 @@ Surface tension sweep run O (gamma_tension = 3e-5 mm^3/h): P = gamma*kappa damps
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

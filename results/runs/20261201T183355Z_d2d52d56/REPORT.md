@@ -34,7 +34,7 @@ Run 39 (grid refinement, rerun of run 38 which was killed at 624 h by a containe
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

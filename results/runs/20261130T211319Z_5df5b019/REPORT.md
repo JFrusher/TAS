@@ -34,7 +34,7 @@ Batch run U (seed 2, defaults; Q re-run after the main-body-only flow fix). Hypo
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

@@ -34,7 +34,7 @@ Run 41 (Phase 2 step 2.11 avascular control, seed 2; parents at x = 2.0/4.0 mm, 
 
 | file | in folder | DVC pointer |
 |---|---|---|
-| `snapshots.mat` | yes | yes |
+| `snapshots.mat` | no | yes |
 
 ## Figures
 

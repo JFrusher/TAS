@@ -37,8 +37,8 @@ Recorded in docs/EXPERIMENT_LOG.md (run registered retroactively).
 | file | in folder | DVC pointer |
 |---|---|---|
 | `snap_run.log` | yes | no |
-| `snaps_runE.mat` | yes | yes |
-| `snap_metrics.mat` | yes | yes |
+| `snaps_runE.mat` | no | yes |
+| `snap_metrics.mat` | no | yes |
 | `snap_run.m` | yes | no |
 | `snap_analyze.m` | yes | no |
 | `drift_split.m` | yes | no |
