@@ -17,7 +17,9 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
 ## Entries
 
 ### 2026-12-14 — Lysis sink pile-up: why the k_apo = 0 runs ran out of memory (fix checked by runs 226–227)
-- **run_id / git_commit:** runs 226–227 pending (sweep `sink_fix_8mm`, `experiments/run_sink_fix_check.m`). Diagnosis
+- **run_id / git_commit:** 20261214T190446Z_37135180 (run 226, crashed) / 50f0f11 and 20261214T165942Z_308b69b6
+  (run 227) / d78b644, both dirty: no; simulation code identical (sweep `sink_fix_8mm`,
+  `experiments/run_sink_fix_check.m`). Diagnosis
   from the run 60 checkpoint at 768 h (`results/checkpoints/37135180…_bd93367cb543.mat`, code 3d2b5ff); scratch
   scripts, not recorded runs.
 - **Hypothesis:** the vascular A1 runs (k_apo = 0, runs 60–62) are killed by the out-of-memory killer because dead cells
@@ -45,8 +47,18 @@ One entry per experiment, newest first. Machine provenance (commit, dirty flag, 
     `test_report_pack`). MATLAB's coverage plugin is not available in Octave, so line coverage was not measured.
   - Shift checks: S1 run 226 (as run 60, seed 1) reaches 1200 h with peak bin packing below 12. S2 run 227 (as
     baseline run 52, seed 1) ends within 5 % of run 52's D_end 4.82 mm; if so, recorded results stand.
+  - Run 226 (new sink): same necrosis wave (1,353 dead at 720 h, 24,229 at 768 h, ~48k after), but peak 22 µm-bin
+    packing stays 4.5–5.2 at every 48 h snapshot to 960 h (run 60: 34.4 at 768 h), no memory growth (~1.3 GB in
+    use). It then crashed at 974 h with `project_cells_to_grid:outside`: D = 6.49 mm, 99th-percentile cell distance
+    from the centroid 3.83 mm, cells at y = 0.001 mm, so the tumour reached the edge of the 8 mm domain.
+  - Run 227 (new sink) against run 52 (old sink, seed 1): D_end 5.46 vs 4.82 mm (+13 %), N_prolif 26,504 vs 22,938
+    (+16 %), N_nec 28,077 vs 18,283 (+54 %).
 - **Author:** Claude (draft), 2026-12-14
-- **Takeaway:** pending — runs 226–227.
+- **Takeaway:** hypothesis supported, shift check S2 refuted. The pile-up is gone (peak packing ~5 against 34 with
+  the old sink), so the out-of-memory loop of runs 60–62 is fixed. But S1 is not met: run 226 now grows past the
+  8 mm domain and crashes at 974 h, and the fix moves the baseline by +13 % in D_end, beyond the 5 % bar, so vascular
+  results recorded with the old sink do not stand as they are. Next step (Jacob's decision): rerun the vascular runs
+  on the new sink, and give the k_apo = 0 runs a larger domain.
 
 ### 2026-12-05 — Convergence on the final model (E4): runs 145–165, to run before E5 and E6
 - **run_id / git_commit:** sweep `e4_convergence`, run in the cloud container (Octave 8.4, 3 workers), simulation code
