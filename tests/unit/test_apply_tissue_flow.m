@@ -32,12 +32,17 @@ lost.pos = [0.51 0.51]; lost.area = A;
 th = (0:7)' * pi / 4;
 rr = 0.15;
 pos = 0.51 + rr * [cos(th), sin(th)];
-q = apply_tissue_flow(pos, lost, disk, p);
+q = apply_tissue_flow(pos, lost, 0.5 * disk, p);          % phi_before = 0.5 + A/dx^2 = 1: the lysed disc was uncovered space
 d = q - pos;
 ur = sum(d .* (pos - 0.51), 2) / rr;                     % radial component (negative = inward)
 assert(all(ur < 0));
 assert(max(abs(-ur - A / (2 * pi * rr))) < 0.15 * A / (2 * pi * rr));
 assert(max(abs(sum(d .* [-sin(th), cos(th)], 2))) < 0.1 * max(abs(ur)));   % nearly radial
+
+%% Overlapped lysis frees only its share of the covered pixel: phi_before = 3 gives a third of the flow
+u1 = q - pos;
+u3 = apply_tissue_flow(pos, lost, (3 - A / dx^2) * disk, p) - pos;   % same lysis inside a pixel covered three times
+assert(max(abs(u3(:) - u1(:) / 3)) < 1e-12 + 1e-9 * max(abs(u1(:))));
 
 %% Enclosed void is refilled: ring footprint, cells on the ring move inward
 ring = double(r > 0.1 & r < 0.3);                        % enclosed void: rate-limited sink, closes over tau_void (run 28, D6)
@@ -51,7 +56,7 @@ assert(abs(s0 / s1 - 10) < 1e-3 && abs(step(0.1 * p.time.dt_bio) / s0 - 1) < 1e-
 %% Non-circular tumor (two lobes): flow is toward the local sink, not a global centroid
 lobes = double(hypot(X - 0.3, Y - 0.5) < 0.15 | hypot(X - 0.7, Y - 0.5) < 0.15 | (abs(Y - 0.5) < 0.05 & X > 0.3 & X < 0.7));
 lost.pos = [0.3 0.5]; lost.area = A;
-q = apply_tissue_flow([0.3 0.62; 0.7 0.62], lost, lobes, p);
+q = apply_tissue_flow([0.3 0.62; 0.7 0.62], lost, 0.5 * lobes, p);
 assert(q(1, 2) < 0.62);                                  % in the lossy lobe: pulled toward its sink
 assert(abs(q(2, 2) - 0.62) < 0.1 * abs(q(1, 2) - 0.62)); % far lobe: barely moves
 

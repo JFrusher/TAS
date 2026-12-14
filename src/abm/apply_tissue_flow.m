@@ -28,6 +28,9 @@ function pos = apply_tissue_flow(pos, lost, phi_total, params)
 %               of the void area (rate-limited sink). Run 28 (EXPERIMENT_LOG, D6): an instant sink
 %               removed a sealed 1 mm^2 cavity in one step and caused a synchronous necrosis wave;
 %               runs 29-32 (D7): no void sink at all lets the core hollow out and dormancy is lost.
+%               Lysis frees only the uncovered space it creates: a pixel covered phi_before = phi_total + q_nom
+%               times frees q_nom / max(phi_before, 1). A sink of the full disc area q_nom closed more space than
+%               overlapped dead cells free, so packing ran away (k_apo = 0 runs 60-62, 30-fold, out of memory).
 %               Sinks q = (lysis area + rate-limited enclosed void area) / cell area, on the grid, inside the
 %               tumor only: lysis on a pixel open to the exterior (a cleft reaching the necrotic
 %               core: runs H, J, K, L, M, N crashed on it) frees area at the free boundary, which
@@ -48,7 +51,8 @@ enclosed = largest_component(enclosed);               % main body only (run Q: s
 q = min(1, params.time.dt_bio / params.abm.tau_void) * double(enclosed & ~closed);   % Ref: [Bull2020] — voids close over tau_void, not in one step (run 28)
 if ~isempty(lost.area)
     idx = sub2ind([dom.Ny, dom.Nx], floor(lost.pos(:, 2) / dom.dy) + 1, floor(lost.pos(:, 1) / dom.dx) + 1);
-    q = q + reshape(accumarray(idx, lost.area, [dom.Ny * dom.Nx, 1]), dom.Ny, dom.Nx) / (dom.dx * dom.dy);
+    q_nom = reshape(accumarray(idx, lost.area, [dom.Ny * dom.Nx, 1]), dom.Ny, dom.Nx) / (dom.dx * dom.dy);   % disc area lysed per pixel
+    q = q + q_nom ./ max(phi_total + q_nom, 1);       % space really freed: the lysed share of the covered pixel (overlapped discs free less; pile-up, EXPERIMENT_LOG 2026-12-14)
 end
 q(~enclosed) = 0;                                     % area lost on the free boundary: it just recedes, no interior flow
 gamma = params.pde.gamma_tension;
