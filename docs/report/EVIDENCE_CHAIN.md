@@ -1536,3 +1536,36 @@
 ![shape_metrics.png](../../results/runs/20261212T092549Z_62ae8f82/figures/shape_metrics.png)
 ![spatial_snapshots.png](../../results/runs/20261212T092549Z_62ae8f82/figures/spatial_snapshots.png)
 
+## 2026-12-14 — Lysis sink pile-up: why the k_apo = 0 runs ran out of memory (fix checked by runs 226–227)
+
+- **run_id / git_commit:** runs 226–227 pending (sweep `sink_fix_8mm`, `experiments/run_sink_fix_check.m`). Diagnosis
+  from the run 60 checkpoint at 768 h (`results/checkpoints/37135180…_bd93367cb543.mat`, code 3d2b5ff); scratch
+  scripts, not recorded runs.
+- **Hypothesis:** the vascular A1 runs (k_apo = 0, runs 60–62) are killed by the out-of-memory killer because dead cells
+  pile up in the core, and the pile-up is driven by `apply_tissue_flow`: its lysis sink is the full disc area each
+  lysing cell loses (`lost.area`), even where dead discs already overlap. A pixel covered phi times then closes phi
+  times more space than lysis frees, particle density grows faster than the discs shrink, and packing grows like
+  exp((phi − 1) k_lys t). Refuted if turning the flow off does not stop the packing growth from the same state.
+- **Change vs. previous run:** `src/abm/apply_tissue_flow.m`: the lysis sink per pixel is q_nom / max(phi_before, 1),
+  with phi_before = phi_total + q_nom, i.e. the lysed share of the covered pixel (the space really freed). No
+  parameter. Unit test (`test_apply_tissue_flow`: phi_before = 3 gives a third of the flow) and science test
+  (`test_lysis_no_pileup`).
+- **Evidence:**
+  - Run 60 had no dead cells until 672 h, 2,554 at 720 h and 56,693 at 768 h (a necrosis wave in a 199k-cell tumour).
+    Peak 22 µm-bin packing (disc area / bin area) went from 5.2 to 34.4 in those 48 h; 1,653 bins above 5. Finished
+    vascular runs 66–80 peak at 11.1 and relax within ~100 h.
+  - Sink against dead-cell packing per 20 µm pixel at 768 h: q / (packing × lysis rate) = 1.0 (median). Pixels with
+    dead packing ≥ 20 close 35 % of their area per 0.5 h step.
+  - Frozen-state test from 768 h (lysis, flow and mechanics only, 6 steps): with the old flow, 99th-percentile packing
+    13.2 → 15.0 and peak 34 → 39; with the flow off, 12.1 → 9.4 and peak 28 → 20.
+  - One step at 768 h: the flow moves the core's cells 29.7 µm inward on average; mechanics pushes them back 23.6 µm.
+  - `test_lysis_no_pileup` (overlapped dead core, flow only, 10 h): old sink packing 16.3 → 116.6; new sink 16.3 → 16.2.
+  - Tests: 96 of 100 test files pass in Octave 8.4. The 4 failures are not caused by the change: two gnuplot
+    plotting limits (`test_mechanism_assets`, `test_plot_scaling_collapse`, fail on the old code too) and two that
+    need the pending EXPERIMENT_LOG entries for the k_reg and vascular runs (`test_run_records_integrity`,
+    `test_report_pack`). MATLAB's coverage plugin is not available in Octave, so line coverage was not measured.
+  - Shift checks: S1 run 226 (as run 60, seed 1) reaches 1200 h with peak bin packing below 12. S2 run 227 (as
+    baseline run 52, seed 1) ends within 5 % of run 52's D_end 4.82 mm; if so, recorded results stand.
+- **Author:** Claude (draft), 2026-12-14
+- **Takeaway:** pending — runs 226–227.
+
